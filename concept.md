@@ -20,6 +20,7 @@ A client enters a destination and joins a private flight that a licensed pilot h
 - Pilot sign-up and login, with the pilot role and a licence field.
 - Client destination search, with the departure airport found from the device location.
 - Airport list for France, loaded from an open dataset.
+- Country is France for the first version. The data model stores the country on each airport and the currency on each flight, so other countries can be added later without a rewrite.
 - Pilots publish flights (route, date, aircraft, seats).
 - Price calculated by the platform from distance, fuel price and aircraft consumption.
 - Client books seats for a number of passengers.
@@ -36,7 +37,7 @@ A client enters a destination and joins a private flight that a licensed pilot h
 - Chat between passengers and pilots.
 - Real-time flight tracking.
 - Insurance handling.
-- Countries other than France.
+- Countries other than France (considered for later versions, including Asia or worldwide).
 - Cargo, helicopter or commercial airline flights.
 - Advanced refunds and dispute handling (basic cancellation only).
 
