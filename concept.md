@@ -102,6 +102,70 @@ Limits to keep in mind: push notifications on iPhone only work for installed web
 
 > **Validated by the team:** React (front-end) and Node.js (back-end). The other choices are still proposals to validate. Items marked "e.g." are examples, not final decisions.
 
+## Milestones
+
+| Milestone | Deadline | Content | Status |
+|-----------|----------|---------|--------|
+| 1. Project Selection | October 4, 2026 | Project topic, objectives, team roles, initial scope | Done in this document (Overview, Goals, Scope, Team) |
+| 2. Project Planning | October 28, 2026 | Scope, feasibility study, risks, resources, activities, dependencies, initial schedule | In progress (this section) |
+| 3. First working version | December 2, 2026 | Demonstrable software version | Planned |
+
+## Feasibility Study
+
+| Aspect | Assessment | Status |
+|--------|-----------|--------|
+| Technical | React and Node.js with PostgreSQL and Stripe test mode are standard and well documented. A booking and payment flow is achievable in the time available if the scope stays limited. | Feasible |
+| Data | Airport data is available as an open dataset. Fuel price source is not yet found. | Partly open |
+| Legal | Rules for sharing private flights (passenger transport, pilot licences, insurance) must be checked with the French aviation authority. | To verify |
+| Economic | Price is computed from real costs and a small commission is taken. Commission level and who receives it are not yet decided. | To decide |
+| Schedule | About 7 weeks from October 11 to December 2. Feasible only with the scope limited to the In Scope list. | Tight |
+
+Conclusion: the project is feasible as a limited first version. The legal and fuel-price points must be checked before the design is frozen.
+
+## Risks
+
+| Risk | Impact | Likelihood | Mitigation |
+|------|--------|------------|------------|
+| Legal rules prevent sharing private flights as planned | High | Medium | Check the regulation early; adapt the model if needed |
+| Pilot licence verification is harder than expected | Medium | High | Start with manual checks; automatic checks stay out of scope |
+| Stripe Connect setup takes longer than planned | Medium | Medium | Begin with a single payment in test mode; payouts after |
+| No reliable fuel price source | Medium | Medium | Use a fixed fuel price input in the first version, updated by hand |
+| Scope grows beyond the In Scope list | High | Medium | Check every new feature against the Scope section |
+| Team members unavailable near the deadline | High | Medium | Split tasks clearly; keep a weekly check-in |
+| Airport dataset licence does not allow the intended use | Low | Low | Check the licence before loading the data |
+
+## Resources
+
+- **Team:** 4 members with defined roles (see Team).
+- **Tools:** GitHub (code, issues, pull requests), VS Code, Git.
+- **Services:** Stripe test account, Supabase (authentication and database, free tier), Vercel and Render (hosting, free tiers), OpenStreetMap (maps).
+- **Data:** OurAirports (airports).
+- **Documentation:** this file (`concept.md`) and `README.md`.
+
+## Activities and Schedule
+
+| Period | Activity | Owner |
+|--------|----------|-------|
+| Oct 11 – Oct 28 | Planning: scope, feasibility, risks, schedule (Milestone 2) | Fleur (lead), all |
+| Oct 11 – Oct 25 | Legal check and fuel price source research | Anaïs |
+| Oct 20 – Nov 5 | Design: data model, API outline, interface mock-ups | Antoine (UI), Mathis (data model) |
+| Oct 28 – Nov 15 | Sprint 1: sign-up and login, airport loading, pilot flight publishing | Mathis, Antoine |
+| Nov 10 – Nov 25 | Sprint 2: price calculation, booking, Stripe test payment | Mathis, Fleur |
+| Nov 20 – Dec 1 | Testing and fixes: end-to-end tests of the booking flow | Mathis (lead), all |
+| Nov 25 – Dec 1 | Documentation and demo preparation | Anaïs, Fleur |
+| Dec 2 | First working version delivered | All |
+
+Weekly check-in every week, and a status update in the GitHub issues.
+
+## Dependencies
+
+- Data model → API → interface (each depends on the one before).
+- Authentication → pilot and client features.
+- Airport data → flight search.
+- Price formula → booking and payment.
+- Stripe test account → payment flow.
+- Legal check → final design of the pilot and payment flows.
+
 ## Open Questions
 
 - [ ] Choose the source of airport data and confirm the dataset licence.
