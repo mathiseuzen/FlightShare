@@ -4,31 +4,55 @@
 
 FlightShare is a website (possibly later an application) for **sharing private flights**, similar to BlaBlaCar but for private aviation in France.
 
-People travelling on the same route share a private flight, so that each passenger pays less than they would alone.
+A client enters a destination and joins a private flight that a licensed pilot has already offered. Passengers split the cost, so each one pays less than they would alone.
 
 ## Goals
 
 - Let several passengers share the cost of a private flight.
 - Make private flights cheaper for individual travellers.
+- Keep prices fair by calculating them from objective costs, not set arbitrarily.
 
-## Planned Workflow
+## Actors
 
-1. A user offers or searches for a private flight on a given route.
-2. The platform connects people interested in the same route.
-3. Passengers split the cost of the flight.
+### Client (passenger)
 
-> The details of this workflow (sign-up, payment, flight validation, etc.) still need to be defined.
+1. Signs up for an account.
+2. Enters a destination.
+3. The app uses the device's location to set the departure point and finds the nearest airport.
+4. The app lists available flights to that destination (airports are retrieved from an API that lists all airports in the country).
+5. The client selects a flight and the number of passengers.
+6. The client pays their share.
 
-## Flight Data
+### Pilot
 
-The project needs a source of flight data (an API or another source) to find available private flights. No source has been chosen yet.
+1. Signs up for an account and provides a pilot licence.
+2. The licence is checked and the pilot is accepted as valid automatically.
+3. Proposes a flight (route, date, aircraft, available seats).
+4. The price is calculated by the platform (see below). The pilot cannot set an arbitrary price.
+5. Receives the payment for the flight, minus the platform commission.
+
+## Pricing
+
+The price of a flight is calculated from its real costs, so it cannot be abusive:
+
+- Distance of the route.
+- Current fuel price.
+- Fuel consumption of the aircraft.
+- Other operating costs (to be defined: airport fees, insurance, etc.).
+- Divided by the number of passengers.
+
+The commission is small. Still to confirm: whether it is taken by the platform or the pilot, and its exact percentage.
 
 ## Open Questions
 
-- [ ] Choose the API or data source for finding flights.
+- [ ] Choose the API for flight and airport data (list of all airports in the country, flight offers).
+- [ ] Define how the pilot licence is verified. Automatic validation needs a reliable source, and in practice it may need a manual check.
+- [ ] Define the price formula in detail (fuel, consumption, fees, insurance) and where fuel prices come from.
+- [ ] Confirm who takes the commission (platform or pilot) and how much.
+- [ ] Define the payment flow: when the client pays, when the pilot is paid, and what happens if a flight is cancelled.
+- [ ] Define how the device location is used and how the user gives permission for it.
 - [ ] Design the user interface (to be confirmed).
-- [ ] Define the business model and how payment is handled between passengers.
-- [ ] Check the legal and regulatory framework for sharing private flights in France.
+- [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).
 - [ ] Choose the technology stack (website or application, languages, frameworks).
 
 ## Project Objectives (from the course)
