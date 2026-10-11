@@ -100,7 +100,7 @@ Limits to keep in mind: push notifications on iPhone only work for installed web
 | Testing | Vitest (unit), Playwright (end-to-end) | Covers the search → book → pay flow |
 | Version control | Git and GitHub, pull requests into `main` | See Version Control |
 
-> The stack is a proposal for the team to validate. Items marked "e.g." are examples, not final decisions.
+> **Validated by the team:** React (front-end) and Node.js (back-end). The other choices are still proposals to validate. Items marked "e.g." are examples, not final decisions.
 
 ## Open Questions
 
@@ -112,7 +112,8 @@ Limits to keep in mind: push notifications on iPhone only work for installed web
 - [ ] Define how the device location is used and how the user gives permission for it.
 - [ ] Design the user interface (to be confirmed).
 - [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).
-- [ ] Team to validate the platform decision and the tech stack above.
+- [x] Validate the platform decision (responsive PWA) and the front-end and back-end stack (React, Node.js).
+- [ ] Validate the rest of the tech stack (database, authentication, payments, hosting, testing).
 
 ## Project Objectives (from the course)
 
