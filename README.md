@@ -63,12 +63,12 @@ Early stage. The project is in the requirements and design phase. The first work
    git push -u origin feature/short-task-name
    ```
 
-5. On GitHub, open a **Pull Request** from your branch into `main`. Describe what you changed and ask a teammate to review it.
-6. Once a teammate approves, merge the pull request on GitHub. Then update your local copy with `git checkout main` and `git pull`.
+5. On GitHub, open a **Pull Request** from your branch into `main`. Describe what you changed and what the reviewer should check.
+6. The repository owner reviews the pull request and merges it on GitHub. Only the owner can push to `main`. Once it is merged, update your local copy with `git checkout main` and `git pull`.
 
 ### Rules
 
 - One branch per task. Keep branches small and focused.
 - Write commit messages that say what changed, in English.
-- Never push directly to `main`.
+- Never push directly to `main`: the branch is protected, so only the owner can write to it, and only through merged pull requests.
 - Update `concept.md` when a decision changes the scope, the stack or the plan.
