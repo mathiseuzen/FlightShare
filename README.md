@@ -23,6 +23,52 @@ Early stage. The project is in the requirements and design phase. The first work
 
 ## Contributing
 
-1. Create a branch from `main` for your task.
-2. Commit with a short, clear message.
-3. Open a pull request into `main` and ask a teammate to review it.
+`main` is the working version of the project. Nobody pushes directly to `main`: every change goes through a branch and a pull request.
+
+### First time: get the project
+
+1. Accept the GitHub invitation sent by email.
+2. Install [Git](https://git-scm.com/downloads) and clone the repository:
+
+   ```bash
+   git clone https://github.com/matzer667/FlightShare.git
+   cd FlightShare
+   ```
+
+### For each task
+
+1. Update your local `main` before starting:
+
+   ```bash
+   git checkout main
+   git pull
+   ```
+
+2. Create a branch named after your task:
+
+   ```bash
+   git checkout -b feature/short-task-name
+   ```
+
+3. Make your changes, then commit them with a short, clear message:
+
+   ```bash
+   git add .
+   git commit -m "Add airport search to the client page"
+   ```
+
+4. Push your branch to GitHub:
+
+   ```bash
+   git push -u origin feature/short-task-name
+   ```
+
+5. On GitHub, open a **Pull Request** from your branch into `main`. Describe what you changed and ask a teammate to review it.
+6. Once a teammate approves, merge the pull request on GitHub. Then update your local copy with `git checkout main` and `git pull`.
+
+### Rules
+
+- One branch per task. Keep branches small and focused.
+- Write commit messages that say what changed, in English.
+- Never push directly to `main`.
+- Update `concept.md` when a decision changes the scope, the stack or the plan.
