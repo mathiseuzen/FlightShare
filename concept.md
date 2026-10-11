@@ -12,6 +12,36 @@ A client enters a destination and joins a private flight that a licensed pilot h
 - Make private flights cheaper for individual travellers.
 - Keep prices fair by calculating them from objective costs, not set arbitrarily.
 
+## Scope
+
+### In scope (first working version, December 2, 2026)
+
+- Client sign-up and login, with the client role.
+- Pilot sign-up and login, with the pilot role and a licence field.
+- Client destination search, with the departure airport found from the device location.
+- Airport list for France, loaded from an open dataset.
+- Pilots publish flights (route, date, aircraft, seats).
+- Price calculated by the platform from distance, fuel price and aircraft consumption.
+- Client books seats for a number of passengers.
+- Payment in Stripe test mode, with the pilot payout and commission.
+- Responsive web layout, installable as a PWA.
+- Automated tests for the main booking and payment flow.
+
+### Out of scope (not planned for the first version)
+
+- Publishing a native app on the App Store or Google Play.
+- Native mobile features beyond what a PWA offers.
+- Automatic verification of pilot licences against an official registry (licences are checked manually, or accepted as declared).
+- Real money payments in production (test mode only).
+- Chat between passengers and pilots.
+- Real-time flight tracking.
+- Insurance handling.
+- Countries other than France.
+- Cargo, helicopter or commercial airline flights.
+- Advanced refunds and dispute handling (basic cancellation only).
+
+Out-of-scope items can be reviewed after the first version is delivered.
+
 ## Actors
 
 ### Client (passenger)
