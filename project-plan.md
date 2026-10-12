@@ -136,15 +136,7 @@ gantt
 
 ## 6. Feasibility Study
 
-| Aspect | Assessment | Verdict |
-|--------|-----------|---------|
-| **Technical** | React and Node.js are standard, well documented and validated by the team. The hardest parts are the payment flow and the price calculation. Both are reduced for the first version: payment in test mode, a fixed fuel price entered by hand, airport list from an open dataset. | Feasible |
-| **Time** | 10 weeks in total (Sep 28 - Dec 2), but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. The scope must stay limited to the In Scope list of [concept.md](concept.md). | Tight |
-| **Economic** | Cost is **0 €**: free tools (GitHub, VS Code, React, Node.js) and, later, free tiers and test modes. No real money moves in the first version. The commission level and who receives it are still undecided, but this does not block the demo. | Feasible |
-| **Operational** | Two kinds of users: clients and pilots. Sharing private flights depends on aviation rules (passenger transport, licences, insurance) to check with the French authority. Pilot licences are checked by hand in the first version. Real operation (real payments, insurance, other countries) is out of scope. | To verify (legal) |
-| **Resource** | 4 students with clear roles (see Team). Mathis carries the back-end, which is the main load, so Antoine takes the front-end and Anaïs and Fleur take testing. No budget, only free services. | Feasible, with a risk on workload |
-
-**Conclusion:** the project is feasible as a limited first version. The legal check and the fuel price source must be settled before the design is frozen (milestone 4).
+See [srs.md](srs.md), section 3 (technical, time, economic, operational and resource feasibility).
 
 ## 7. Baseline
 
