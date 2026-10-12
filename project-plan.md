@@ -136,15 +136,15 @@ gantt
 
 ## 6. Feasibility Study
 
-| Aspect | Assessment | Status |
-|--------|-----------|--------|
-| Technical | React and Node.js are standard and well documented. A booking and payment flow is achievable in the time available if the scope stays limited. | Feasible |
-| Data | Airport data is available as an open dataset. Fuel price source is not yet found. | Partly open |
-| Legal | Rules for sharing private flights (passenger transport, pilot licences, insurance) must be checked with the French aviation authority. | To verify |
-| Economic | Price is computed from real costs and a small commission is taken. Commission level and who receives it are not yet decided. | To decide |
-| Schedule | About 7 weeks from October 11 to December 2. Feasible only with the scope limited to the In Scope list. | Tight |
+| Aspect | Assessment | Verdict |
+|--------|-----------|---------|
+| **Technical** | React and Node.js are standard, well documented and validated by the team. The hardest parts are the payment flow and the price calculation. Both are reduced for the first version: payment in test mode, a fixed fuel price entered by hand, airport list from an open dataset. | Feasible |
+| **Time** | 10 weeks in total (Sep 28 - Dec 2), but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. The scope must stay limited to the In Scope list of [concept.md](concept.md). | Tight |
+| **Economic** | Cost is **0 €**: free tools (GitHub, VS Code, React, Node.js) and, later, free tiers and test modes. No real money moves in the first version. The commission level and who receives it are still undecided, but this does not block the demo. | Feasible |
+| **Operational** | Two kinds of users: clients and pilots. Sharing private flights depends on aviation rules (passenger transport, licences, insurance) to check with the French authority. Pilot licences are checked by hand in the first version. Real operation (real payments, insurance, other countries) is out of scope. | To verify (legal) |
+| **Resource** | 4 students with clear roles (see Team). Mathis carries the back-end, which is the main load, so Antoine takes the front-end and Anaïs and Fleur take testing. No budget, only free services. | Feasible, with a risk on workload |
 
-Conclusion: the project is feasible as a limited first version. The legal and fuel-price points must be checked before the design is frozen.
+**Conclusion:** the project is feasible as a limited first version. The legal check and the fuel price source must be settled before the design is frozen (milestone 4).
 
 ## 7. Baseline
 

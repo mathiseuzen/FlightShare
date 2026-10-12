@@ -7,6 +7,7 @@ Clients enter a destination and join a flight offered by a licensed pilot. Passe
 ## Documentation
 
 - [concept.md](concept.md): the product in depth: goals, scope, client and pilot workflows, pricing, platform and open questions.
+- [requirements.md](requirements.md): functional and non-functional requirements.
 - [project-plan.md](project-plan.md): the plan: milestones, activities, resources, risks, feasibility study and Gantt chart.
 
 ## Status
