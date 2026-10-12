@@ -6,7 +6,8 @@ Clients enter a destination and join a flight offered by a licensed pilot. Passe
 
 ## Documentation
 
-- [concept.md](concept.md): full project concept, client and pilot workflows, pricing, open questions and objectives.
+- [concept.md](concept.md): the product in depth: goals, scope, client and pilot workflows, pricing, platform and open questions.
+- [project-plan.md](project-plan.md): the plan: milestones, activities, resources, risks, feasibility study and Gantt chart.
 
 ## Status
 
@@ -71,4 +72,4 @@ Early stage. The project is in the requirements and design phase. The first work
 - One branch per task. Keep branches small and focused.
 - Write commit messages that say what changed, in English.
 - Never push directly to `main`: the branch is protected, so only the owner can write to it, and only through merged pull requests.
-- Update `concept.md` when a decision changes the scope, the stack or the plan.
+- Update `concept.md` when a decision changes the product, the scope or the stack, and `project-plan.md` when it changes the plan.

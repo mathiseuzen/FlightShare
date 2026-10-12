@@ -125,7 +125,19 @@ gantt
     A19 Demo initial version     :a19, 2026-12-02, 1d
 ```
 
-## 7. Baseline
+## 7. Feasibility Study
+
+| Aspect | Assessment | Status |
+|--------|-----------|--------|
+| Technical | React and Node.js are standard and well documented. A booking and payment flow is achievable in the time available if the scope stays limited. | Feasible |
+| Data | Airport data is available as an open dataset. Fuel price source is not yet found. | Partly open |
+| Legal | Rules for sharing private flights (passenger transport, pilot licences, insurance) must be checked with the French aviation authority. | To verify |
+| Economic | Price is computed from real costs and a small commission is taken. Commission level and who receives it are not yet decided. | To decide |
+| Schedule | About 7 weeks from October 11 to December 2. Feasible only with the scope limited to the In Scope list. | Tight |
+
+Conclusion: the project is feasible as a limited first version. The legal and fuel-price points must be checked before the design is frozen.
+
+## 8. Baseline
 
 Once the team validates this plan, tag the commit so the baseline is fixed:
 
