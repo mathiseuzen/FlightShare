@@ -72,14 +72,8 @@ The product itself is described in [concept.md](concept.md). This file covers th
 | GitHub | Software | All | Code, issues, milestones, pull requests | Free |
 | VS Code, Git | Software | All | Development | Free |
 | React, Node.js | Software | Development team | Front-end and back-end | Free, open source |
-| PostgreSQL | Software | Development team | Database | Free, open source |
-| Supabase (free tier) | Service | Development team | Authentication, database hosting | Free tier |
-| Vercel, Render (free tiers) | Service | Development team | Hosting | Free tier |
-| Stripe (test mode) | Service | Development team | Payment tests | Free in test mode |
-| OpenStreetMap, Leaflet | Service | Design team | Maps | Free, licence to check |
-| OurAirports dataset | Data | Development team | Airport list | Free, licence to check |
 
-Total estimated cost: **0 €**, using free tiers and test modes. Paid services are out of scope (see [concept.md](concept.md)).
+Total estimated cost: **0 €**, using free tools. Other services will be chosen in the design phase, free tiers first. Paid services are out of scope (see [concept.md](concept.md)).
 
 ## 5. Risks
 

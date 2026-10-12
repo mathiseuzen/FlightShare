@@ -81,26 +81,19 @@ FlightShare is built as a **responsive web app (PWA)**: one website that works o
 - One codebase for web and mobile, which fits a student team and the December 2, 2026 deadline.
 - No app store review or publication needed.
 - Geolocation works in the browser, with the user's permission.
-- A native app can be added later, reusing the same back-end API (e.g. with Expo).
+- A native app can be added later, reusing the same back-end API.
 
 Limits to keep in mind: push notifications on iPhone only work for installed web apps (iOS 16.4 and later), and some native features are less smooth than in a store app.
 
 ## Tech Stack
 
-| Part | Choice | Notes |
-|------|--------|-------|
-| Front-end | React + Vite | Responsive layout, PWA plugin for installability |
-| Back-end | Node.js + Express | Same language as the front-end (Python + FastAPI is an alternative) |
-| Database | PostgreSQL (SQLite for early tests) | Users, flights, bookings, payments |
-| Authentication | Supabase Auth (or Auth0) | Client and pilot roles |
-| Maps and location | Browser Geolocation API + Leaflet with OpenStreetMap | Free, no blocking API key |
-| Airport data | Open dataset (e.g. OurAirports), loaded into the database | Flights are posted by pilots, so no flight-search API is needed |
-| Payments | Stripe, with Stripe Connect to pay pilots | Test mode during development |
-| Hosting | Vercel (front-end), Render (back-end) | Simple deployment |
-| Testing | Vitest (unit), Playwright (end-to-end) | Covers the search → book → pay flow |
-| Version control | Git and GitHub, pull requests into `main` | See Version Control |
+Validated by the team:
 
-> **Validated by the team:** React (front-end) and Node.js (back-end). The other choices are still proposals to validate. Items marked "e.g." are examples, not final decisions.
+- **Front-end:** React.
+- **Back-end:** Node.js.
+- **Version control:** Git and GitHub, pull requests into `main` (see Version Control).
+
+The database, authentication, maps, payments, hosting and testing tools will be chosen in the design phase (A8, A9).
 
 ## Milestones
 
@@ -114,7 +107,7 @@ Limits to keep in mind: push notifications on iPhone only work for installed web
 
 | Aspect | Assessment | Status |
 |--------|-----------|--------|
-| Technical | React and Node.js with PostgreSQL and Stripe test mode are standard and well documented. A booking and payment flow is achievable in the time available if the scope stays limited. | Feasible |
+| Technical | React and Node.js are standard and well documented. A booking and payment flow is achievable in the time available if the scope stays limited. | Feasible |
 | Data | Airport data is available as an open dataset. Fuel price source is not yet found. | Partly open |
 | Legal | Rules for sharing private flights (passenger transport, pilot licences, insurance) must be checked with the French aviation authority. | To verify |
 | Economic | Price is computed from real costs and a small commission is taken. Commission level and who receives it are not yet decided. | To decide |
@@ -138,8 +131,7 @@ Conclusion: the project is feasible as a limited first version. The legal and fu
 
 - **Team:** 4 members with defined roles (see Team).
 - **Tools:** GitHub (code, issues, pull requests), VS Code, Git.
-- **Services:** Stripe test account, Supabase (authentication and database, free tier), Vercel and Render (hosting, free tiers), OpenStreetMap (maps).
-- **Data:** OurAirports (airports).
+- **Services and data:** to be chosen in the design phase.
 - **Documentation:** this file (`concept.md`) and `README.md`.
 
 ## Activities and Schedule
@@ -177,7 +169,7 @@ Weekly check-in every week, and a status update in the GitHub issues.
 - [ ] Design the user interface (to be confirmed).
 - [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).
 - [x] Validate the platform decision (responsive PWA) and the front-end and back-end stack (React, Node.js).
-- [ ] Validate the rest of the tech stack (database, authentication, payments, hosting, testing).
+- [ ] Choose the rest of the tech stack (database, authentication, maps, payments, hosting, testing) in the design phase.
 
 ## Project Objectives (from the course)
 
