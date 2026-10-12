@@ -86,6 +86,8 @@ Everyone takes part in A1, A4, A18 and A19. A17 (versions and releases, Fleur) r
 
 ## 4. Risks
 
+Status: risk analysis started on October 12 (A4), to be completed by October 18.
+
 | Risk | Probability | Impact | Mitigation | Owner |
 |------|-------------|--------|------------|-------|
 | Legal rules prevent sharing private flights as planned | Medium | High | Check the regulation early (A3); adapt the model if needed | Anaïs |

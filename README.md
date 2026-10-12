@@ -1,27 +1,47 @@
 # FlightShare
 
-FlightShare is a platform for **sharing private flights** in France, similar to BlaBlaCar but for private aviation.
+FlightShare is a web app for **sharing private flights** in France, like BlaBlaCar but for private aviation. A licensed pilot offers a flight, clients join it, and the passengers split the cost. The price is calculated from real costs (distance, fuel, aircraft consumption), so it stays fair.
 
-Clients enter a destination and join a flight offered by a licensed pilot. Passengers split the cost, so each one pays less than they would alone. Prices are calculated from real costs (distance, fuel, aircraft consumption), so they stay fair.
+Course project (SwE4R, Fall 2026). Start: September 28, 2026. First working version and final presentation: **December 2, 2026**.
+
+## How it works
+
+1. A **pilot** signs up with a licence number and publishes a flight (route, date, aircraft, seats).
+2. A **client** signs up, enters a destination, and the app finds the departure airport from their location.
+3. The client picks a flight, books seats and pays their share (test mode). The pilot is paid minus a small commission.
+
+## Where we are (October 12, 2026)
+
+| Milestone | Deadline | Status |
+|-----------|----------|--------|
+| 1. Project Selection | Oct 4 | Done: topic and scope defined |
+| 2. Project Planning | Oct 28 | **In progress**: feasibility study done, risk analysis started, project plan drafted |
+| 3. Software Requirements | Nov 4 | Next: requirements are drafted in the SRS |
+| 4. Software Design | Nov 11 | Planned |
+| 5. Initial Implementation | Nov 18 | Planned |
+| 6. Testing | Nov 25 | Planned |
+| 7. Final Working Version | Dec 2 | Planned |
+
+Tasks are tracked as [GitHub issues](../../issues) (A1 to A19), grouped by [milestone](../../milestones).
 
 ## Documentation
 
-- [concept.md](concept.md): the product in depth: goals, scope, client and pilot workflows, pricing, platform and open questions.
-- [srs.md](srs.md): short SRS: overview, scope, feasibility study, functional and non-functional requirements.
-- [project-plan.md](project-plan.md): the plan: milestones, activities, resources, risks and Gantt chart.
-
-## Status
-
-Early stage. The project is in the requirements and design phase. The first working version is due **December 2, 2026**.
+| File | What it contains |
+|------|------------------|
+| [srs.md](srs.md) | Short SRS: overview, scope, feasibility study, functional and non-functional requirements |
+| [concept.md](concept.md) | The product in depth: goals, workflows, pricing, platform, open questions |
+| [project-plan.md](project-plan.md) | The plan: team, activities by milestone, deliverables, risks, Gantt chart |
 
 ## Team
 
 | Member | Role |
 |--------|------|
-| **ANAIS** | Analysis team |
-| **FLEUR** | Project manager |
-| **MATHIS** | Development and testing |
-| **ANTOINE** | Design |
+| **FLEUR** | Project manager, Git and releases |
+| **ANAIS** | Analysis, requirements and testing |
+| **ANTOINE** | Design and front-end |
+| **MATHIS** | Back-end |
+
+Tech stack validated so far: **React** (front-end) and **Node.js** (back-end). Other tools are chosen in the design phase.
 
 ## Contributing
 
