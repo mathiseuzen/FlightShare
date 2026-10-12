@@ -44,17 +44,17 @@ The product itself is described in [concept.md](concept.md). This file covers th
 | A3 | Conduct feasibility study | 2 days | A1 | Analysis team | Feasibility report | 2 |
 | A4 | Identify project risks | 1 day | A2, A3 | All team members | Risk register | 2 |
 | A5 | Prepare initial project plan | 2 days | A2, A3, A4 | Project manager | Initial project plan | 2 |
-| A6 | Gather user requirements | 3 days | A2 | Requirements team | Requirements list | 3 |
-| A7 | Analyze and prioritize requirements | 2 days | A6 | Requirements team | Approved requirements | 3 |
+| A6 | Gather user requirements | 3 days | A2 | Anaïs, Fleur | Requirements list | 3 |
+| A7 | Analyze and prioritize requirements | 2 days | A6 | Anaïs, Fleur | Approved requirements | 3 |
 | A8 | Design system architecture | 3 days | A7 | Design team | Architecture diagram | 4 |
 | A9 | Design modules and interfaces | 2 days | A8 | Design team | Detailed design | 4 |
-| A10 | Prepare development environment | 1 day | A8 | Development team | Configured environment | 4 |
-| A11 | Implement main functions | 5 days | A9, A10 | Development team | Working functions | 5 |
-| A12 | Review coding standards | 1 day | A11 | Development team | Reviewed source code | 5 |
-| A13 | Integrate software modules | 2 days | A11, A12 | Development team | Integrated software | 5 |
-| A14 | Prepare test scenarios and cases | 2 days | A7, A9 | Testing team | Test plan | 6 |
-| A15 | Conduct software testing | 3 days | A13, A14 | Testing team | Test results | 6 |
-| A16 | Correct defects | 2 days | A15 | Development team | Updated software | 7 |
+| A10 | Prepare development environment | 1 day | A8 | Mathis | Configured environment | 4 |
+| A11 | Implement main functions | 5 days | A9, A10 | Mathis (back-end, pricing, payment), Antoine (front-end) | Working functions | 5 |
+| A12 | Review coding standards | 1 day | A11 | Mathis and Antoine (cross-review) | Reviewed source code | 5 |
+| A13 | Integrate software modules | 2 days | A11, A12 | Mathis, Antoine | Integrated software | 5 |
+| A14 | Prepare test scenarios and cases | 2 days | A7, A9 | Anaïs | Test plan | 6 |
+| A15 | Conduct software testing | 3 days | A13, A14 | Anaïs, Fleur | Test results | 6 |
+| A16 | Correct defects | 2 days | A15 | Mathis, Antoine | Updated software | 7 |
 | A17 | Manage versions and releases | Continuous | A10 | Configuration manager | Git repository and version history | Continuous |
 | A18 | Prepare documentation and presentation | 2 days | A16 | All team members | Final documents and slides | 7 |
 | A19 | Demonstrate initial software version | 1 day | A17, A18 | All team members | Initial working software | 7 |
@@ -64,10 +64,10 @@ The product itself is described in [concept.md](concept.md). This file covers th
 | Resource | Type | Who | Responsibilities | Rate / cost |
 |----------|------|-----|------------------|-------------|
 | Project manager | Human | Fleur | Scope, plan, milestones, coordination | Student time, no cost |
-| Analysis and requirements team | Human | Anaïs | Feasibility study, requirements | Student time, no cost |
-| Design team | Human | Antoine | Architecture, interfaces | Student time, no cost |
-| Development team | Human | Mathis | Implementation, defect correction | Student time, no cost |
-| Testing team | Human | Mathis | Test scenarios, testing | Student time, no cost |
+| Analysis and requirements team | Human | Anaïs, with Fleur | Feasibility study, requirements | Student time, no cost |
+| Design team | Human | Antoine, with Mathis | Architecture, interfaces | Student time, no cost |
+| Development team | Human | Mathis (back-end, payment), Antoine (front-end) | Implementation, defect correction | Student time, no cost |
+| Testing team | Human | Anaïs (lead), Fleur | Test scenarios, testing | Student time, no cost |
 | Configuration manager | Human | Fleur (proposed, to confirm) | Git repository, releases | Student time, no cost |
 | GitHub | Software | All | Code, issues, milestones, pull requests | Free |
 | VS Code, Git | Software | All | Development | Free |
@@ -91,7 +91,7 @@ Total estimated cost: **0 €**, using free tiers and test modes. Paid services 
 | Stripe Connect setup takes longer than planned | Medium | Medium | Single payment in test mode first; payouts later | Mathis |
 | Scope grows beyond the In Scope list | Medium | High | Check every new feature against the Scope section | Fleur |
 | Team member absence near the deadline | Medium | High | Clear task split; weekly check-in | Fleur |
-| Mathis carries both development and testing | High | Medium | Antoine and Anaïs help with manual testing | Fleur |
+| Development load too high on Mathis | Medium | Medium | Front-end goes to Antoine; testing goes to Anaïs and Fleur | Fleur |
 | Coding difficulties with the chosen stack | Medium | Medium | Learn the basics in week 1 of implementation; ask for help early | Mathis |
 | Version-control conflicts | Low | Medium | One branch per task; pull requests; protected `main` | Fleur |
 | Airport dataset licence does not allow the use | Low | Low | Check the licence before loading the data | Mathis |
