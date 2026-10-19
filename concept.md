@@ -105,5 +105,6 @@ The database, authentication, maps, payments, hosting and testing tools will be 
 - [ ] Define how the device location is used and how the user gives permission for it.
 - [ ] Design the user interface (to be confirmed).
 - [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).
-- [x] Validate the platform decision (responsive PWA) and the front-end and back-end stack (React, Node.js).
+- [x] Validate the platform decision (responsive PWA).
+- [ ] Validate the front-end and back-end stack (React, Node.js): in validation.
 - [ ] Choose the rest of the tech stack (database, authentication, maps, payments, hosting, testing) in the design phase.

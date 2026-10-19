@@ -50,7 +50,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Detai
 
 | Type | Question | Answer | Verdict |
 |------|----------|--------|---------|
-| **Technical** | Does the team have the programming skills, hardware and software? | The stack is React and Node.js, validated by the team and well documented. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
+| **Technical** | Does the team have the programming skills, hardware and software? | The stack (React and Node.js) is proposed and still being validated by the team. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
 | **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses an open airport dataset, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
 | **Time** | Can it be done between Sep 28 and Dec 2, 2026? | 10 weeks in total, but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. Possible only with the scope limited to the list above. | Tight |
 | **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). Deployment: free hosting tier and test payments, expected 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform keeps a small commission. | Feasible |
