@@ -10,18 +10,6 @@ Course project (SwE4R, Fall 2026). Start: September 28, 2026. First working vers
 2. A **client** signs up, enters a destination, and the app finds the departure airport from their location.
 3. The client picks a flight, books seats and pays their share (test mode). The pilot is paid minus a small commission.
 
-## Where we are (October 12, 2026)
-
-| Milestone | Deadline | Status |
-|-----------|----------|--------|
-| 1. Project Selection | Oct 4 | Done: topic and scope defined |
-| 2. Project Planning | Oct 28 | **In progress**: feasibility study done, risk analysis started, project plan drafted |
-| 3. Software Requirements | Nov 4 | Next: requirements are drafted in the SRS |
-| 4. Software Design | Nov 11 | Planned |
-| 5. Initial Implementation | Nov 18 | Planned |
-| 6. Testing | Nov 25 | Planned |
-| 7. Final Working Version | Dec 2 | Planned |
-
 Tasks are tracked as [GitHub issues](../../issues) (A1 to A19), grouped by [milestone](../../milestones).
 
 ## Documentation
@@ -41,7 +29,7 @@ Tasks are tracked as [GitHub issues](../../issues) (A1 to A19), grouped by [mile
 | **ANTOINE** | Design and front-end |
 | **MATHIS** | Back-end |
 
-Tech stack validated so far: **React** (front-end) and **Node.js** (back-end). Other tools are chosen in the design phase.
+Tech stack: **not defined yet, still in progress**. It is chosen in the design phase.
 
 ## Contributing
 

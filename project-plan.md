@@ -13,7 +13,7 @@
 | Antoine | Design and front-end | Architecture, interfaces, front-end |
 | Mathis | Back-end | Environment, back-end, pricing, payment, integration |
 
-Tools: GitHub, VS Code, Git, React, Node.js. Cost: **0 €**. Other services are chosen in the design phase, free tiers first.
+Tools: GitHub, VS Code, Git. Tech stack: not defined yet, still in progress (chosen in the design phase). Cost: **0 €**. Other services are chosen in the design phase, free tiers first.
 
 ## 2. Plan by milestone
 
@@ -86,7 +86,7 @@ Everyone takes part in A1, A4, A18 and A19. A17 (versions and releases, Fleur) r
 
 ## 4. Risks
 
-Status: risk analysis started on October 12 (A4), to be completed by October 18.
+Status: risk analysis started on October 12 (A4, issue #2). Still open after the October 18 deadline.
 
 | Risk | Probability | Impact | Mitigation | Owner |
 |------|-------------|--------|------------|-------|
@@ -110,30 +110,30 @@ gantt
     axisFormat %b %d
 
     section Planning
-    A1 Select topic            :a1, 2026-09-28, 1d
-    A2 Define scope            :a2, after a1, 1d
-    A3 Feasibility study       :a3, after a1, 2d
-    A4 Identify risks          :a4, 2026-10-12, 1d
-    A5 Initial project plan    :a5, 2026-10-19, 10d
+    A1 Select topic            :a1, 2026-09-28, 2026-10-04
+    A2 Define scope            :a2, 2026-10-04, 2026-10-05
+    A3 Feasibility study       :a3, 2026-10-05, 2026-10-12
+    A4 Identify risks          :a4, 2026-10-12, 2026-10-19
+    A5 Initial project plan    :a5, 2026-10-19, 2026-10-29
 
     section Requirements and design
-    A6 Gather requirements     :a6, 2026-10-29, 3d
-    A7 Analyze requirements    :a7, after a6, 2d
-    A8 System architecture     :a8, 2026-11-05, 3d
-    A9 Modules and interfaces  :a9, after a8, 2d
-    A10 Dev environment        :a10, after a8, 1d
+    A6 Gather requirements     :a6, 2026-10-29, 2026-11-04
+    A7 Analyze requirements    :a7, 2026-11-04, 2026-11-05
+    A8 System architecture     :a8, 2026-11-05, 2026-11-12
+    A9 Modules and interfaces  :a9, 2026-11-09, 2026-11-12
+    A10 Dev environment        :a10, 2026-11-10, 2026-11-12
 
     section Implementation and testing
-    A11 Implement functions    :a11, 2026-11-12, 5d
-    A12 Review standards       :a12, after a11, 1d
-    A13 Integrate modules      :a13, after a12, 2d
-    A14 Test scenarios         :a14, 2026-11-19, 2d
-    A15 Conduct testing        :a15, after a14, 3d
-    A16 Correct defects        :a16, 2026-11-26, 2d
+    A11 Implement functions    :a11, 2026-11-12, 2026-11-19
+    A12 Review standards       :a12, 2026-11-18, 2026-11-19
+    A13 Integrate modules      :a13, 2026-11-18, 2026-11-19
+    A14 Test scenarios         :a14, 2026-11-19, 2026-11-21
+    A15 Conduct testing        :a15, 2026-11-19, 2026-11-26
+    A16 Correct defects        :a16, 2026-11-26, 2026-11-28
 
     section Delivery
-    A18 Documentation and slides :a18, 2026-11-28, 2d
-    A19 Demo initial version     :a19, 2026-12-02, 1d
+    A18 Documentation and slides :a18, 2026-11-28, 2026-12-01
+    A19 Demo initial version     :a19, 2026-12-02, 2026-12-03
 ```
 
 ## 6. Feasibility Study
