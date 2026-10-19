@@ -138,7 +138,7 @@ gantt
 
 ## 6. Feasibility Study
 
-See [srs.md](srs.md), section 3 (technical, time, economic, operational and resource feasibility).
+See [srs.md](srs.md), section 2 (technical, integration, time, economic, operational and resource feasibility).
 
 ## 7. Baseline
 
