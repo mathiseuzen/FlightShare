@@ -1,6 +1,6 @@
 # FlightShare: Software Requirements Specification
 
-SRS for the course project (SwE4R, Fall 2026), following the course guide. Details: product in [concept.md](concept.md), plan in [project-plan.md](project-plan.md).
+SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan in [project-plan.md](project-plan.md).
 
 ## 1. Requirement Engineering Process
 
@@ -22,7 +22,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Detai
 | **Pilots** | Share the cost of their flights and fill empty seats | Publish flights and receive the payment when the flight ends. Consulted in validation. |
 | **Platform team** (administrators) | Check pilot licences by hand, handle licence exceptions and cancellations | Back-office work, not yet a role in the app. To be defined in design. |
 | **Course instructor** (Prof. Essaid Meryam) | The project meets the SwE4R requirements | Reviews the SRS at each milestone. Attends the demo on December 2. |
-| **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in [concept.md](concept.md)). |
+| **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in section 2). |
 | **External services** (Stripe, SIA AIP airport data, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
 
 ### 1.3 Project Scope
