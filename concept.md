@@ -17,14 +17,14 @@ A client enters a destination and joins a private flight that a licensed pilot h
 ### In scope (first working version, December 2, 2026)
 
 - Client sign-up and login, with the client role.
-- Pilot sign-up and login, with the pilot role and a licence field.
+- Pilot sign-up and login, with the pilot role and a licence check through the French public API.
 - Client destination search, with the departure airport found from the device location.
-- Airport list for France, loaded from an open dataset.
+- Airport list for France, loaded from SIA AIP (sia.aip).
 - Country is France for the first version. The data model stores the country on each airport and the currency on each flight, so other countries can be added later without a rewrite.
 - Pilots publish flights (route, date, aircraft, seats).
 - Price calculated by the platform from distance, fuel price and aircraft consumption.
 - Client books seats for a number of passengers.
-- Payment in Stripe test mode, with the pilot payout and commission.
+- Payment in Stripe test mode. The pilot is paid the full amount when the flight ends. No commission.
 - Responsive web layout, installable as a PWA.
 - Automated tests for the main booking and payment flow.
 
@@ -32,7 +32,7 @@ A client enters a destination and joins a private flight that a licensed pilot h
 
 - Publishing a native app on the App Store or Google Play.
 - Native mobile features beyond what a PWA offers.
-- Automatic verification of pilot licences against an official registry (licences are checked manually, or accepted as declared).
+- Licence checks beyond the French public API (manual review is the fallback).
 - Real money payments in production (test mode only).
 - Chat between passengers and pilots.
 - Real-time flight tracking.
@@ -57,10 +57,10 @@ Out-of-scope items can be reviewed after the first version is delivered.
 ### Pilot
 
 1. Signs up for an account and provides a pilot licence.
-2. The licence is checked and the pilot is accepted as valid automatically.
+2. The licence is checked through the French public API. If the API cannot confirm it, the platform checks it by hand.
 3. Proposes a flight (route, date, aircraft, available seats).
-4. The platform suggests a price per passenger. The pilot accepts it or proposes another price within ±10% of the suggestion (team proposal, to validate). A price outside the margin is refused.
-5. Receives the payment for the flight, minus the platform commission.
+4. The platform suggests a price per passenger. The pilot accepts it or proposes another price within ±30% of the suggestion (team proposal, to validate). A price outside the margin is refused.
+5. Receives the full payment when the flight ends. No platform commission.
 
 ## Pricing
 
@@ -72,13 +72,15 @@ The price is calculated from real costs, so it cannot be abusive:
 - Other operating costs (to be defined: airport fees, insurance, etc.).
 - Divided by the number of passengers.
 
-The platform calculates a **suggested price per passenger**. The pilot accepts it, or proposes another price within **±10%** of the suggestion. A price outside this margin is refused, and the margin is shown to the pilot.
+The platform calculates a **suggested price per passenger**. The pilot accepts it, or proposes another price within **±30%** of the suggestion. A price outside this margin is refused, and the margin is shown to the pilot.
 
-**Justification and status:** this changes the first draft, where the pilot could not set the price at all. A small pilot margin lets the price follow the pilot's real cost context, while the suggestion stays objective. The ±10% margin is a team proposal, still to validate with the instructor.
+**Justification and status:** this changes the first draft, where the pilot could not set the price at all. A 30% pilot margin lets the price follow the pilot's real cost context, while the suggestion stays objective. The ±30% margin is a team proposal, still to validate with the instructor.
 
 The chosen price is stored with the flight and copied to each booking at confirmation. A later change of fuel price or flight cost does not change a confirmed booking. To change the number of passengers, the client cancels and books again, which creates a new hold at the current price.
 
-The commission is small. Still to confirm: whether it is taken by the platform or the pilot, and its exact percentage.
+There is no commission: the platform takes nothing from the payments.
+
+If the pilot cancels a flight, every client is refunded in full from the held payments. The pilot receives nothing for that flight, so the cancellation costs the pilot.
 
 ## Booking and Payment Lifecycle
 
@@ -92,7 +94,7 @@ Seats are reserved before any money is taken, so two clients competing for the l
 
 **Steps**
 
-1. **Hold.** The client picks seats. In one database transaction, the platform checks the seats left, decreases them and creates a *held* booking that lasts 10 minutes. If there are not enough seats, the booking is refused before any payment.
+1. **Hold.** The client picks seats. In one database transaction, the platform checks the seats left, decreases them and creates a *held* booking that lasts 15 minutes. If there are not enough seats, the booking is refused before any payment.
 2. **Authorize.** The payment is created in Stripe (test mode) as an authorization only, with the booking ID as idempotency key. Nothing is captured yet.
 3. **Confirm.** The client authorizes the payment. A conditional update changes the booking from *held* to *confirmed* only if the hold is still valid, and the payment is captured in the same step. Stripe notifications are stored by event ID, and a duplicate is ignored, so the booking is confirmed once.
 4. **Fail or abandon.** A refused payment can be retried up to 3 times (team proposal) while the hold is valid. If all attempts fail, or the hold expires, the authorization is cancelled, the booking becomes *expired* and the seats are released.
@@ -122,13 +124,14 @@ The database, authentication, maps, payments, hosting and testing tools will be 
 
 ## Open Questions
 
-- [ ] Choose the source of airport data and confirm the dataset licence.
-- [ ] Define how the pilot licence is verified. Automatic validation needs a reliable source, and in practice it may need a manual check.
-- [ ] Validate the ±10% pilot price margin, the 10-minute hold and the 3 payment attempts (team proposals).
+- [ ] Confirm the SIA AIP data licence (sia.aip).
+- [ ] Identify the French public API dataset that lists pilot licences, and the fallback when it does not answer.
+- [ ] Validate the ±30% price margin (team proposal) and confirm the 15-minute hold and 3 payment attempts with the instructor.
 - [ ] Define the price formula in detail (fuel, consumption, fees, insurance) and where fuel prices come from.
-- [ ] Confirm who takes the commission (platform or pilot) and how much.
+- [x] No commission in the first version.
 - [x] Define the client payment flow and its states (see Booking and Payment Lifecycle).
-- [ ] Define when the pilot is paid out, and what happens to bookings if the pilot cancels a flight.
+- [x] Pilot is paid the full amount when the flight ends. If the pilot cancels, clients are refunded in full at the pilot's cost.
+- [ ] Define how the payout is made in test mode (Stripe Connect or a manual transfer).
 - [ ] Define how the device location is used and how the user gives permission for it.
 - [ ] Design the user interface (to be confirmed).
 - [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).

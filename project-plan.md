@@ -91,7 +91,7 @@ Status: risk analysis started on October 12 (A4, issue #2). Still open after the
 | Risk | Probability | Impact | Mitigation | Owner |
 |------|-------------|--------|------------|-------|
 | Legal rules prevent sharing private flights as planned | Medium | High | Check the regulation early (A3); adapt the model if needed | Anaïs |
-| Pilot licence verification is harder than expected | High | Medium | Start with manual checks; automatic checks are out of scope | Anaïs |
+| French public API does not return pilot licences | Medium | Medium | Check the dataset in design; manual check as fallback | Anaïs |
 | No reliable fuel price source | Medium | Medium | Fixed fuel price input in the first version, updated by hand | Fleur |
 | Stripe Connect setup takes longer than planned | Medium | Medium | Single payment in test mode first; payouts later | Mathis |
 | Scope grows beyond the In Scope list | Medium | High | Check every new feature against the Scope section | Fleur |
@@ -99,7 +99,7 @@ Status: risk analysis started on October 12 (A4, issue #2). Still open after the
 | Development load too high on Mathis | Medium | Medium | Front-end goes to Antoine; testing goes to Anaïs and Fleur | Fleur |
 | Coding difficulties with the chosen stack | Medium | Medium | Learn the basics in week 1 of implementation; ask for help early | Mathis |
 | Version-control conflicts | Low | Medium | One branch per task; pull requests; protected `main` | Fleur |
-| Airport dataset licence does not allow the use | Low | Low | Check the licence before loading the data | Mathis |
+| SIA AIP data licence does not allow the use | Low | Low | Check the licence before loading the data | Mathis |
 | Payment notifications repeated, late or lost (double charge or unconfirmed booking) | Medium | High | Seats held before payment; store provider event IDs; test duplicate and late notifications (A14) | Mathis |
 | Two clients book the last seat (overbooking) | Medium | High | Atomic hold before any payment; test with 20 simultaneous requests for 5 seats | Mathis |
 | Refund fails after a cancellation | Medium | Medium | Refund status tracked apart from booking status; retry with the same key; administrator alert | Mathis |
