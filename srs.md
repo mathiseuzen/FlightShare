@@ -88,17 +88,17 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Detai
 | FR1 | A user can sign up and log in as a **client** or as a **pilot**. A pilot gives a licence number at sign-up. |
 | FR2 | A pilot can publish a flight with the route, the date, the aircraft and the number of available seats. |
 | FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). |
-| FR4 | The platform calculates the price from the distance, the fuel price and the aircraft consumption, and divides it by the number of passengers. A pilot cannot set the price freely. |
+| FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±10% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 10% margin is a team proposal to validate, see the justification in concept.md.) |
 | FR5 | A client can book one or more seats and pay their share online (test mode). Seats are held before payment (FR11). The pilot receives the payment minus the platform commission. |
 | FR6 | Every feature requires a login. Each role only reaches its own pages and actions: a client cannot publish a flight, a pilot cannot book one. |
 | FR7 | Each flight shows its departure airport, destination, date, aircraft, seats left and price per passenger. |
 | FR8 | The platform loads the list of French airports from an open dataset, and stores the country on each airport. |
 | FR9 | Payments are sent to a payment provider in test mode (Stripe). The platform records the payment result before it confirms a booking. |
 | FR10 | A client can cancel a confirmed booking before departure, which releases the seats for other clients. Refund rules are basic (see Scope). Booking status and refund status are recorded separately (FR14). |
-| FR11 | **Seat hold.** When a client books, the platform reserves the seats in one database transaction before any payment is taken. A hold lasts 10 minutes. If not enough seats are left, the booking is refused and nothing is charged. Expired holds release their seats. |
-| FR12 | **Payment confirmation.** A booking becomes *confirmed* only when the payment provider reports success for it. Each payment notification is stored with its provider event ID. A notification already processed changes nothing, so a booking is never confirmed or charged twice. |
-| FR13 | **Payment retries.** A failed or abandoned payment leaves the hold in place until it expires. The client can pay again on the same hold. A success notification that arrives after the hold expired is not confirmed: the payment is refunded automatically. |
-| FR14 | **Cancellation and refund.** A booking has two independent states: booking status (*held*, *confirmed*, *expired*, *cancelled*) and refund status (*none*, *pending*, *succeeded*, *failed*). Cancelling sets the booking to *cancelled* and releases its seats at once. The refund is then tracked on its own. A failed refund is retried and does not reopen the booking. |
+| FR11 | **Seat hold.** When a client books, the platform reserves the seats in one database transaction before any payment is taken, and only if enough seats are left. A hold lasts 10 minutes. The payment is created as an authorization only (not captured) during the hold. If not enough seats are left, the booking is refused and nothing is charged. Expired holds release their seats. |
+| FR12 | **Payment confirmation.** A booking becomes *confirmed* only if its hold is still valid: a conditional update changes it from *held* to *confirmed*, and the payment is captured in the same step. Each Stripe notification is stored with its event ID, and a duplicate is ignored. A booking is therefore confirmed and charged only once. |
+| FR13 | **Payment retries.** A failed payment can be retried up to 3 times while the hold is valid (3 is a team proposal to validate). If all attempts fail, or the hold expires, the booking becomes *expired*, the authorization is cancelled and the seats are released. If the capture fails, the authorization is cancelled and the seats are released. |
+| FR14 | **Cancellation and refund.** Cancelling a confirmed booking before departure sets it to *cancelled* and releases its seats in one transaction. The refund is tracked separately, with refund status *not required*, *pending*, *refunded* or *failed*. A failed refund keeps the booking *cancelled*, is retried with the same idempotency key, and alerts the platform administrator. A cancelled booking never returns to *confirmed*, and cancelling an already cancelled booking creates no second refund. |
 | FR15 | **Price fixed at booking.** The price per passenger is calculated when the booking is created and stored with it. Later changes to fuel price or flight data do not change it. Changing the number of passengers means cancelling and booking again (new hold, new price). |
 
 ### 4.2 Non-functional Requirements
@@ -108,7 +108,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Detai
 | NFR1 | Usability | The app works on a phone and on a desktop (responsive layout) and can be installed as a PWA. |
 | NFR2 | Performance | A flight search returns its results in under 3 seconds in normal use. |
 | NFR3 | Security | Passwords are stored hashed, all traffic uses HTTPS, and each role only reaches its own features. Card details are never stored by the platform. |
-| NFR4 | Reliability | A seat cannot be booked twice: held and confirmed seats never exceed seats offered, even with simultaneous bookings. |
+| NFR4 | Reliability | A seat cannot be booked twice: held and confirmed seats never exceed seats offered, even with simultaneous bookings. Tested with 20 simultaneous requests for 5 seats. |
 | NFR5 | Maintainability | The main booking and payment flow is covered by automated tests, and the data model stores the country on each airport and the currency on each flight. |
 | NFR6 | Accessibility | The main pages follow WCAG 2.1 level AA (text contrast, labelled form fields, keyboard use). Checked with an automated tool during testing. |
 | NFR7 | Privacy | Personal data (name, email, licence number) is kept only as needed, and users can ask for it to be deleted (GDPR). The device location is used only with permission for the airport search and is not stored. |
@@ -140,6 +140,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.1 | Oct 2026 | Short SRS: overview, scope, feasibility, FR1 to FR5, NFR1 to NFR5 | Team |
 | 0.2 | Oct 19, 2026 | Aligned with the course guide: stakeholders, integration feasibility, requirement gathering, FR6 to FR10, NFR6 to NFR8, validation, management and prerequisites | Team |
 | 0.3 | Oct 26, 2026 | Booking and payment lifecycle after instructor feedback: seat hold before payment (FR11), confirmation and repeated notifications (FR12), retries (FR13), separate booking and refund states (FR14), price fixed at booking (FR15); NFR4 covers held seats | Team |
+| 0.4 | Oct 26, 2026 | Team 6 recap applied: suggested price with a ±10% pilot margin (FR4), authorization at hold and capture at confirmation (FR11, FR12), 3 payment attempts (FR13), refund statuses not required / pending / refunded / failed (FR14), test cases for FR4, FR5 and NFR4 | Team |
 
 ## 7. Prerequisites for Software Development
 

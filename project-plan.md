@@ -101,6 +101,8 @@ Status: risk analysis started on October 12 (A4, issue #2). Still open after the
 | Version-control conflicts | Low | Medium | One branch per task; pull requests; protected `main` | Fleur |
 | Airport dataset licence does not allow the use | Low | Low | Check the licence before loading the data | Mathis |
 | Payment notifications repeated, late or lost (double charge or unconfirmed booking) | Medium | High | Seats held before payment; store provider event IDs; test duplicate and late notifications (A14) | Mathis |
+| Two clients book the last seat (overbooking) | Medium | High | Atomic hold before any payment; test with 20 simultaneous requests for 5 seats | Mathis |
+| Refund fails after a cancellation | Medium | Medium | Refund status tracked apart from booking status; retry with the same key; administrator alert | Mathis |
 
 ## 5. Gantt Chart
 

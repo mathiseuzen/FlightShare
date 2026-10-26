@@ -59,12 +59,12 @@ Out-of-scope items can be reviewed after the first version is delivered.
 1. Signs up for an account and provides a pilot licence.
 2. The licence is checked and the pilot is accepted as valid automatically.
 3. Proposes a flight (route, date, aircraft, available seats).
-4. The price is calculated by the platform (see below). The pilot cannot set an arbitrary price.
+4. The platform suggests a price per passenger. The pilot accepts it or proposes another price within ±10% of the suggestion (team proposal, to validate). A price outside the margin is refused.
 5. Receives the payment for the flight, minus the platform commission.
 
 ## Pricing
 
-The price of a flight is calculated from its real costs, so it cannot be abusive:
+The price is calculated from real costs, so it cannot be abusive:
 
 - Distance of the route.
 - Current fuel price.
@@ -72,9 +72,13 @@ The price of a flight is calculated from its real costs, so it cannot be abusive
 - Other operating costs (to be defined: airport fees, insurance, etc.).
 - Divided by the number of passengers.
 
-The commission is small. Still to confirm: whether it is taken by the platform or the pilot, and its exact percentage.
+The platform calculates a **suggested price per passenger**. The pilot accepts it, or proposes another price within **±10%** of the suggestion. A price outside this margin is refused, and the margin is shown to the pilot.
 
-The price per passenger is fixed when the booking is created and stored with it. Later fuel price changes do not affect existing bookings. To change the number of passengers, the client cancels and books again, which creates a new hold at the current price.
+**Justification and status:** this changes the first draft, where the pilot could not set the price at all. A small pilot margin lets the price follow the pilot's real cost context, while the suggestion stays objective. The ±10% margin is a team proposal, still to validate with the instructor.
+
+The chosen price is stored with the flight and copied to each booking at confirmation. A later change of fuel price or flight cost does not change a confirmed booking. To change the number of passengers, the client cancels and books again, which creates a new hold at the current price.
+
+The commission is small. Still to confirm: whether it is taken by the platform or the pilot, and its exact percentage.
 
 ## Booking and Payment Lifecycle
 
@@ -83,17 +87,17 @@ Seats are reserved before any money is taken, so two clients competing for the l
 **States**
 
 - Booking: *held* → *confirmed* → *cancelled*; or *held* → *expired*.
-- Payment: *none* → *pending* → *succeeded* or *failed* (a failed payment can be retried).
-- Refund: *none* → *pending* → *succeeded* or *failed* (a failed refund is retried by the platform).
+- Payment: authorization only during the hold, then *captured* at confirmation.
+- Refund: *not required* → *pending* → *refunded* or *failed*.
 
 **Steps**
 
 1. **Hold.** The client picks seats. In one database transaction, the platform checks the seats left, decreases them and creates a *held* booking that lasts 10 minutes. If there are not enough seats, the booking is refused before any payment.
-2. **Pay.** The client pays through Stripe (test mode). The payment is created with the booking ID as idempotency key, so a retry cannot create a second payment.
-3. **Confirm.** Stripe notifies the platform by webhook. The platform first stores the event ID. If it is already stored, nothing else happens. If the booking is still *held*, it becomes *confirmed* and the payment *succeeded*. If the hold has already expired and the seats were sold, the payment is refunded automatically and the booking stays *expired*.
-4. **Fail or abandon.** The payment becomes *failed*. The booking stays *held* until it expires, and the client can pay again.
-5. **Expire.** A scheduled check moves *held* bookings older than 10 minutes without a successful payment to *expired*, and releases their seats.
-6. **Cancel.** The client cancels a *confirmed* booking before departure. The booking becomes *cancelled* and the seats are released at once. The refund is requested and tracked separately. A failed refund stays visible to the platform team and is retried. It does not change the booking status.
+2. **Authorize.** The payment is created in Stripe (test mode) as an authorization only, with the booking ID as idempotency key. Nothing is captured yet.
+3. **Confirm.** The client authorizes the payment. A conditional update changes the booking from *held* to *confirmed* only if the hold is still valid, and the payment is captured in the same step. Stripe notifications are stored by event ID, and a duplicate is ignored, so the booking is confirmed once.
+4. **Fail or abandon.** A refused payment can be retried up to 3 times (team proposal) while the hold is valid. If all attempts fail, or the hold expires, the authorization is cancelled, the booking becomes *expired* and the seats are released.
+5. **Capture fails.** The authorization is cancelled, the booking becomes *expired* and the seats are released.
+6. **Cancel.** The client cancels a *confirmed* booking before departure. The booking becomes *cancelled* and the seats are released in the same transaction. The refund is tracked separately. A failed refund keeps the booking *cancelled*, is retried with the same idempotency key, and alerts the platform administrator. A *cancelled* booking never returns to *confirmed*.
 
 ## Platform Decision
 
@@ -120,6 +124,7 @@ The database, authentication, maps, payments, hosting and testing tools will be 
 
 - [ ] Choose the source of airport data and confirm the dataset licence.
 - [ ] Define how the pilot licence is verified. Automatic validation needs a reliable source, and in practice it may need a manual check.
+- [ ] Validate the ±10% pilot price margin, the 10-minute hold and the 3 payment attempts (team proposals).
 - [ ] Define the price formula in detail (fuel, consumption, fees, insurance) and where fuel prices come from.
 - [ ] Confirm who takes the commission (platform or pilot) and how much.
 - [x] Define the client payment flow and its states (see Booking and Payment Lifecycle).
