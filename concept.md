@@ -74,6 +74,27 @@ The price of a flight is calculated from its real costs, so it cannot be abusive
 
 The commission is small. Still to confirm: whether it is taken by the platform or the pilot, and its exact percentage.
 
+The price per passenger is fixed when the booking is created and stored with it. Later fuel price changes do not affect existing bookings. To change the number of passengers, the client cancels and books again, which creates a new hold at the current price.
+
+## Booking and Payment Lifecycle
+
+Seats are reserved before any money is taken, so two clients competing for the last seat cannot both be charged for it.
+
+**States**
+
+- Booking: *held* → *confirmed* → *cancelled*; or *held* → *expired*.
+- Payment: *none* → *pending* → *succeeded* or *failed* (a failed payment can be retried).
+- Refund: *none* → *pending* → *succeeded* or *failed* (a failed refund is retried by the platform).
+
+**Steps**
+
+1. **Hold.** The client picks seats. In one database transaction, the platform checks the seats left, decreases them and creates a *held* booking that lasts 10 minutes. If there are not enough seats, the booking is refused before any payment.
+2. **Pay.** The client pays through Stripe (test mode). The payment is created with the booking ID as idempotency key, so a retry cannot create a second payment.
+3. **Confirm.** Stripe notifies the platform by webhook. The platform first stores the event ID. If it is already stored, nothing else happens. If the booking is still *held*, it becomes *confirmed* and the payment *succeeded*. If the hold has already expired and the seats were sold, the payment is refunded automatically and the booking stays *expired*.
+4. **Fail or abandon.** The payment becomes *failed*. The booking stays *held* until it expires, and the client can pay again.
+5. **Expire.** A scheduled check moves *held* bookings older than 10 minutes without a successful payment to *expired*, and releases their seats.
+6. **Cancel.** The client cancels a *confirmed* booking before departure. The booking becomes *cancelled* and the seats are released at once. The refund is requested and tracked separately. A failed refund stays visible to the platform team and is retried. It does not change the booking status.
+
 ## Platform Decision
 
 FlightShare is built as a **responsive web app (PWA)**: one website that works on desktop and phone, and can be installed on a phone home screen. There is no separate store app for now. Reasons:
@@ -101,7 +122,8 @@ The database, authentication, maps, payments, hosting and testing tools will be 
 - [ ] Define how the pilot licence is verified. Automatic validation needs a reliable source, and in practice it may need a manual check.
 - [ ] Define the price formula in detail (fuel, consumption, fees, insurance) and where fuel prices come from.
 - [ ] Confirm who takes the commission (platform or pilot) and how much.
-- [ ] Define the payment flow: when the client pays, when the pilot is paid, and what happens if a flight is cancelled.
+- [x] Define the client payment flow and its states (see Booking and Payment Lifecycle).
+- [ ] Define when the pilot is paid out, and what happens to bookings if the pilot cancels a flight.
 - [ ] Define how the device location is used and how the user gives permission for it.
 - [ ] Design the user interface (to be confirmed).
 - [ ] Check the legal and regulatory framework for sharing private flights in France (passenger transport rules, aviation authority requirements).

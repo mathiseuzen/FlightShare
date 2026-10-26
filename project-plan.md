@@ -100,6 +100,7 @@ Status: risk analysis started on October 12 (A4, issue #2). Still open after the
 | Coding difficulties with the chosen stack | Medium | Medium | Learn the basics in week 1 of implementation; ask for help early | Mathis |
 | Version-control conflicts | Low | Medium | One branch per task; pull requests; protected `main` | Fleur |
 | Airport dataset licence does not allow the use | Low | Low | Check the licence before loading the data | Mathis |
+| Payment notifications repeated, late or lost (double charge or unconfirmed booking) | Medium | High | Seats held before payment; store provider event IDs; test duplicate and late notifications (A14) | Mathis |
 
 ## 5. Gantt Chart
 
