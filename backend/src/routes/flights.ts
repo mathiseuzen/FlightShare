@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { Router } from "express";
+import { findOrFetchAirport } from "../airportdb";
 import { requireRole, requireVerifiedLicence } from "../auth";
 import { prisma } from "../db";
 import { airportCodeField, dateField, HttpError, idParam, intField } from "../http";
@@ -48,8 +49,8 @@ async function quote(pilotId: number, body: unknown) {
   const seats = intField(body, "seats", 1, MAX_SEATS);
 
   const [departure, destination, aircraft] = await Promise.all([
-    prisma.airport.findUnique({ where: { code: departureCode } }),
-    prisma.airport.findUnique({ where: { code: destinationCode } }),
+    findOrFetchAirport(departureCode),
+    findOrFetchAirport(destinationCode),
     prisma.aircraft.findUnique({ where: { id: aircraftId } }),
   ]);
   if (!departure || !destination) throw new HttpError(404, "AIRPORT_NOT_FOUND", "Unknown airport code");

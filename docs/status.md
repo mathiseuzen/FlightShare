@@ -6,7 +6,7 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 
 - Documents: SRS, project plan and README are done.
 - Back-end: sign-up (client or pilot with licence), login, manual licence check by an admin, airport search and nearest airport, aircraft, flight search, price quote and flight publication are built and tested (see ✅ in [api.md](api.md)).
-- Airports: 428 French aerodromes imported from OurAirports (`npm run db:airports`). The SIA has no usable API.
+- Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
 - Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
 - Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
@@ -47,6 +47,7 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 - **Refund rules:** under discussion. See [ideas.md](ideas.md).
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
+- **Nearest airport:** only compares airports already in the database (15 from the seed plus those looked up). airportdb.io has no search by position.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 
 ## Next steps
