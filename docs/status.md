@@ -1,6 +1,6 @@
 # Status
 
-Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.6.
+Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.7.
 
 ## Where we are
 

@@ -86,7 +86,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 |----|-------------|
 | FR1 | A user can sign up and log in as a **client** or as a **pilot**. A pilot gives a licence number at sign-up, checked with the French public API. |
 | FR2 | A pilot can publish a flight with the route, the date, the departure time, the aircraft and the number of available seats. The pilot enters the aircraft list and its fuel consumption. A published flight cannot be changed by the pilot. |
-| FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. |
+| FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. The client can also choose to include airports near the chosen departure airport (radius to confirm, 100 km proposed), off by default. Each result shows its departure airport. |
 | FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±30% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 30% margin is a team proposal to validate.) |
 | FR5 | A client can book one or more seats and pay their share online (test mode). Seats are held before payment (FR11). The pilot receives the full payment when the flight ends, with no platform commission. |
 | FR6 | Every feature requires a login. Each role only reaches its own pages and actions: a client cannot publish a flight, a pilot cannot book one. |
@@ -144,6 +144,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.4 | Oct 26, 2026 | Team 6 recap applied: suggested price with a ±10% pilot margin (FR4), authorization at hold and capture at confirmation (FR11, FR12), 3 payment attempts (FR13), refund statuses not required / pending / refunded / failed (FR14), test cases for FR4, FR5 and NFR4 | Team |
 | 0.5 | Oct 26, 2026 | Airport data from SIA AIP; licence check through the French public API; hold 15 minutes; suggested price margin ±30%; no commission; pilot cancellation refunds clients in full; payout when the flight ends (FR16, FR17) | Team |
 | 0.6 | Oct 28, 2026 | Answers from the team: pilot enters the departure time and cannot edit a published flight (FR2); manual airport entry without location (FR3); cancellation refund rules moved to ideas, under discussion (FR10); payout on arrival detected by location, with an end-of-flight button after departure, simulated in test mode (FR17); location used for arrival check (NFR7); admins defined (1.2); no hosting (section 2 and 7) | Team |
+| 0.7 | Oct 28, 2026 | Search can include nearby airports on request, off by default (FR3); each result shows its departure airport (FR3) | Antoine |
 
 ## 7. Prerequisites for Software Development
 
