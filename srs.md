@@ -106,7 +106,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 | ID | Category | Requirement |
 |----|----------|-------------|
-| NFR1 | Usability | The app works on a phone and on a desktop (responsive layout) and can be installed as a PWA. |
+| NFR1 | Usability | The app is fully responsive: every page works on phones (from 320 px wide), tablets and desktops, with no horizontal scrolling and no feature missing on small screens. It can be installed as a PWA. |
 | NFR2 | Performance | A flight search returns its results in under 3 seconds in normal use. |
 | NFR3 | Security | Passwords are stored hashed, all traffic uses HTTPS, and each role only reaches its own features. Card details are never stored by the platform. |
 | NFR4 | Reliability | A seat cannot be booked twice: held and confirmed seats never exceed seats offered, even with simultaneous bookings. Tested with 20 simultaneous requests for 5 seats. |
@@ -144,6 +144,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.4 | Oct 26, 2026 | Team 6 recap applied: suggested price with a ±10% pilot margin (FR4), authorization at hold and capture at confirmation (FR11, FR12), 3 payment attempts (FR13), refund statuses not required / pending / refunded / failed (FR14), test cases for FR4, FR5 and NFR4 | Team |
 | 0.5 | Oct 26, 2026 | Airport data from SIA AIP; licence check through the French public API; hold 15 minutes; suggested price margin ±30%; no commission; pilot cancellation refunds clients in full; payout when the flight ends (FR16, FR17) | Team |
 | 0.6 | Oct 28, 2026 | Answers from the team: pilot enters the departure time and cannot edit a published flight (FR2); manual airport entry without location (FR3); cancellation refund rules moved to ideas, under discussion (FR10); payout on arrival detected by location, with an end-of-flight button after departure, simulated in test mode (FR17); location used for arrival check (NFR7); admins defined (1.2); no hosting (section 2 and 7) | Team |
+| 0.7 | Oct 28, 2026 | NFR1: the app must be fully responsive, from 320 px phones to desktops | Team |
 
 ## 7. Prerequisites for Software Development
 

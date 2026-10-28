@@ -4,7 +4,10 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 
 ## Where we are
 
-- Documents: SRS, project plan and README are done. No code yet.
+- Documents: SRS, project plan and README are done.
+- Back-end: login with demo accounts, airport search and nearest airport, aircraft, flight search, price quote and flight publication are built and tested (see ✅ in [api.md](api.md)).
+- Not built yet: sign-up, settings, bookings, payments, cancellation, payout, admin.
+- Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -18,7 +21,9 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 | Database | SQLite through Prisma. Runs locally with no install. Seat holds use transactions (FR11, NFR4). |
 | Maps | Leaflet with OpenStreetMap (no API key) |
 | Payments | Stripe in test mode: authorization at hold, capture at confirmation |
-| Tests | Vitest and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
+| Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
+| Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
+| Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
 | Login | Email and password, hashed with bcrypt, session cookie |
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
