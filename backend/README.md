@@ -11,7 +11,7 @@ Requires Node.js 20 or newer.
 ```bash
 cd backend
 npm install
-cp .env.example .env
+cp .env.example .env   # then add your airportdb.io token (https://airportdb.io/settings)
 npm run db:migrate     # creates prisma/dev.db and fills it with demo data
 npm run dev            # http://localhost:3000/api/health
 ```
