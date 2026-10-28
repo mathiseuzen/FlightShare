@@ -6,7 +6,8 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 
 - Documents: SRS, project plan and README are done.
 - Back-end: sign-up (client or pilot with licence), login, manual licence check by an admin, airport search and nearest airport, aircraft, flight search, price quote and flight publication are built and tested (see ✅ in [api.md](api.md)).
-- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts, SIA AIP airport import.
+- Airports: 428 French aerodromes imported from OurAirports (`npm run db:airports`). The SIA has no usable API.
+- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
 - Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.

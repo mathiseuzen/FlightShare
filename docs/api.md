@@ -34,7 +34,7 @@ Demo accounts from the seed (password `password123`): `pilot@flightshare.test` (
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| GET | `/api/airports?q=` ✅ | any | Search airports by code, name or city (max 20). Returns `[{ code, name, city, latitude, longitude, country }]`. Sample list for now, SIA AIP import later. | FR8 |
+| GET | `/api/airports?q=` ✅ | any | Search airports by code, name or city (max 20). Returns `[{ code, name, city, latitude, longitude, country }]`. All French aerodromes after `npm run db:airports` (OurAirports data), 15 samples otherwise. | FR8 |
 | GET | `/api/airports/nearest?lat=&lng=` ✅ | any | Nearest airport to the device position, with `distanceKm`. The position is not stored. | FR3, NFR7 |
 | GET | `/api/aircraft` ✅ | pilot | The pilot's aircraft list | FR2 |
 | POST | `/api/aircraft` ✅ | pilot | `{ registration, model, cruiseSpeedKmh, fuelBurnLitresPerHour }`. Returns `201` with the aircraft. | FR2 |

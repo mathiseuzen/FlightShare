@@ -13,6 +13,7 @@ cd backend
 npm install
 cp .env.example .env
 npm run db:migrate     # creates prisma/dev.db and fills it with demo data
+npm run db:airports    # downloads the 428 French aerodromes (needs internet)
 npm run dev            # http://localhost:3000/api/health
 ```
 
@@ -28,6 +29,7 @@ Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flight
 | `npm start` | Runs the compiled build |
 | `npm run db:migrate` | Applies Prisma migrations to the local database |
 | `npm run db:seed` | Adds the demo data again |
+| `npm run db:airports` | Imports all French aerodromes from OurAirports open data |
 | `npm run db:studio` | Opens a browser view of the database |
 
 ## Code map
