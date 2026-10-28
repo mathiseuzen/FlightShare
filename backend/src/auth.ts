@@ -4,7 +4,11 @@ import { prisma } from "./db";
 import { HttpError } from "./http";
 
 export type Role = "client" | "pilot" | "admin";
-export type SessionUser = { id: number; email: string; name: string; role: Role };
+export type SessionUser = { id: number; email: string; name: string; role: Role; licenceStatus: string | null };
+
+export function toSessionUser(user: { id: number; email: string; name: string; role: string; licenceStatus: string | null }): SessionUser {
+  return { id: user.id, email: user.email, name: user.name, role: user.role as Role, licenceStatus: user.licenceStatus };
+}
 
 declare global {
   namespace Express {
@@ -46,7 +50,15 @@ export function requireRole(...roles: Role[]) {
     if (roles.length && !roles.includes(user.role as Role)) {
       throw new HttpError(403, "WRONG_ROLE", `Only for: ${roles.join(", ")}`);
     }
-    req.user = { id: user.id, email: user.email, name: user.name, role: user.role as Role };
+    req.user = toSessionUser(user);
     next();
   };
+}
+
+// FR1: a pilot publishes flights only once an admin has verified the licence. Use after requireRole("pilot").
+export function requireVerifiedLicence(req: Request, _res: Response, next: NextFunction) {
+  if (req.user?.licenceStatus !== "verified") {
+    throw new HttpError(403, "LICENCE_NOT_VERIFIED", "Your licence has not been verified by an admin yet");
+  }
+  next();
 }

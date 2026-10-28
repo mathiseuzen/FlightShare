@@ -84,7 +84,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 | ID | Requirement |
 |----|-------------|
-| FR1 | A user can sign up and log in as a **client** or as a **pilot**. A pilot gives a licence number at sign-up, checked with the French public API. |
+| FR1 | A user can sign up with an email and a password, and log in, as a **client** or as a **pilot**. A pilot also gives a licence number, licence type and expiry date at sign-up. The licence is checked with the French public API, or by hand by an admin. A pilot can publish flights only once the licence is verified. |
 | FR2 | A pilot can publish a flight with the route, the date, the departure time, the aircraft and the number of available seats. The pilot enters the aircraft list and its fuel consumption. A published flight cannot be changed by the pilot. |
 | FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. |
 | FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±30% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 30% margin is a team proposal to validate.) |
@@ -145,6 +145,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.5 | Oct 26, 2026 | Airport data from SIA AIP; licence check through the French public API; hold 15 minutes; suggested price margin ±30%; no commission; pilot cancellation refunds clients in full; payout when the flight ends (FR16, FR17) | Team |
 | 0.6 | Oct 28, 2026 | Answers from the team: pilot enters the departure time and cannot edit a published flight (FR2); manual airport entry without location (FR3); cancellation refund rules moved to ideas, under discussion (FR10); payout on arrival detected by location, with an end-of-flight button after departure, simulated in test mode (FR17); location used for arrival check (NFR7); admins defined (1.2); no hosting (section 2 and 7) | Team |
 | 0.7 | Oct 28, 2026 | NFR1: the app must be fully responsive, from 320 px phones to desktops | Team |
+| 0.8 | Oct 28, 2026 | FR1: sign-up with email and password; pilots add licence type and expiry; publication only after the licence is verified | Team |
 
 ## 7. Prerequisites for Software Development
 
