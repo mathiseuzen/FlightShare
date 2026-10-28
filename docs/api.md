@@ -2,7 +2,9 @@
 
 The contract between the back-end (`backend/`) and the front-end (`frontend/`). Both sides build against this file. Routes that are not here do not exist yet.
 
-Status: **proposed**. To validate with Antoine (front-end) and Mathis (back-end) before the routes are coded. Requirement IDs (FR, NFR) refer to [srs.md](../srs.md).
+Status: **proposed**, to validate with Antoine (front-end) and Mathis (back-end). Routes marked ✅ are built and tested in `backend/`. Requirement IDs (FR, NFR) refer to [srs.md](../srs.md).
+
+Until sign-up exists, log in with a demo account from the seed (password `password123`): `pilot@flightshare.test`, `client@flightshare.test`, `admin@flightshare.test`.
 
 ## Conventions
 
@@ -23,31 +25,53 @@ Status: **proposed**. To validate with Antoine (front-end) and Mathis (back-end)
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
 | POST | `/api/auth/signup` | public | Create a client or a pilot. A pilot sends `licenceNumber`, checked with the French public API or manually. | FR1 |
-| POST | `/api/auth/login` | public | Log in, sets the session cookie | FR1 |
-| POST | `/api/auth/logout` | any | Ends the session | FR1 |
-| GET | `/api/auth/me` | any | Current user and role | FR1, FR6 |
+| POST | `/api/auth/login` ✅ | public | `{ email, password }`. Sets the session cookie and returns `{ id, email, name, role }`. The front-end shows the pilot or client screens from `role`. | FR1 |
+| POST | `/api/auth/logout` ✅ | any | Ends the session. `204`. | FR1 |
+| GET | `/api/auth/me` ✅ | any | Current user and role, or `401` if not logged in | FR1, FR6 |
 | PUT | `/api/me/settings` | any | Sets the display currency (`EUR` by default). Not yet in the SRS. | none |
 
 ## Airports and aircraft
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| GET | `/api/airports?q=` | any | Search French airports from SIA AIP, with their country | FR8 |
-| GET | `/api/aircraft` | pilot | The pilot's aircraft list | FR2 |
-| POST | `/api/aircraft` | pilot | Add an aircraft with its fuel consumption | FR2 |
+| GET | `/api/airports?q=` ✅ | any | Search airports by code, name or city (max 20). Returns `[{ code, name, city, latitude, longitude, country }]`. Sample list for now, SIA AIP import later. | FR8 |
+| GET | `/api/airports/nearest?lat=&lng=` ✅ | any | Nearest airport to the device position, with `distanceKm`. The position is not stored. | FR3, NFR7 |
+| GET | `/api/aircraft` ✅ | pilot | The pilot's aircraft list | FR2 |
+| POST | `/api/aircraft` ✅ | pilot | `{ registration, model, cruiseSpeedKmh, fuelBurnLitresPerHour }`. Returns `201` with the aircraft. | FR2 |
 
 ## Flights
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| GET | `/api/flights?destination=&departure=` | any | Search flights. `departure` is an airport code, found from location or typed by hand. | FR3, FR7 |
-| GET | `/api/flights/:id` | any | One flight: airport, destination, date, departure time, aircraft, seats left, price per passenger | FR7 |
-| POST | `/api/flights` | pilot | Publish a flight: route, date, departure time, aircraft, seats, chosen price. The back-end returns the suggested price. A price outside ±30% is refused (422). | FR2, FR4 |
+| GET | `/api/flights?destination=&departure=` ✅ | any | Search future published flights. `destination` is required, `departure` is optional. Both are ICAO codes (from location or typed by hand). | FR3, FR7 |
+| GET | `/api/flights/:id` ✅ | any | One flight (shape below) | FR7 |
+| POST | `/api/flights/quote` ✅ | pilot | `{ departureCode, destinationCode, aircraftId, seats }`. Returns `{ distanceKm, suggestedPrice, minPrice, maxPrice }`, shown in the publishing form before submit. | FR4 |
+| POST | `/api/flights` ✅ | pilot | Same fields as the quote, plus `departureAt` (ISO date and time) and optional `priceCents`. Without `priceCents`, the suggested price is used. Outside ±30%: `422 PRICE_OUT_OF_RANGE`. Returns `201` with the flight. | FR2, FR4 |
 | POST | `/api/flights/:id/cancel` | pilot | Cancel the flight and refund every booked client in full | FR16 |
 | POST | `/api/flights/:id/arrival-check` | pilot | Send the pilot's position. If the pilot is at the destination, the held payments are paid out (simulated). The position is not stored. | FR17, NFR7 |
 | POST | `/api/flights/:id/end` | pilot | "End of flight" button, enabled only after the departure time. Same payout as the arrival check. | FR17 |
 
 A flight cannot be edited after publication (FR2). There is no PUT route for flights.
+
+Flight shape returned by the search, the detail and the publication:
+
+```json
+{
+  "id": 1,
+  "departure": { "code": "LFPN", "name": "Toussus-le-Noble", "city": "Toussus-le-Noble" },
+  "destination": { "code": "LFMN", "name": "Nice Côte d'Azur", "city": "Nice" },
+  "departureAt": "2026-11-04T09:57:37.461Z",
+  "aircraft": { "model": "Robin DR400", "registration": "F-GDEM" },
+  "pilot": { "name": "Paul Pilot" },
+  "seats": 3,
+  "seatsLeft": 3,
+  "distanceKm": 689,
+  "price": { "amount": 7947, "currency": "EUR" },
+  "status": "published"
+}
+```
+
+Price formula (FR4): flight time = distance / cruise speed, fuel cost = time × consumption × fuel price, suggested price per passenger = fuel cost / (seats + 1). The `+ 1` is the pilot's own share. Fuel price is fixed by hand for now (`FUEL_PRICE_CENTS_PER_LITRE`, default 2.90 €/L).
 
 ## Bookings and payments
 
