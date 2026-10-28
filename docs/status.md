@@ -4,7 +4,11 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 
 ## Where we are
 
-- Documents: SRS, project plan and README are done. No code yet.
+- Documents: SRS, project plan and README are done.
+- Back-end: sign-up (client or pilot with licence), login, manual licence check by an admin, airport search and nearest airport, aircraft, flight search, price quote and flight publication are built and tested (see ✅ in [api.md](api.md)).
+- Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
+- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
+- Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -18,7 +22,9 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 | Database | SQLite through Prisma. Runs locally with no install. Seat holds use transactions (FR11, NFR4). |
 | Maps | Leaflet with OpenStreetMap (no API key) |
 | Payments | Stripe in test mode: authorization at hold, capture at confirmation |
-| Tests | Vitest and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
+| Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
+| Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
+| Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
 | Login | Email and password, hashed with bcrypt, session cookie |
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
@@ -41,6 +47,7 @@ Last update: Oct 28, 2026. Milestone M2 (planning) in progress. Requirements: [s
 - **Refund rules:** under discussion. See [ideas.md](ideas.md).
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
+- **Nearest airport:** only compares airports already in the database (15 from the seed plus those looked up). airportdb.io has no search by position.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 
 ## Next steps

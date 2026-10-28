@@ -23,7 +23,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | **Administrators** (platform team) | Check pilot licences by hand, handle licence exceptions and receive refund alerts | Back-office role, used for the demo. Not a public user. Accounts are created by the team. |
 | **Course instructor** (Prof. Essaid Meryam) | The project meets the SwE4R requirements | Reviews the SRS at each milestone. Attends the demo on December 2. |
 | **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in section 2). |
-| **External services** (Stripe, SIA AIP airport data, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
+| **External services** (Stripe, airportdb.io airport API, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
 
 ### 1.3 Project Scope
 
@@ -50,7 +50,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | Type | Question | Answer | Verdict |
 |------|----------|--------|---------|
 | **Technical** | Does the team have the programming skills, hardware and software? | The stack (React and Node.js) is proposed and still being validated by the team. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
-| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the SIA AIP airport data, the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
+| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the airportdb.io airport API (free token), the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
 | **Time** | Can it be done between Sep 28 and Dec 2, 2026? | 10 weeks in total, but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. Possible only with the scope limited to the list above. | Tight |
 | **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). No deployment: the app runs locally for the course, so hosting costs 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform takes no commission in the first version. | Feasible |
 | **Operational** | Will the software be useful and easy to operate? | Useful: it makes private flights cheaper and prices are fair. Easy: a client searches, picks a flight and pays in a few steps, and a pilot only enters the flight (price is automatic). The legal rules for sharing private flights in France still have to be checked. | Feasible, legal check needed |
@@ -84,14 +84,14 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 | ID | Requirement |
 |----|-------------|
-| FR1 | A user can sign up and log in as a **client** or as a **pilot**. A pilot gives a licence number at sign-up, checked with the French public API. |
+| FR1 | A user can sign up with an email and a password, and log in, as a **client** or as a **pilot**. A pilot also gives a licence number, licence type and expiry date at sign-up. The licence is checked with the French public API, or by hand by an admin. A pilot can publish flights only once the licence is verified. |
 | FR2 | A pilot can publish a flight with the route, the date, the departure time, the aircraft and the number of available seats. The pilot enters the aircraft list and its fuel consumption. A published flight cannot be changed by the pilot. |
 | FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. The client can also choose to include airports near the chosen departure airport (radius to confirm, 100 km proposed), off by default. Each result shows its departure airport. |
 | FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±30% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 30% margin is a team proposal to validate.) |
 | FR5 | A client can book one or more seats and pay their share online (test mode). Seats are held before payment (FR11). The pilot receives the full payment when the flight ends, with no platform commission. |
 | FR6 | Every feature requires a login. Each role only reaches its own pages and actions: a client cannot publish a flight, a pilot cannot book one. |
 | FR7 | Each flight shows its departure airport, destination, date, aircraft, seats left and price per passenger. |
-| FR8 | The platform loads the list of French airports from the SIA AIP (sia.aip), and stores the country on each airport. |
+| FR8 | The platform looks up French airports by ICAO code with the airportdb.io API, and keeps each airport found in its database, with its country. Airports outside France are refused. The SIA AIP has no API we can use. |
 | FR9 | Payments are sent to a payment provider in test mode (Stripe). The platform records the payment result before it confirms a booking. |
 | FR10 | A client can cancel a confirmed booking before departure, which releases the seats for other clients. The refund amount depends on how close the cancellation is to departure (rules under discussion, see docs/ideas.md). Booking status and refund status are recorded separately (FR14). |
 | FR11 | **Seat hold.** When a client books, the platform reserves the seats in one database transaction before any payment is taken, and only if enough seats are left. A hold lasts 15 minutes. The payment is created as an authorization only (not captured) during the hold. If not enough seats are left, the booking is refused and nothing is charged. Expired holds release their seats. |
@@ -106,7 +106,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 | ID | Category | Requirement |
 |----|----------|-------------|
-| NFR1 | Usability | The app works on a phone and on a desktop (responsive layout) and can be installed as a PWA. |
+| NFR1 | Usability | The app is fully responsive: every page works on phones (from 320 px wide), tablets and desktops, with no horizontal scrolling and no feature missing on small screens. It can be installed as a PWA. |
 | NFR2 | Performance | A flight search returns its results in under 3 seconds in normal use. |
 | NFR3 | Security | Passwords are stored hashed, all traffic uses HTTPS, and each role only reaches its own features. Card details are never stored by the platform. |
 | NFR4 | Reliability | A seat cannot be booked twice: held and confirmed seats never exceed seats offered, even with simultaneous bookings. Tested with 20 simultaneous requests for 5 seats. |
@@ -145,6 +145,9 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.5 | Oct 26, 2026 | Airport data from SIA AIP; licence check through the French public API; hold 15 minutes; suggested price margin ±30%; no commission; pilot cancellation refunds clients in full; payout when the flight ends (FR16, FR17) | Team |
 | 0.6 | Oct 28, 2026 | Answers from the team: pilot enters the departure time and cannot edit a published flight (FR2); manual airport entry without location (FR3); cancellation refund rules moved to ideas, under discussion (FR10); payout on arrival detected by location, with an end-of-flight button after departure, simulated in test mode (FR17); location used for arrival check (NFR7); admins defined (1.2); no hosting (section 2 and 7) | Team |
 | 0.7 | Oct 28, 2026 | Search can include nearby airports on request, off by default (FR3); each result shows its departure airport (FR3) | Antoine |
+| 0.7 | Oct 28, 2026 | NFR1: the app must be fully responsive, from 320 px phones to desktops | Team |
+| 0.8 | Oct 28, 2026 | FR1: sign-up with email and password; pilots add licence type and expiry; publication only after the licence is verified | Team |
+| 0.9 | Oct 28, 2026 | FR8: airports looked up by ICAO code with the airportdb.io API and cached in the database, because the SIA AIP has no usable API | Team |
 
 ## 7. Prerequisites for Software Development
 
@@ -154,5 +157,5 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | **Domain knowledge** | Private flight rules in France, pilot licence basics, flight costs (fuel, consumption, fees) | Mathis, Fleur | Legal check still open |
 | **Development tools** | VS Code, Node.js, GitHub repository | All | Ready |
 | **Services** | Stripe test account, map service (OpenStreetMap with Leaflet). No hosting: the app runs locally | Mathis | Chosen (see docs/status.md) |
-| **Data** | SIA AIP airport data, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
+| **Data** | airportdb.io airport API, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
 | **Test devices** | One phone and one desktop browser | Anaïs | To prepare before testing (Nov 18) |

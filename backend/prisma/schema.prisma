@@ -1,0 +1,72 @@
+// Source of truth for requirements: ../srs.md. Routes: ../docs/api.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  email        String     @unique
+  passwordHash String
+  role         String // client | pilot | admin (FR6)
+  name         String
+  // FR1: pilots only. Status: pending until an admin checks the licence, then verified or refused.
+  licenceNumber    String?    @unique
+  licenceType      String? // LAPL | PPL | CPL | ATPL
+  licenceExpiresAt DateTime?
+  licenceStatus    String?
+  aircraft     Aircraft[]
+  flights      Flight[]
+  createdAt    DateTime   @default(now())
+}
+
+// FR8: French airports. The seed holds a sample; SIA AIP import comes later.
+model Airport {
+  code       String   @id // ICAO code, e.g. LFPN
+  name       String
+  city       String
+  latitude   Float
+  longitude  Float
+  country    String   @default("FR")
+  departures Flight[] @relation("departure")
+  arrivals   Flight[] @relation("destination")
+}
+
+// FR2: aircraft list entered by the pilot.
+model Aircraft {
+  id                    Int      @id @default(autoincrement())
+  pilot                 User     @relation(fields: [pilotId], references: [id])
+  pilotId               Int
+  registration          String // e.g. F-GABC
+  model                 String
+  cruiseSpeedKmh        Int
+  fuelBurnLitresPerHour Float
+  flights               Flight[]
+}
+
+model Flight {
+  id                  Int      @id @default(autoincrement())
+  pilot               User     @relation(fields: [pilotId], references: [id])
+  pilotId             Int
+  aircraft            Aircraft @relation(fields: [aircraftId], references: [id])
+  aircraftId          Int
+  departure           Airport  @relation("departure", fields: [departureCode], references: [code])
+  departureCode       String
+  destination         Airport  @relation("destination", fields: [destinationCode], references: [code])
+  destinationCode     String
+  departureAt         DateTime // date and departure time, UTC
+  seats               Int
+  distanceKm          Int
+  suggestedPriceCents Int // FR4, per passenger
+  priceCents          Int // price chosen by the pilot, within ±30% of the suggestion
+  currency            String   @default("EUR") // NFR5
+  status              String   @default("published") // published | cancelled | completed
+  createdAt           DateTime @default(now())
+
+  @@index([destinationCode, departureAt])
+}
