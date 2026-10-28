@@ -10,3 +10,5 @@ Course project (SwE4R, Fall 2026). Not in production.
 - Test mode only: Stripe test, simulated payouts, no hosting.
 - Docs are in English. Talk to the user in French unless they ask otherwise.
 - Work on a branch and open a pull request into `main`.
+- Nobody except `mathiseuzen` pushes to `main`. Everyone else merges through a reviewed pull request. GitHub cannot enforce this on the free plan (private repository), so it is a team rule.
+- Commit locally as often as needed. Push and open a pull request only for a complete feature, and ask before pushing a branch others may use.
