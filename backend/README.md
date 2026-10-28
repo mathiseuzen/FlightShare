@@ -35,7 +35,7 @@ Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flight
 | Path | Content |
 |------|---------|
 | `src/app.ts` | Express app and route list |
-| `src/routes/` | One file per resource: `auth`, `airports`, `aircraft`, `flights` |
+| `src/routes/` | One file per resource: `auth` (sign-up, login), `admin` (licence check), `airports`, `aircraft`, `flights` |
 | `src/auth.ts` | Sessions and the role check (`requireRole`) |
 | `src/pricing.ts` | Distance, suggested price and ±30% range (FR4) |
 | `src/http.ts` | Error format and input checks |

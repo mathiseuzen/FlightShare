@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { Router } from "express";
-import { requireRole } from "../auth";
+import { requireRole, requireVerifiedLicence } from "../auth";
 import { prisma } from "../db";
 import { airportCodeField, dateField, HttpError, idParam, intField } from "../http";
 import { distanceKm, fuelPriceCentsPerLitre, priceRange, suggestPriceCents } from "../pricing";
@@ -98,7 +98,7 @@ flightsRouter.post("/quote", requireRole("pilot"), async (req, res) => {
 });
 
 // FR2, FR4: publish a flight. Without priceCents, the suggested price is used.
-flightsRouter.post("/", requireRole("pilot"), async (req, res) => {
+flightsRouter.post("/", requireRole("pilot"), requireVerifiedLicence, async (req, res) => {
   const q = await quote(req.user!.id, req.body);
   const departureAt = dateField(req.body, "departureAt");
   if (departureAt <= new Date()) throw new HttpError(400, "INVALID_INPUT", "departureAt must be in the future");

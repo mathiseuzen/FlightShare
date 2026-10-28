@@ -4,7 +4,7 @@ The contract between the back-end (`backend/`) and the front-end (`frontend/`). 
 
 Status: **proposed**, to validate with Antoine (front-end) and Mathis (back-end). Routes marked ✅ are built and tested in `backend/`. Requirement IDs (FR, NFR) refer to [srs.md](../srs.md).
 
-Until sign-up exists, log in with a demo account from the seed (password `password123`): `pilot@flightshare.test`, `client@flightshare.test`, `admin@flightshare.test`.
+Demo accounts from the seed (password `password123`): `pilot@flightshare.test` (verified licence), `client@flightshare.test`, `admin@flightshare.test`. Admins are only created by the seed, never by sign-up.
 
 ## Conventions
 
@@ -24,8 +24,8 @@ Until sign-up exists, log in with a demo account from the seed (password `passwo
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| POST | `/api/auth/signup` | public | Create a client or a pilot. A pilot sends `licenceNumber`, checked with the French public API or manually. | FR1 |
-| POST | `/api/auth/login` ✅ | public | `{ email, password }`. Sets the session cookie and returns `{ id, email, name, role }`. The front-end shows the pilot or client screens from `role`. | FR1 |
+| POST | `/api/auth/signup` ✅ | public | `{ email, password, name, role }` with `role` = `client` or `pilot`. A pilot also sends `licenceNumber`, `licenceType` (`LAPL`, `PPL`, `CPL`, `ATPL`) and `licenceExpiresAt` (ISO date, in the future). Password: 8 characters or more. Returns `201` with the user and logs in. `409 ALREADY_EXISTS` if the email or licence is taken. A new pilot has `licenceStatus: "pending"`. | FR1 |
+| POST | `/api/auth/login` ✅ | public | `{ email, password }`. Sets the session cookie and returns `{ id, email, name, role, licenceStatus }`. The front-end shows the pilot or client screens from `role`. | FR1 |
 | POST | `/api/auth/logout` ✅ | any | Ends the session. `204`. | FR1 |
 | GET | `/api/auth/me` ✅ | any | Current user and role, or `401` if not logged in | FR1, FR6 |
 | PUT | `/api/me/settings` | any | Sets the display currency (`EUR` by default). Not yet in the SRS. | none |
@@ -46,7 +46,7 @@ Until sign-up exists, log in with a demo account from the seed (password `passwo
 | GET | `/api/flights?destination=&departure=` ✅ | any | Search future published flights. `destination` is required, `departure` is optional. Both are ICAO codes (from location or typed by hand). | FR3, FR7 |
 | GET | `/api/flights/:id` ✅ | any | One flight (shape below) | FR7 |
 | POST | `/api/flights/quote` ✅ | pilot | `{ departureCode, destinationCode, aircraftId, seats }`. Returns `{ distanceKm, suggestedPrice, minPrice, maxPrice }`, shown in the publishing form before submit. | FR4 |
-| POST | `/api/flights` ✅ | pilot | Same fields as the quote, plus `departureAt` (ISO date and time) and optional `priceCents`. Without `priceCents`, the suggested price is used. Outside ±30%: `422 PRICE_OUT_OF_RANGE`. Returns `201` with the flight. | FR2, FR4 |
+| POST | `/api/flights` ✅ | pilot | Same fields as the quote, plus `departureAt` (ISO date and time) and optional `priceCents`. Without `priceCents`, the suggested price is used. Outside ±30%: `422 PRICE_OUT_OF_RANGE`. Pilot not yet verified: `403 LICENCE_NOT_VERIFIED`. Returns `201` with the flight. | FR1, FR2, FR4 |
 | POST | `/api/flights/:id/cancel` | pilot | Cancel the flight and refund every booked client in full | FR16 |
 | POST | `/api/flights/:id/arrival-check` | pilot | Send the pilot's position. If the pilot is at the destination, the held payments are paid out (simulated). The position is not stored. | FR17, NFR7 |
 | POST | `/api/flights/:id/end` | pilot | "End of flight" button, enabled only after the departure time. Same payout as the arrival check. | FR17 |
@@ -89,8 +89,8 @@ Booking statuses: `held`, `confirmed`, `expired`, `cancelled`. Refund statuses: 
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| GET | `/api/admin/pilots?status=pending` | admin | Pilots waiting for a manual licence check | FR1 |
-| POST | `/api/admin/pilots/:id/licence` | admin | Accept or refuse a licence | FR1 |
+| GET | `/api/admin/pilots?status=pending` ✅ | admin | Pilots and their licence. `status` is optional: `pending`, `verified` or `refused`. | FR1 |
+| POST | `/api/admin/pilots/:id/licence` ✅ | admin | `{ "decision": "verified" }` or `"refused"`. Only a verified pilot can publish. | FR1 |
 | GET | `/api/admin/refund-alerts` | admin | Refunds that failed (FR14) | FR14 |
 
 ## Open points

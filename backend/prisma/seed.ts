@@ -23,7 +23,15 @@ const AIRPORTS = [
 
 // Demo accounts until sign-up exists. Password for all: password123
 const USERS = [
-  { email: "pilot@flightshare.test", name: "Paul Pilot", role: "pilot" },
+  {
+    email: "pilot@flightshare.test",
+    name: "Paul Pilot",
+    role: "pilot",
+    licenceNumber: "FRA.FCL.PPL.0001",
+    licenceType: "PPL",
+    licenceExpiresAt: new Date("2030-01-01T00:00:00Z"),
+    licenceStatus: "verified",
+  },
   { email: "client@flightshare.test", name: "Claire Client", role: "client" },
   { email: "admin@flightshare.test", name: "Ada Admin", role: "admin" },
 ];
@@ -35,7 +43,7 @@ export async function seed(prisma: PrismaClient) {
   for (const user of USERS) {
     await prisma.user.upsert({
       where: { email: user.email },
-      update: {},
+      update: user,
       create: { ...user, passwordHash: hashPassword("password123") },
     });
   }

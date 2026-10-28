@@ -15,6 +15,11 @@ model User {
   passwordHash String
   role         String // client | pilot | admin (FR6)
   name         String
+  // FR1: pilots only. Status: pending until an admin checks the licence, then verified or refused.
+  licenceNumber    String?    @unique
+  licenceType      String? // LAPL | PPL | CPL | ATPL
+  licenceExpiresAt DateTime?
+  licenceStatus    String?
   aircraft     Aircraft[]
   flights      Flight[]
   createdAt    DateTime   @default(now())
