@@ -20,7 +20,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 |-------------|------------------------|--------------------|
 | **Clients** (passengers) | Cheaper private flights, a simple search and booking | Main users. Consulted in validation (section 5). |
 | **Pilots** | Share the cost of their flights and fill empty seats | Publish flights and receive the payment when the flight ends. Consulted in validation. |
-| **Platform team** (administrators) | Check pilot licences by hand, handle licence exceptions and cancellations | Back-office work, not yet a role in the app. To be defined in design. |
+| **Administrators** (platform team) | Check pilot licences by hand, handle licence exceptions and receive refund alerts | Back-office role, used for the demo. Not a public user. Accounts are created by the team. |
 | **Course instructor** (Prof. Essaid Meryam) | The project meets the SwE4R requirements | Reviews the SRS at each milestone. Attends the demo on December 2. |
 | **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in section 2). |
 | **External services** (Stripe, SIA AIP airport data, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
@@ -52,7 +52,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | **Technical** | Does the team have the programming skills, hardware and software? | The stack (React and Node.js) is proposed and still being validated by the team. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
 | **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the SIA AIP airport data, the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
 | **Time** | Can it be done between Sep 28 and Dec 2, 2026? | 10 weeks in total, but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. Possible only with the scope limited to the list above. | Tight |
-| **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). Deployment: free hosting tier and test payments, expected 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform takes no commission in the first version. | Feasible |
+| **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). No deployment: the app runs locally for the course, so hosting costs 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform takes no commission in the first version. | Feasible |
 | **Operational** | Will the software be useful and easy to operate? | Useful: it makes private flights cheaper and prices are fair. Easy: a client searches, picks a flight and pays in a few steps, and a pilot only enters the flight (price is automatic). The legal rules for sharing private flights in France still have to be checked. | Feasible, legal check needed |
 | **Resource** | Are enough team members and resources available? | 4 students with defined roles and free tools. Mathis carries the back-end, so Antoine takes the front-end and Anaïs and Fleur take testing. | Feasible, workload risk |
 
@@ -85,22 +85,22 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | ID | Requirement |
 |----|-------------|
 | FR1 | A user can sign up and log in as a **client** or as a **pilot**. A pilot gives a licence number at sign-up, checked with the French public API. |
-| FR2 | A pilot can publish a flight with the route, the date, the aircraft and the number of available seats. |
-| FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). |
+| FR2 | A pilot can publish a flight with the route, the date, the departure time, the aircraft and the number of available seats. The pilot enters the aircraft list and its fuel consumption. A published flight cannot be changed by the pilot. |
+| FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. |
 | FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±30% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 30% margin is a team proposal to validate.) |
 | FR5 | A client can book one or more seats and pay their share online (test mode). Seats are held before payment (FR11). The pilot receives the full payment when the flight ends, with no platform commission. |
 | FR6 | Every feature requires a login. Each role only reaches its own pages and actions: a client cannot publish a flight, a pilot cannot book one. |
 | FR7 | Each flight shows its departure airport, destination, date, aircraft, seats left and price per passenger. |
 | FR8 | The platform loads the list of French airports from the SIA AIP (sia.aip), and stores the country on each airport. |
 | FR9 | Payments are sent to a payment provider in test mode (Stripe). The platform records the payment result before it confirms a booking. |
-| FR10 | A client can cancel a confirmed booking before departure, which releases the seats for other clients. Refund rules are basic (see Scope). Booking status and refund status are recorded separately (FR14). |
+| FR10 | A client can cancel a confirmed booking before departure, which releases the seats for other clients. The refund amount depends on how close the cancellation is to departure (rules under discussion, see docs/ideas.md). Booking status and refund status are recorded separately (FR14). |
 | FR11 | **Seat hold.** When a client books, the platform reserves the seats in one database transaction before any payment is taken, and only if enough seats are left. A hold lasts 15 minutes. The payment is created as an authorization only (not captured) during the hold. If not enough seats are left, the booking is refused and nothing is charged. Expired holds release their seats. |
 | FR12 | **Payment confirmation.** A booking becomes *confirmed* only if its hold is still valid: a conditional update changes it from *held* to *confirmed*, and the payment is captured in the same step. Each Stripe notification is stored with its event ID, and a duplicate is ignored. A booking is therefore confirmed and charged only once. |
 | FR13 | **Payment retries.** A failed payment can be retried up to 3 times while the hold is valid. If all attempts fail, or the hold expires, the booking becomes *expired*, the authorization is cancelled and the seats are released. If the capture fails, the authorization is cancelled and the seats are released. |
 | FR14 | **Cancellation and refund.** Cancelling a confirmed booking before departure sets it to *cancelled* and releases its seats in one transaction. The refund is tracked separately, with refund status *not required*, *pending*, *refunded* or *failed*. A failed refund keeps the booking *cancelled*, is retried with the same idempotency key, and alerts the platform administrator. A cancelled booking never returns to *confirmed*, and cancelling an already cancelled booking creates no second refund. |
 | FR15 | **Price fixed at booking.** The price per passenger is calculated when the booking is created and stored with it. Later changes to fuel price or flight data do not change it. Changing the number of passengers means cancelling and booking again (new hold, new price). |
 | FR16 | **Pilot cancellation.** If the pilot cancels a flight, every booked client is refunded in full. The refund comes from the held payments, so the pilot receives nothing for that flight. |
-| FR17 | **Payout.** The platform transfers the held payments to the pilot when the flight is over (test mode). |
+| FR17 | **Payout.** The platform pays the held payments to the pilot when the pilot arrives at the destination. Arrival is detected from the pilot's device location. If location is not available, the pilot can press an "end of flight" button, which is only enabled after the scheduled departure time. The payout is simulated in test mode: no real transfer is made. |
 
 ### 4.2 Non-functional Requirements
 
@@ -112,7 +112,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | NFR4 | Reliability | A seat cannot be booked twice: held and confirmed seats never exceed seats offered, even with simultaneous bookings. Tested with 20 simultaneous requests for 5 seats. |
 | NFR5 | Maintainability | The main booking and payment flow is covered by automated tests, and the data model stores the country on each airport and the currency on each flight. |
 | NFR6 | Accessibility | The main pages follow WCAG 2.1 level AA (text contrast, labelled form fields, keyboard use). Checked with an automated tool during testing. |
-| NFR7 | Privacy | Personal data (name, email, licence number) is kept only as needed, and users can ask for it to be deleted (GDPR). The device location is used only with permission for the airport search and is not stored. |
+| NFR7 | Privacy | Personal data (name, email, licence number) is kept only as needed, and users can ask for it to be deleted (GDPR). The device location is used only with permission, for the airport search and for the arrival check (FR17), and is not stored. |
 | NFR8 | Growth | The back-end API and the data model are separate from the front-end, so features, countries and users can be added without a rewrite. First-version target: a few hundred users and a few hundred flights (to confirm in design). |
 
 ## 5. Software Requirement Validation
@@ -143,6 +143,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.3 | Oct 26, 2026 | Booking and payment lifecycle after instructor feedback: seat hold before payment (FR11), confirmation and repeated notifications (FR12), retries (FR13), separate booking and refund states (FR14), price fixed at booking (FR15); NFR4 covers held seats | Team |
 | 0.4 | Oct 26, 2026 | Team 6 recap applied: suggested price with a ±10% pilot margin (FR4), authorization at hold and capture at confirmation (FR11, FR12), 3 payment attempts (FR13), refund statuses not required / pending / refunded / failed (FR14), test cases for FR4, FR5 and NFR4 | Team |
 | 0.5 | Oct 26, 2026 | Airport data from SIA AIP; licence check through the French public API; hold 15 minutes; suggested price margin ±30%; no commission; pilot cancellation refunds clients in full; payout when the flight ends (FR16, FR17) | Team |
+| 0.6 | Oct 28, 2026 | Answers from the team: pilot enters the departure time and cannot edit a published flight (FR2); manual airport entry without location (FR3); cancellation refund rules moved to ideas, under discussion (FR10); payout on arrival detected by location, with an end-of-flight button after departure, simulated in test mode (FR17); location used for arrival check (NFR7); admins defined (1.2); no hosting (section 2 and 7) | Team |
 
 ## 7. Prerequisites for Software Development
 
@@ -151,6 +152,6 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | **Skills** | React, Node.js, Git and GitHub | Antoine (front-end), Mathis (back-end), all for Git | Basics learned at the start of implementation (Nov 12) |
 | **Domain knowledge** | Private flight rules in France, pilot licence basics, flight costs (fuel, consumption, fees) | Mathis, Fleur | Legal check still open |
 | **Development tools** | VS Code, Node.js, GitHub repository | All | Ready |
-| **Services** | Stripe test account, hosting and database (free tier), map service | Mathis | To choose in design (A8, A9) |
-| **Data** | SIA AIP airport data, French public API for licences, fuel price source | Mathis | Check the licences in design |
+| **Services** | Stripe test account, map service (OpenStreetMap with Leaflet). No hosting: the app runs locally | Mathis | Chosen (see docs/status.md) |
+| **Data** | SIA AIP airport data, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
 | **Test devices** | One phone and one desktop browser | Anaïs | To prepare before testing (Nov 18) |
