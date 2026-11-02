@@ -1,0 +1,132 @@
+' PlantUML source. Render with: plantuml UML.puml
+
+@startuml FlightShareDomain
+title FlightShare - Prisma domain model
+hide empty methods
+skinparam classAttributeIconSize 0
+
+class User <<Prisma model>> {
+  +id: Int
+  +email: String
+  +passwordHash: String
+  +role: String
+  +name: String
+  +licenceNumber: String?
+  +licenceType: String?
+  +licenceExpiresAt: DateTime?
+  +licenceStatus: String?
+  +createdAt: DateTime
+}
+
+class Aircraft <<Prisma model>> {
+  +id: Int
+  +pilotId: Int
+  +registration: String
+  +model: String
+  +cruiseSpeedKmh: Int
+  +fuelBurnLitresPerHour: Float
+}
+
+class Flight <<Prisma model>> {
+  +id: Int
+  +pilotId: Int
+  +aircraftId: Int
+  +departureCode: String
+  +destinationCode: String
+  +departureAt: DateTime
+  +seats: Int
+  +distanceKm: Int
+  +suggestedPriceCents: Int
+  +priceCents: Int
+  +currency: String
+  +status: String
+  +createdAt: DateTime
+}
+
+class Airport <<Prisma model>> {
+  +code: String
+  +name: String
+  +city: String
+  +latitude: Float
+  +longitude: Float
+  +country: String
+}
+
+User "1" -- "0..*" Aircraft : owns
+User "1" -- "0..*" Flight : pilots
+Aircraft "1" -- "0..*" Flight : used for
+Airport "1" <-- "0..*" Flight : departure
+Airport "1" <-- "0..*" Flight : destination
+
+note right of User
+  role is stored as String in Prisma.
+  Pilot licence fields are nullable for other roles.
+end note
+
+note bottom of Flight
+  Bookings and payments are not implemented yet
+  and are intentionally absent from this model.
+end note
+@enduml
+
+@startuml FlightShareTypeScript
+title FlightShare - TypeScript classes and data types
+hide empty methods
+skinparam classAttributeIconSize 0
+
+enum Role <<TypeScript union>> {
+  client
+  pilot
+  admin
+}
+
+interface ExpressRequest <<Express interface augmentation>> {
+  +user?: SessionUser
+}
+
+class SessionUser <<TypeScript type>> {
+  +id: number
+  +email: string
+  +name: string
+  +role: Role
+  +licenceStatus: string | null
+}
+
+class HttpError <<class>> {
+  +status: number
+  +code: string
+  +message: string
+  +constructor(status, code, message)
+}
+
+class AirportDbResponse <<TypeScript type>> {
+  +ident: string
+  +name: string
+  +latitude_deg: number
+  +longitude_deg: number
+  +iso_country: string
+  +municipality: string | null
+}
+
+class Point <<TypeScript type>> {
+  +latitude: number
+  +longitude: number
+}
+
+class FlightWithRelations <<Prisma-derived TypeScript type>>
+
+SessionUser ..> Role
+ExpressRequest ..> SessionUser : user
+HttpError --|> Error
+AirportDbResponse ..> Airport : mapped to
+Point ..> Airport : compatible coordinates
+FlightWithRelations ..> Flight
+FlightWithRelations ..> Airport : departure / destination
+FlightWithRelations ..> Aircraft
+FlightWithRelations ..> User : pilot
+
+note bottom
+  Utility functions and Express routers are modules, not classes,
+  so they are not represented in this class diagram.
+end note
+@enduml
