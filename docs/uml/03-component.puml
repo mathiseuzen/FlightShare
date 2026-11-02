@@ -1,0 +1,82 @@
+@startuml 03-component
+title FlightShare - Component diagram
+skinparam shadowing false
+skinparam componentStyle uml2
+left to right direction
+
+component "Web app\n(React, Vite, PWA)" as Web <<WebApp>>
+
+() "REST /api (JSON)" as IRest
+
+package "Back-end (Node.js, Express, TypeScript)" {
+  component "Express app" as App
+  component "Auth router\n/api/auth" as RAuth <<Router>>
+  component "Airports router\n/api/airports" as RAirports <<Router>>
+  component "Aircraft router\n/api/aircraft" as RAircraft <<Router>>
+  component "Flights router\n/api/flights" as RFlights <<Router>>
+  component "Admin router\n/api/admin" as RAdmin <<Router>>
+  component "Bookings router\n/api/bookings" as RBookings <<Router>> <<planned>>
+  component "Stripe webhook\n/api/webhooks/stripe" as RWebhook <<Router>> <<planned>>
+
+  component "Access control\n(sessions, roles)" as Access
+  component "Pricing" as Pricing
+  component "Airport lookup" as AirportSvc
+  component "Booking service" as BookingSvc <<planned>>
+  component "Payment service" as PaymentSvc <<planned>>
+  component "Data access\n(Prisma Client)" as Data
+}
+
+database "SQLite\n(dev.db)" as Db
+
+component "airportdb.io" as AirportDb <<ExternalSystem>>
+component "Stripe (test mode)" as Stripe <<ExternalSystem>>
+
+() "HTTPS airport API" as IAirportApi
+() "Stripe API" as IStripeApi
+() "SQL (Prisma)" as ISql
+
+Web ..> IRest : requires
+IRest - App
+App ..> RAuth
+App ..> RAirports
+App ..> RAircraft
+App ..> RFlights
+App ..> RAdmin
+App ..> RBookings
+App ..> RWebhook
+
+RAuth ..> Access
+RAirports ..> Access
+RAircraft ..> Access
+RFlights ..> Access
+RAdmin ..> Access
+RBookings ..> Access
+
+RFlights ..> Pricing
+RFlights ..> AirportSvc
+RAirports ..> AirportSvc
+RBookings ..> BookingSvc
+RWebhook ..> BookingSvc
+BookingSvc ..> PaymentSvc
+
+Access ..> Data
+RAdmin ..> Data
+RAircraft ..> Data
+RFlights ..> Data
+BookingSvc ..> Data
+Data - ISql
+ISql <.. Db : provides
+
+AirportSvc ..> IAirportApi
+IAirportApi - AirportDb
+AirportSvc ..> Data : cache
+
+PaymentSvc ..> IStripeApi
+IStripeApi - Stripe
+Stripe ..> RWebhook : events
+
+legend right
+  <<planned>> = designed, not built yet.
+  Stereotypes are defined in the profile diagram (05).
+endlegend
+@enduml
