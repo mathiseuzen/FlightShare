@@ -34,7 +34,7 @@ The feasibility study is in [srs.md](srs.md), section 2.
 | Risk | Impact | Mitigation | Owner |
 |------|--------|------------|-------|
 | Legal rules for sharing private flights block the model | High | Check the regulation before the design is frozen (M4) | Anaïs |
-| French public API does not return pilot licences | Medium | Manual check as fallback | Anaïs |
+| Manual licence check by an admin is slow or skipped | Medium | Admins check pilots by hand (no public API, srs.md v0.11); keep the list short for the demo | Anaïs |
 | No reliable fuel price source | Medium | Fuel price entered by hand in the first version | Fleur |
 | Payments: double charge, overbooking or failed refund | High | Seats held before payment, event IDs, tests with simultaneous requests | Mathis |
 | Scope grows beyond the list in the SRS | High | Check every new feature against the scope | Fleur |

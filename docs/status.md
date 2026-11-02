@@ -1,6 +1,6 @@
 # Status
 
-Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.10.
+Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.11.
 
 ## Where we are
 
@@ -70,6 +70,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Booking | A client can book several seats |
 | Admins | Team accounts, used to check licences by hand and receive refund alerts |
 | Licence check | Manual by an admin for the demo |
+| Visual direction | 2026-11-02: sober, premium, Uber-like; no AI look, no default icons. Defined by the `ui-designer` agent (`.claude/agents/ui-designer.md`). It replaces the BlaBlaCar/blue direction in [mockups.md](design/mockups.md#visual-direction). Tokens and wireframes still to be revised. |
 | Language | Docs in English. Discussion with the team in French, or English when the user asks to practise. |
 
 ## Still open

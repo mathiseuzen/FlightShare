@@ -64,7 +64,7 @@ Mockup links point to the wireframe in [mockups.md](mockups.md).
 
 | ID | Screen | Requirements | Main content | Notes | Mockup |
 |----|--------|--------------|--------------|-------|--------|
-| S30 | Licence checks | FR1 | Pending pilots, licence number, API result, approve or reject | Manual fallback when the public API gives no answer. Open: how admin accounts are created (status.md). Proposal: seeded by the team, no sign-up screen | [S30](mockups.md#s30-licence-checks) |
+| S30 | Licence checks | FR1 | Pending pilots, licence number, approve or reject | Manual check by an admin (no public API). Open: how admin accounts are created (status.md). Proposal: seeded by the team, no sign-up screen | [S30](mockups.md#s30-licence-checks) |
 | S31 | Refund alerts | FR14 | Failed refunds, retries done, retry button | | [S31](mockups.md#s31-refund-alerts) |
 
 ## 3. Status labels
