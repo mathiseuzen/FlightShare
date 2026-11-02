@@ -16,7 +16,7 @@ npm run db:migrate     # creates prisma/dev.db and fills it with demo data
 npm run dev            # http://localhost:3000/api/health
 ```
 
-Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flightshare.test`, `admin@flightshare.test`. The seed also adds 15 French airports, one aircraft and one flight from Toussus-le-Noble (LFPN) to Nice (LFMN).
+Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flightshare.test`, `admin@flightshare.test`. The seed also loads the 428 French airports of `prisma/airports-fr.csv`, one aircraft and one flight from Toussus-le-Noble (LFPN) to Nice (LFMN).
 
 ## Scripts
 
@@ -37,6 +37,9 @@ Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flight
 | `src/app.ts` | Express app and route list |
 | `src/routes/` | One file per resource: `auth` (sign-up, login), `admin` (licence check), `airports`, `aircraft`, `flights` |
 | `src/auth.ts` | Sessions and the role check (`requireRole`) |
+| `src/password.ts` | Password hashing (scrypt) |
+| `src/db.ts` | Prisma client |
+| `src/server.ts` | Starts the server (`PORT`) |
 | `src/pricing.ts` | Distance, suggested price and ±30% range (FR4) |
 | `src/http.ts` | Error format and input checks |
 | `prisma/schema.prisma` | Data model |
@@ -56,5 +59,6 @@ curl -b cookies.txt "http://localhost:3000/api/flights?destination=LFMN"
 
 - `prisma/dev.db` and `prisma/test.db` are ignored by Git. Each team member has their own.
 - Sessions are kept in memory: restarting the server logs everyone out.
+- `GET /mvp` serves `frontend/mvp.html`, a temporary plain test page with one form per route. `start.bat` at the repo root starts the server and opens it.
 - Prisma 6 and Vitest 3 are used on purpose: Prisma 7 needs an extra SQLite driver setup, and Vitest 5 does not start with this CommonJS project.
 - Airports come from `prisma/airports-fr.csv`, loaded by `npm run db:seed`. To refresh it, download `airports.csv` from https://davidmegginson.github.io/ourairports-data/airports.csv and keep the rows with `iso_country` FR, `type` small, medium or large airport, and a 4-letter `ident`, as `code,name,city,latitude,longitude` (city is the first part of `municipality`).

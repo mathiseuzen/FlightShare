@@ -1,6 +1,6 @@
 # Status
 
-Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.7.
+Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.11.
 
 ## Where we are
 
@@ -9,6 +9,7 @@ Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [sr
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
 - Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
 - Front-end: first draft in `frontend/`, every screen S01 to S31. Routes not built yet are simulated in the browser in development. Assumptions and gaps to agree with the back-end: [frontend/README.md](../frontend/README.md).
+- MVP test page: `frontend/mvp.html` is a plain HTML page (no CSS) with one form per built route, served by the back-end at `GET /mvp`. Temporary, to try the routes by hand. Double-click `start.bat` at the repo root: it starts the back-end (`npm install` first if needed) in a separate window and opens http://localhost:3000/mvp.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -55,7 +56,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
 | Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
 | Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
-| Login | Email and password, hashed with bcrypt, session cookie |
+| Login | Email and password, hashed with scrypt (Node.js built-in), session cookie |
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
 | Price margin | Pilot can move the suggested price by ±30% (FR4) |
@@ -70,6 +71,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Booking | A client can book several seats |
 | Admins | Team accounts, used to check licences by hand and receive refund alerts |
 | Licence check | Manual by an admin for the demo |
+| Visual direction | 2026-11-02: sober, premium, Uber-like; no AI look, no default icons. Defined by the `ui-designer` agent (`.claude/agents/ui-designer.md`). It replaces the BlaBlaCar/blue direction in [mockups.md](design/mockups.md#visual-direction). Tokens and wireframes still to be revised. |
 | Language | Docs in English. Discussion with the team in French, or English when the user asks to practise. |
 
 ## Still open

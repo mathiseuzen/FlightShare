@@ -1,4 +1,5 @@
 import express from "express";
+import path from "node:path";
 import { errorHandler, HttpError } from "./http";
 import { adminRouter } from "./routes/admin";
 import { aircraftRouter } from "./routes/aircraft";
@@ -9,6 +10,11 @@ import { flightsRouter } from "./routes/flights";
 export const app = express();
 
 app.use(express.json());
+
+// Plain HTML test page for the existing routes (same origin, so the session cookie just works).
+app.get("/mvp", (_req, res) => {
+  res.sendFile(path.join(__dirname, "../../frontend/mvp.html"));
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });

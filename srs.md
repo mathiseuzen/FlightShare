@@ -23,12 +23,12 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | **Administrators** (platform team) | Check pilot licences by hand, handle licence exceptions and receive refund alerts | Back-office role, used for the demo. Not a public user. Accounts are created by the team. |
 | **Course instructor** (Prof. Essaid Meryam) | The project meets the SwE4R requirements | Reviews the SRS at each milestone. Attends the demo on December 2. |
 | **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in section 2). |
-| **External services** (Stripe, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
+| **External services** (Stripe, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
 
 ### 1.3 Project Scope
 
 **Included (first version):**
-- Sign-up and login for clients and pilots (pilots give a licence number, checked with the French public API).
+- Sign-up and login for clients and pilots (pilots give a licence number, checked by hand by an admin).
 - Pilots publish flights (route, date, aircraft, seats).
 - Clients search flights by destination, with the departure airport found from the device location.
 - Price calculated by the platform from distance, fuel price and aircraft consumption.
@@ -43,14 +43,14 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 **Deliverables:** working software (web app) with source code on GitHub, this SRS, the project plan, a test plan with test results, final documentation and slides, and a demo on December 2, 2026.
 
-**Main limitations:** France only; payments in test mode; licences checked through the public API with a manual fallback; about 2 weeks for implementation; student team of 4.
+**Main limitations:** France only; payments in test mode; licences checked by hand by an admin; about 2 weeks for implementation; student team of 4.
 
 ## 2. Feasibility Study
 
 | Type | Question | Answer | Verdict |
 |------|----------|--------|---------|
 | **Technical** | Does the team have the programming skills, hardware and software? | The stack (React and Node.js) is proposed and still being validated by the team. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
-| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the OurAirports CSV file for airports, the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
+| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the OurAirports CSV file for airports, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
 | **Time** | Can it be done between Sep 28 and Dec 2, 2026? | 10 weeks in total, but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. Possible only with the scope limited to the list above. | Tight |
 | **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). No deployment: the app runs locally for the course, so hosting costs 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform takes no commission in the first version. | Feasible |
 | **Operational** | Will the software be useful and easy to operate? | Useful: it makes private flights cheaper and prices are fair. Easy: a client searches, picks a flight and pays in a few steps, and a pilot only enters the flight (price is automatic). The legal rules for sharing private flights in France still have to be checked. | Feasible, legal check needed |
@@ -76,7 +76,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | Seats stay empty on flights that are already planned | FR2, FR5 (publish seats, book them) |
 | Clients do not know if a price is fair | FR4 (price from real costs) |
 | Clients do not know which airport to use | FR3 (departure airport from location) |
-| Clients need to trust the pilot | FR1 (licence number), checked with the French public API |
+| Clients need to trust the pilot | FR1 (licence number), checked by an admin |
 
 ## 4. Software Requirement Specification
 
@@ -84,7 +84,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 
 | ID | Requirement |
 |----|-------------|
-| FR1 | A user can sign up with an email and a password, and log in, as a **client** or as a **pilot**. A pilot also gives a licence number, licence type and expiry date at sign-up. The licence is checked with the French public API, or by hand by an admin. A pilot can publish flights only once the licence is verified. |
+| FR1 | A user can sign up with an email and a password, and log in, as a **client** or as a **pilot**. A pilot also gives a licence number, licence type and expiry date at sign-up. The licence is checked by hand by an admin. A pilot can publish flights only once the licence is verified. |
 | FR2 | A pilot can publish a flight with the route, the date, the departure time, the aircraft and the number of available seats. The pilot enters the aircraft list and its fuel consumption. A published flight cannot be changed by the pilot. |
 | FR3 | A client can search flights by destination. The departure airport is found from the device location (with the user's permission). Without permission, the client types the airport by hand. The client can also choose to include airports near the chosen departure airport (radius to confirm, 100 km proposed), off by default. Each result shows its departure airport. |
 | FR4 | The platform calculates a suggested price per passenger from the distance, the fuel price, the aircraft consumption and the number of passengers. The pilot accepts the suggested price or proposes another one within ±30% of it. A price outside this margin is refused, and the allowed margin is shown. The chosen price is stored with the flight and copied to each booking at confirmation. (The 30% margin is a team proposal to validate.) |
@@ -149,6 +149,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.8 | Oct 28, 2026 | FR1: sign-up with email and password; pilots add licence type and expiry; publication only after the licence is verified | Team |
 | 0.9 | Oct 28, 2026 | FR8: airports looked up by ICAO code with the airportdb.io API and cached in the database, because the SIA AIP has no usable API | Team |
 | 0.10 | Nov 2, 2026 | FR8: no airport API any more; French airports come from the OurAirports CSV file loaded into the database | Team |
+| 0.11 | Nov 2, 2026 | FR1: the licence is checked by hand by an admin; the French public API is no longer used (as built in the back-end) | Team |
 
 ## 7. Prerequisites for Software Development
 
@@ -158,5 +159,5 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | **Domain knowledge** | Private flight rules in France, pilot licence basics, flight costs (fuel, consumption, fees) | Mathis, Fleur | Legal check still open |
 | **Development tools** | VS Code, Node.js, GitHub repository | All | Ready |
 | **Services** | Stripe test account, map service (OpenStreetMap with Leaflet). No hosting: the app runs locally | Mathis | Chosen (see docs/status.md) |
-| **Data** | OurAirports CSV file for airports, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
+| **Data** | OurAirports CSV file for airports, fuel price source. Aircraft consumption entered by the pilot | Mathis | Licences checked by hand by an admin |
 | **Test devices** | One phone and one desktop browser | Anaïs | To prepare before testing (Nov 18) |

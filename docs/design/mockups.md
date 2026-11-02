@@ -1,6 +1,6 @@
 # Mockups
 
-Low-fidelity wireframes for the screens listed in [screens.md](screens.md). Each one is a text sketch: layout and content only. Requirement IDs refer to [srs.md](../../srs.md) (version 0.7). Prices and airports in the sketches are sample values.
+Low-fidelity wireframes for the screens listed in [screens.md](screens.md). Each one is a text sketch: layout and content only. Requirement IDs refer to [srs.md](../../srs.md) (version 0.11). Prices and airports in the sketches are sample values.
 
 ## Contents
 
@@ -14,6 +14,8 @@ Low-fidelity wireframes for the screens listed in [screens.md](screens.md). Each
 8. [Form rules](#form-rules)
 
 ## Visual direction
+
+> **Superseded (2026-11-02).** The direction is now sober, premium, Uber-like, defined by the `ui-designer` agent (see [status.md](../status.md)). The BlaBlaCar patterns, blue primary, promo band and the tokens below are to be revised by that agent; until then they are kept as a starting point only.
 
 The front end takes its layout patterns from carpooling and travel sites such as BlaBlaCar. FlightShare keeps its own name, logo and colours. These are the patterns we reuse:
 
@@ -135,9 +137,9 @@ Requirements: FR1, NFR3, NFR7.
 |  -- shown only if Pilot --         |
 |  Licence number                    |
 |  [_________________________]       |
-|  We check it with the French       |
-|  public API. You can publish once  |
-|  it is verified.                   |
+|  An admin checks it by hand. You   |
+|  can publish once it is verified.  |
+|                                    |
 |                                    |
 |  [        Create account        ]  |
 |  We keep your data only as needed. |
@@ -607,13 +609,13 @@ Requirement: FR1.
 |  Jane Doe . Pilot                  |
 |  Licence: 1234567                  |
 |  Signed up 27 Oct                  |
-|  API result: found / no answer     |
+|  Type: PPL . Expires 2028-03-01    |
 |  [ Approve ]   [ Reject ]          |
 +------------------------------------+
 ```
 
 Notes:
-- Approve and Reject are the manual fallback for the demo. Rejection asks for a short reason, shown to the pilot.
+- Approve and Reject are the only licence check (manual, no public API). Rejection asks for a short reason, shown to the pilot.
 - Proposal: admin accounts are created by the team directly in the database, so no admin sign-up screen exists.
 
 ### S31 Refund alerts
@@ -653,7 +655,7 @@ Notes:
 | Name | 2 to 80 characters | "Enter your name." |
 | Email | Valid address, unique | "Enter a valid email." / "This email is already used." |
 | Password | 8 characters or more | "Use at least 8 characters." |
-| Licence number | Required for pilots, format set by the French public API | "Enter your licence number." |
+| Licence number | Required for pilots, free text, checked by an admin | "Enter your licence number." |
 | Registration | Letters, digits and one hyphen | "Check the registration." |
 | Passenger seats (aircraft) | 1 to 9 | "Enter between 1 and 9 seats." |
 | Fuel consumption | Greater than 0, upper limit open (status.md) | "Enter a value in litres per hour." |
