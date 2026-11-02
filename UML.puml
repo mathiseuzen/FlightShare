@@ -130,3 +130,75 @@ note bottom
   so they are not represented in this class diagram.
 end note
 @enduml
+
+@startuml FlightShareSeedObjects
+title FlightShare - Seed object diagram
+hide circle
+skinparam objectAttributeIconSize 0
+
+object "pilot : User" as pilot {
+  email = pilot@flightshare.test
+  name = Paul Pilot
+  role = pilot
+  licenceNumber = FRA.FCL.PPL.0001
+  licenceType = PPL
+  licenceExpiresAt = 2030-01-01
+  licenceStatus = verified
+}
+
+object "client : User" as client {
+  email = client@flightshare.test
+  name = Claire Client
+  role = client
+}
+
+object "admin : User" as admin {
+  email = admin@flightshare.test
+  name = Ada Admin
+  role = admin
+}
+
+object "aircraft : Aircraft" as aircraft {
+  registration = F-GDEM
+  model = Robin DR400
+  cruiseSpeedKmh = 220
+  fuelBurnLitresPerHour = 35
+}
+
+object "departure : Airport" as departure {
+  code = LFPN
+  name = Toussus-le-Noble
+  city = Toussus-le-Noble
+  country = FR
+}
+
+object "destination : Airport" as destination {
+  code = LFMN
+  name = Nice Cote d'Azur
+  city = Nice
+  country = FR
+}
+
+object "sampleFlight : Flight" as sampleFlight {
+  departureAt = seed time + 7 days
+  seats = 3
+  distanceKm = calculated
+  suggestedPriceCents = calculated
+  priceCents = suggestedPriceCents
+  currency = EUR
+  status = published
+}
+
+pilot -- aircraft : owns
+pilot -- sampleFlight : pilots
+aircraft -- sampleFlight : used for
+departure -- sampleFlight : departure
+destination -- sampleFlight : destination
+
+note bottom
+  Based on backend/prisma/seed.ts. Database IDs are generated at runtime.
+  The flight is added only when the database has no existing flights;
+  its departure date, distance and prices are computed by the seed.
+  Passwords and password hashes are intentionally omitted.
+end note
+@enduml
