@@ -61,8 +61,8 @@ Flight shape returned by the search, the detail and the publication:
 ```json
 {
   "id": 1,
-  "departure": { "code": "LFPN", "name": "Toussus-le-Noble", "city": "Toussus-le-Noble" },
-  "destination": { "code": "LFMN", "name": "Nice Côte d'Azur", "city": "Nice" },
+  "departure": { "code": "LFPN", "name": "Toussus-le-Noble Airport", "city": "Toussus-le-Noble" },
+  "destination": { "code": "LFMN", "name": "Nice-Côte d'Azur Airport", "city": "Nice" },
   "departureAt": "2026-11-04T09:57:37.461Z",
   "aircraft": { "model": "Robin DR400", "registration": "F-GDEM" },
   "pilot": { "name": "Paul Pilot" },

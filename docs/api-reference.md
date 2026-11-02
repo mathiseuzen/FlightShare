@@ -1,6 +1,6 @@
 # API reference (routes built in `backend/`)
 
-Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (bookings, payments, cancel, arrival check, settings, refund alerts, webhook) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`.
+Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (bookings, payments, cancel, arrival check, settings, refund alerts, webhook) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`. One non-API path exists: `GET /mvp` returns the temporary HTML test page (`frontend/mvp.html`), public, not part of the contract.
 
 Update this file in the same pull request as any route change.
 
@@ -59,13 +59,13 @@ The tables below list only the errors specific to each route.
 **Airport**
 
 ```json
-{ "code": "LFPN", "name": "Toussus-le-Noble", "city": "Toussus-le-Noble", "latitude": 48.7525, "longitude": 2.1061, "country": "FR" }
+{ "code": "LFPN", "name": "Toussus-le-Noble Airport", "city": "Toussus-le-Noble", "latitude": 48.7519, "longitude": 2.10619, "country": "FR" }
 ```
 
 **Aircraft**
 
 ```json
-{ "id": 1, "pilotId": 2, "registration": "F-GDEM", "model": "Robin DR400", "cruiseSpeedKmh": 220, "fuelBurnLitresPerHour": 30 }
+{ "id": 1, "pilotId": 2, "registration": "F-GDEM", "model": "Robin DR400", "cruiseSpeedKmh": 220, "fuelBurnLitresPerHour": 35 }
 ```
 
 **Flight** (search, detail, publication)
@@ -73,8 +73,8 @@ The tables below list only the errors specific to each route.
 ```json
 {
   "id": 1,
-  "departure": { "code": "LFPN", "name": "Toussus-le-Noble", "city": "Toussus-le-Noble" },
-  "destination": { "code": "LFMN", "name": "Nice Côte d'Azur", "city": "Nice" },
+  "departure": { "code": "LFPN", "name": "Toussus-le-Noble Airport", "city": "Toussus-le-Noble" },
+  "destination": { "code": "LFMN", "name": "Nice-Côte d'Azur Airport", "city": "Nice" },
   "departureAt": "2026-11-04T09:57:37.461Z",
   "aircraft": { "model": "Robin DR400", "registration": "F-GDEM" },
   "pilot": { "name": "Paul Pilot" },
@@ -108,7 +108,7 @@ The tables below list only the errors specific to each route.
 | Field | Type | Rule |
 |-------|------|------|
 | `email` | string | valid address, max 200, lower-cased |
-| `password` | string | 8 to 200 characters |
+| `password` | string | 8 to 200 characters (spaces at both ends are removed) |
 | `name` | string | 1 to 100 characters |
 | `role` | string | `client` or `pilot` (never `admin`) |
 | `licenceNumber` | string | pilot only. 4 to 30 characters among `A-Z 0-9 . - /`, upper-cased |
@@ -250,7 +250,7 @@ All admin routes: role `admin` only.
 - `200`: array sorted by `id`:
 
 ```json
-[{ "id": 2, "email": "pilot@flightshare.test", "name": "Paul Pilot", "licenceNumber": "PPL-12345", "licenceType": "PPL", "licenceExpiresAt": "2027-06-30T00:00:00.000Z", "licenceStatus": "verified" }]
+[{ "id": 2, "email": "pilot@flightshare.test", "name": "Paul Pilot", "licenceNumber": "FRA.FCL.PPL.0001", "licenceType": "PPL", "licenceExpiresAt": "2030-01-01T00:00:00.000Z", "licenceStatus": "verified" }]
 ```
 
 ### 16. `POST /api/admin/pilots/:id/licence`

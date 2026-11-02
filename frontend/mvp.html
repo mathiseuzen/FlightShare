@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlightShare MVP</title>
+</head>
+<body>
+<h1>FlightShare MVP (existing routes only)</h1>
+<p>Served by the back-end at <a href="/mvp">/mvp</a>. Each form calls one route; the answer shows at the bottom.</p>
+
+<h2>Auth</h2>
+<form data-m="POST" data-p="/auth/signup">
+  <b>Signup</b>
+  <input name="email" placeholder="email">
+  <input name="password" type="password" placeholder="password (8+)">
+  <input name="name" placeholder="name">
+  <select name="role"><option>client</option><option>pilot</option></select>
+  pilot only: <input name="licenceNumber" placeholder="licence number">
+  <select name="licenceType"><option value="">-</option><option>LAPL</option><option>PPL</option><option>CPL</option><option>ATPL</option></select>
+  <input name="licenceExpiresAt" type="date">
+  <button>POST /auth/signup</button>
+</form>
+<form data-m="POST" data-p="/auth/login">
+  <b>Login</b>
+  <input name="email" placeholder="email">
+  <input name="password" type="password" placeholder="password">
+  <button>POST /auth/login</button>
+</form>
+<form data-m="POST" data-p="/auth/logout"><button>POST /auth/logout</button></form>
+<form data-m="GET" data-p="/auth/me"><button>GET /auth/me</button></form>
+<form data-m="GET" data-p="/health"><button>GET /health</button></form>
+
+<h2>Airports</h2>
+<form data-m="GET" data-p="/airports">
+  <input name="q" placeholder="code, name or city">
+  <button>GET /airports</button>
+</form>
+<form data-m="GET" data-p="/airports/nearest">
+  <input name="lat" type="number" step="any" placeholder="lat">
+  <input name="lng" type="number" step="any" placeholder="lng">
+  <button>GET /airports/nearest</button>
+</form>
+<form data-m="GET" data-p="/airports/:code">
+  <input name="_code" placeholder="ICAO code">
+  <button>GET /airports/:code</button>
+</form>
+
+<h2>Aircraft (pilot)</h2>
+<form data-m="GET" data-p="/aircraft"><button>GET /aircraft</button></form>
+<form data-m="POST" data-p="/aircraft">
+  <input name="registration" placeholder="registration">
+  <input name="model" placeholder="model">
+  <input name="cruiseSpeedKmh" type="number" placeholder="cruise km/h">
+  <input name="fuelBurnLitresPerHour" type="number" step="any" placeholder="fuel L/h">
+  <button>POST /aircraft</button>
+</form>
+
+<h2>Flights</h2>
+<form data-m="GET" data-p="/flights">
+  <input name="destination" placeholder="destination ICAO (required)">
+  <input name="departure" placeholder="departure ICAO">
+  <button>GET /flights</button>
+</form>
+<form data-m="GET" data-p="/flights/:id">
+  <input name="_id" type="number" placeholder="flight id">
+  <button>GET /flights/:id</button>
+</form>
+<form data-m="POST" data-p="/flights/quote">
+  <b>Quote (pilot)</b>
+  <input name="departureCode" placeholder="departure ICAO">
+  <input name="destinationCode" placeholder="destination ICAO">
+  <input name="aircraftId" type="number" placeholder="aircraft id">
+  <input name="seats" type="number" placeholder="seats">
+  <button>POST /flights/quote</button>
+</form>
+<form data-m="POST" data-p="/flights">
+  <b>Publish (verified pilot)</b>
+  <input name="departureCode" placeholder="departure ICAO">
+  <input name="destinationCode" placeholder="destination ICAO">
+  <input name="aircraftId" type="number" placeholder="aircraft id">
+  <input name="seats" type="number" placeholder="seats">
+  <input name="departureAt" type="datetime-local">
+  <input name="priceCents" type="number" placeholder="price cents (optional)">
+  <button>POST /flights</button>
+</form>
+
+<h2>Admin</h2>
+<form data-m="GET" data-p="/admin/pilots">
+  <select name="status"><option value="">all</option><option>pending</option><option>verified</option><option>refused</option></select>
+  <button>GET /admin/pilots</button>
+</form>
+<form data-m="POST" data-p="/admin/pilots/:id/licence">
+  <input name="_id" type="number" placeholder="pilot id">
+  <select name="decision"><option>verified</option><option>refused</option></select>
+  <button>POST /admin/pilots/:id/licence</button>
+</form>
+
+<h2>Answer</h2>
+<pre id="out"></pre>
+
+<script>
+document.querySelectorAll("form").forEach((form) => {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    let path = form.dataset.p;
+    const data = {};
+    for (const el of form.elements) {
+      if (!el.name || el.value === "") continue;
+      if (el.name[0] === "_") { path = path.replace(":" + el.name.slice(1), encodeURIComponent(el.value)); continue; }
+      data[el.name] = el.type === "number" ? Number(el.value)
+        : el.type === "datetime-local" ? new Date(el.value).toISOString()
+        : el.value;
+    }
+    const method = form.dataset.m;
+    const query = method === "GET" && Object.keys(data).length ? "?" + new URLSearchParams(data) : "";
+    const res = await fetch("/api" + path + query, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: method === "GET" ? undefined : JSON.stringify(data),
+    });
+    const text = await res.text();
+    document.getElementById("out").textContent = method + " " + path + query + " -> " + res.status + "\n" + (text ? JSON.stringify(JSON.parse(text), null, 2) : "(empty)");
+  });
+});
+</script>
+</body>
+</html>
