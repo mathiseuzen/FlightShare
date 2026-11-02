@@ -23,7 +23,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | **Administrators** (platform team) | Check pilot licences by hand, handle licence exceptions and receive refund alerts | Back-office role, used for the demo. Not a public user. Accounts are created by the team. |
 | **Course instructor** (Prof. Essaid Meryam) | The project meets the SwE4R requirements | Reviews the SRS at each milestone. Attends the demo on December 2. |
 | **French civil aviation authority** (DGAC) | Safe rules for passenger transport | Indirect: checked through the legal review (open question in section 2). |
-| **External services** (Stripe, airportdb.io airport API, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
+| **External services** (Stripe, French public API for licences, fuel price source) | Provide payments and data | Connected through APIs or datasets (see section 2). |
 
 ### 1.3 Project Scope
 
@@ -50,7 +50,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | Type | Question | Answer | Verdict |
 |------|----------|--------|---------|
 | **Technical** | Does the team have the programming skills, hardware and software? | The stack (React and Node.js) is proposed and still being validated by the team. The team learns the basics at the start of implementation. Standard laptops are enough, no special hardware. Hardest parts (payment, price) are simplified: test mode and a fixed fuel price. | Feasible |
-| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the airportdb.io airport API (free token), the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
+| **Integration** | Can it work with existing platforms or APIs? | No university or airline system is needed. It uses the OurAirports CSV file for airports, the French public API for pilot licences, the Stripe test API for payments, the browser geolocation, and a map service (to choose, with a free tier). | Feasible |
 | **Time** | Can it be done between Sep 28 and Dec 2, 2026? | 10 weeks in total, but only about 2 weeks for implementation (Nov 12 - 25) and 1 week for testing. Possible only with the scope limited to the list above. | Tight |
 | **Economic** | What does it cost to build, deploy and maintain? | Development: 0 €, with free tools (GitHub, VS Code, React, Node.js). No deployment: the app runs locally for the course, so hosting costs 0 €. Maintenance after the course is not funded yet. Benefits: clients pay less for a private flight, pilots fill empty seats, and the platform takes no commission in the first version. | Feasible |
 | **Operational** | Will the software be useful and easy to operate? | Useful: it makes private flights cheaper and prices are fair. Easy: a client searches, picks a flight and pays in a few steps, and a pilot only enters the flight (price is automatic). The legal rules for sharing private flights in France still have to be checked. | Feasible, legal check needed |
@@ -91,7 +91,7 @@ SRS for the course project (SwE4R, Fall 2026), following the course guide. Plan 
 | FR5 | A client can book one or more seats and pay their share online (test mode). Seats are held before payment (FR11). The pilot receives the full payment when the flight ends, with no platform commission. |
 | FR6 | Every feature requires a login. Each role only reaches its own pages and actions: a client cannot publish a flight, a pilot cannot book one. |
 | FR7 | Each flight shows its departure airport, destination, date, aircraft, seats left and price per passenger. |
-| FR8 | The platform looks up French airports by ICAO code with the airportdb.io API, and keeps each airport found in its database, with its country. Airports outside France are refused. The SIA AIP has no API we can use. |
+| FR8 | The platform knows the French airports from a CSV file (OurAirports) loaded into its database by the seed, with their ICAO code, name, city and position. Airports outside France are refused. No airport API is called. |
 | FR9 | Payments are sent to a payment provider in test mode (Stripe). The platform records the payment result before it confirms a booking. |
 | FR10 | A client can cancel a confirmed booking before departure, which releases the seats for other clients. The refund amount depends on how close the cancellation is to departure (rules under discussion, see docs/ideas.md). Booking status and refund status are recorded separately (FR14). |
 | FR11 | **Seat hold.** When a client books, the platform reserves the seats in one database transaction before any payment is taken, and only if enough seats are left. A hold lasts 15 minutes. The payment is created as an authorization only (not captured) during the hold. If not enough seats are left, the booking is refused and nothing is charged. Expired holds release their seats. |
@@ -148,6 +148,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.7 | Oct 28, 2026 | NFR1: the app must be fully responsive, from 320 px phones to desktops | Team |
 | 0.8 | Oct 28, 2026 | FR1: sign-up with email and password; pilots add licence type and expiry; publication only after the licence is verified | Team |
 | 0.9 | Oct 28, 2026 | FR8: airports looked up by ICAO code with the airportdb.io API and cached in the database, because the SIA AIP has no usable API | Team |
+| 0.10 | Nov 2, 2026 | FR8: no airport API any more; French airports come from the OurAirports CSV file loaded into the database | Team |
 
 ## 7. Prerequisites for Software Development
 
@@ -157,5 +158,5 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | **Domain knowledge** | Private flight rules in France, pilot licence basics, flight costs (fuel, consumption, fees) | Mathis, Fleur | Legal check still open |
 | **Development tools** | VS Code, Node.js, GitHub repository | All | Ready |
 | **Services** | Stripe test account, map service (OpenStreetMap with Leaflet). No hosting: the app runs locally | Mathis | Chosen (see docs/status.md) |
-| **Data** | airportdb.io airport API, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
+| **Data** | OurAirports CSV file for airports, French public API for licences, fuel price source. Aircraft consumption entered by the pilot | Mathis | Check the licences in design |
 | **Test devices** | One phone and one desktop browser | Anaïs | To prepare before testing (Nov 18) |

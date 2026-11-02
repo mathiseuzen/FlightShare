@@ -7,7 +7,6 @@ actor "User" as User <<UserRole>>
 actor "Client" as Client <<UserRole>>
 actor "Pilot" as Pilot <<UserRole>>
 actor "Admin" as Admin <<UserRole>>
-actor "airportdb.io" as AirportDb <<ExternalSystem>>
 actor "Stripe" as Stripe <<ExternalSystem>>
 
 User <|-- Client
@@ -62,7 +61,6 @@ UC_Publish ..> UC_Price : <<include>>
 UC_Book ..> UC_Pay : <<include>>
 UC_Arrival ..> UC_End : <<extend>>
 
-UC_Airport -- AirportDb
 UC_Pay -- Stripe
 UC_CancelB -- Stripe
 UC_CancelF -- Stripe

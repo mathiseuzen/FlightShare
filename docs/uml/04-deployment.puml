@@ -20,14 +20,12 @@ node "Development machine (localhost)" as Dev <<device>> {
   database "prisma/dev.db\n(SQLite file)" as Db
 }
 
-cloud "airportdb.io" as AirportDb <<ExternalSystem>>
 cloud "Stripe (test mode)" as Stripe <<ExternalSystem>>
 
 Browser -- Vite : HTTP :5173\n(page and /api calls)
 Vite -- Node : HTTP :3000\n(/api proxy, session cookie)
 Api .. Prisma : <<uses>>
 Prisma -- Db : file read/write
-Node -- AirportDb : HTTPS\n(airport by ICAO code)
 Node -- Stripe : HTTPS\n(payments, refunds)
 Browser -- Stripe : HTTPS\n(card form, card data stays at Stripe)
 Stripe -- Node : HTTPS webhook\n(via Stripe CLI forwarding to localhost)
