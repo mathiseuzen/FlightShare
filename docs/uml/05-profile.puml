@@ -53,7 +53,7 @@ end note
 
 note bottom of ExternalSystem
   A system we do not control.
-  Examples: airportdb.io {protocol = "HTTPS"}, Stripe
+  Examples: Stripe {protocol = "HTTPS"}
 end note
 
 note bottom of UserRole

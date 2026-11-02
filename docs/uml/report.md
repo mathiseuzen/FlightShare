@@ -38,7 +38,7 @@ A snapshot on 12 November 2026 at 10:05: pilot Paul flies his Robin DR400 F-GDEM
 
 ![Component diagram](03-component.png)
 
-The web app only talks to the back-end through the REST interface `/api`. Inside, one router per resource (auth, airports, aircraft, flights, admin, bookings, webhook) uses shared modules: access control (sessions and roles, FR6), pricing, airport lookup, and data access through Prisma. Airport lookup calls airportdb.io and caches results in the database (FR8). Payment calls Stripe and receives its events on the webhook.
+The web app only talks to the back-end through the REST interface `/api`. Inside, one router per resource (auth, airports, aircraft, flights, admin, bookings, webhook) uses shared modules: access control (sessions and roles, FR6), pricing, airport lookup, and data access through Prisma. Airport lookup reads the airports loaded in the database from a CSV file (FR8). Payment calls Stripe and receives its events on the webhook.
 
 Design decisions: routers do not call the database or each other directly for business rules. The booking and payment logic sits in two services, so the seat hold and the Stripe calls can be tested without HTTP. This follows NFR8 (the API is separate from the front-end).
 
@@ -46,7 +46,7 @@ Design decisions: routers do not call the database or each other directly for bu
 
 ![Deployment diagram](04-deployment.png)
 
-The user's browser runs the web app and reads the device position. In development the Vite server (port 5173) serves the page and forwards `/api` to the Node.js process (port 3000), which reads and writes the SQLite file. The API calls airportdb.io and Stripe over HTTPS. The card form talks to Stripe directly, so card data never reaches our server (NFR3). Stripe events reach a local machine through Stripe CLI forwarding. There is no hosting, so the same artifacts can later move to one server.
+The user's browser runs the web app and reads the device position. In development the Vite server (port 5173) serves the page and forwards `/api` to the Node.js process (port 3000), which reads and writes the SQLite file. The API calls Stripe over HTTPS. The card form talks to Stripe directly, so card data never reaches our server (NFR3). Stripe events reach a local machine through Stripe CLI forwarding. There is no hosting, so the same artifacts can later move to one server.
 
 ## 5. Profile diagram
 
@@ -58,7 +58,7 @@ The profile defines six stereotypes and the UML element each one extends: «Enti
 
 ![Use case diagram](06-use-case.png)
 
-Three user roles specialise a generic User: the client searches and books, the pilot manages aircraft and flights, the admin verifies licences and handles failed refunds (FR1 to FR17). airportdb.io and Stripe are external actors. «include» and «extend» show the shared steps: publishing a flight includes the price suggestion (FR4) and an airport lookup (FR8); using the device position extends choosing the departure airport (FR3); confirming arrival by position extends ending a flight (FR17).
+Three user roles specialise a generic User: the client searches and books, the pilot manages aircraft and flights, the admin verifies licences and handles failed refunds (FR1 to FR17). Stripe is the external actor. «include» and «extend» show the shared steps: publishing a flight includes the price suggestion (FR4) and an airport lookup (FR8); using the device position extends choosing the departure airport (FR3); confirming arrival by position extends ending a flight (FR17).
 
 ## 7. Activity diagram
 
@@ -83,7 +83,7 @@ The messages of one booking, in order: client, web app, API, database, Stripe. T
 | Link | Diagrams |
 |------|----------|
 | The classes of diagram 1 are the types of the objects in 2 and the data handled by the components in 3. | 1, 2, 3 |
-| The components of diagram 3 run on the nodes of diagram 4: routers and services in the Node.js process, the database as a file, airportdb.io and Stripe as external nodes. | 3, 4 |
+| The components of diagram 3 run on the nodes of diagram 4: routers and services in the Node.js process, the database as a file, Stripe as an external node. | 3, 4 |
 | The profile (5) gives the stereotypes used on classes (1), components (3), nodes (4) and actors (6). | 5 with 1, 3, 4, 6 |
 | Each use case (6) is realised by a workflow: "Book and pay seats" is the activity of diagram 7 and the message exchange of diagram 9. | 6, 7, 9 |
 | The steps of the activity (7) and the messages of the sequence (9) are the same events that move a booking between the states of diagram 8. | 7, 8, 9 |

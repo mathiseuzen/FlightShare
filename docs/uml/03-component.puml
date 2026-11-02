@@ -28,10 +28,8 @@ package "Back-end (Node.js, Express, TypeScript)" {
 
 database "SQLite\n(dev.db)" as Db
 
-component "airportdb.io" as AirportDb <<ExternalSystem>>
 component "Stripe (test mode)" as Stripe <<ExternalSystem>>
 
-() "HTTPS airport API" as IAirportApi
 () "Stripe API" as IStripeApi
 () "SQL (Prisma)" as ISql
 
@@ -67,9 +65,7 @@ BookingSvc ..> Data
 Data - ISql
 ISql <.. Db : provides
 
-AirportSvc ..> IAirportApi
-IAirportApi - AirportDb
-AirportSvc ..> Data : cache
+AirportSvc ..> Data : read
 
 PaymentSvc ..> IStripeApi
 IStripeApi - Stripe

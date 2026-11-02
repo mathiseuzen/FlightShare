@@ -1,25 +1,21 @@
 import { PrismaClient } from "@prisma/client";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { hashPassword } from "../src/password";
 import { distanceKm, fuelPriceCentsPerLitre, suggestPriceCents } from "../src/pricing";
 
-// shortcut: sample of French airports with approximate coordinates; replace with the SIA AIP import (FR8).
-const AIRPORTS = [
-  { code: "LFPG", name: "Paris-Charles de Gaulle", city: "Paris", latitude: 49.0097, longitude: 2.5479 },
-  { code: "LFPO", name: "Paris-Orly", city: "Paris", latitude: 48.7233, longitude: 2.3794 },
-  { code: "LFPN", name: "Toussus-le-Noble", city: "Toussus-le-Noble", latitude: 48.7519, longitude: 2.1061 },
-  { code: "LFMN", name: "Nice Côte d'Azur", city: "Nice", latitude: 43.6584, longitude: 7.2159 },
-  { code: "LFMD", name: "Cannes-Mandelieu", city: "Cannes", latitude: 43.542, longitude: 6.9535 },
-  { code: "LFML", name: "Marseille Provence", city: "Marseille", latitude: 43.4367, longitude: 5.215 },
-  { code: "LFLL", name: "Lyon Saint-Exupéry", city: "Lyon", latitude: 45.7256, longitude: 5.0811 },
-  { code: "LFBO", name: "Toulouse-Blagnac", city: "Toulouse", latitude: 43.6293, longitude: 1.3638 },
-  { code: "LFBD", name: "Bordeaux-Mérignac", city: "Bordeaux", latitude: 44.8283, longitude: -0.7156 },
-  { code: "LFRS", name: "Nantes Atlantique", city: "Nantes", latitude: 47.1532, longitude: -1.6107 },
-  { code: "LFRB", name: "Brest Bretagne", city: "Brest", latitude: 48.4479, longitude: -4.4185 },
-  { code: "LFST", name: "Strasbourg-Entzheim", city: "Strasbourg", latitude: 48.5383, longitude: 7.6282 },
-  { code: "LFLB", name: "Chambéry Aix-les-Bains", city: "Chambéry", latitude: 45.6381, longitude: 5.8803 },
-  { code: "LFKJ", name: "Ajaccio Napoléon Bonaparte", city: "Ajaccio", latitude: 41.9236, longitude: 8.8029 },
-  { code: "LFTZ", name: "La Mole Saint-Tropez", city: "La Mole", latitude: 43.2054, longitude: 6.482 },
-];
+// FR8: French airports from OurAirports (ourairports.com/data), filtered to airports with a 4-letter ICAO code.
+// shortcut: the CSV is a snapshot, refresh it by hand (see backend/README.md) when airports change.
+const AIRPORTS = readFileSync(path.join(__dirname, "airports-fr.csv"), "utf-8")
+  .trim()
+  .split(/\r?\n/)
+  .slice(1)
+  .map((line) => {
+    // No empty field and no escaped quote in this file, so a quoted-or-plain match is enough.
+    const [code, name, city, latitude, longitude] = line.match(/"[^"]*"|[^,]+/g)!.map((f) => f.replace(/^"|"$/g, ""));
+    return { code, name, city, latitude: Number(latitude), longitude: Number(longitude) };
+  });
+const airport = (code: string) => AIRPORTS.find((a) => a.code === code)!;
 
 // Demo accounts until sign-up exists. Password for all: password123
 const USERS = [
@@ -37,9 +33,9 @@ const USERS = [
 ];
 
 export async function seed(prisma: PrismaClient) {
-  for (const airport of AIRPORTS) {
-    await prisma.airport.upsert({ where: { code: airport.code }, update: airport, create: airport });
-  }
+  await prisma.$transaction(
+    AIRPORTS.map((a) => prisma.airport.upsert({ where: { code: a.code }, update: a, create: a })),
+  );
   for (const user of USERS) {
     await prisma.user.upsert({
       where: { email: user.email },
@@ -54,7 +50,7 @@ export async function seed(prisma: PrismaClient) {
   const aircraft = await prisma.aircraft.create({
     data: { pilotId: pilot.id, registration: "F-GDEM", model: "Robin DR400", cruiseSpeedKmh: 220, fuelBurnLitresPerHour: 35 },
   });
-  const [from, to] = [AIRPORTS[2], AIRPORTS[3]]; // Toussus-le-Noble to Nice
+  const [from, to] = [airport("LFPN"), airport("LFMN")]; // Toussus-le-Noble to Nice
   const distance = Math.round(distanceKm(from, to));
   const seats = 3;
   const suggested = suggestPriceCents({
