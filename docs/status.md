@@ -8,7 +8,7 @@ Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [sr
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
 - Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
-- Front-end: not started.
+- Front-end: first draft in `frontend/`, every screen S01 to S31. Routes not built yet are simulated in the browser in development. Assumptions and gaps to agree with the back-end: [frontend/README.md](../frontend/README.md).
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
