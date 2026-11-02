@@ -1,0 +1,198 @@
+@startuml 01-class
+title FlightShare - Class diagram
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Role {
+  client
+  pilot
+  admin
+}
+enum LicenceType {
+  LAPL
+  PPL
+  CPL
+  ATPL
+}
+enum LicenceStatus {
+  pending
+  verified
+  refused
+}
+enum FlightStatus {
+  published
+  cancelled
+  completed
+}
+enum BookingStatus {
+  held
+  confirmed
+  expired
+  cancelled
+}
+enum RefundStatus {
+  not_required
+  pending
+  refunded
+  failed
+}
+enum PaymentStatus {
+  authorized
+  captured
+  cancelled
+  refunded
+  failed
+}
+
+abstract class User <<Entity>> {
+  id : int
+  email : String
+  name : String
+  -passwordHash : String
+  role : Role
+  +signUp(data)
+  +logIn(email, password) : SessionUser
+  +logOut()
+}
+
+class Client <<Entity>> {
+  +searchFlights(destination, departure) : Flight[]
+  +book(flight, seats) : Booking
+  +cancelBooking(booking)
+}
+
+class Pilot <<Entity>> {
+  licenceNumber : String
+  licenceType : LicenceType
+  licenceExpiresAt : Date
+  licenceStatus : LicenceStatus
+  +addAircraft(data) : Aircraft
+  +publishFlight(data) : Flight
+  +cancelFlight(flight)
+  +endFlight(flight)
+}
+
+class Admin <<Entity>> {
+  +verifyLicence(pilot, decision)
+  +handleRefundAlert(booking)
+}
+
+class Aircraft <<Entity>> {
+  id : int
+  registration : String
+  model : String
+  cruiseSpeedKmh : int
+  fuelBurnLitresPerHour : float
+}
+
+class Airport <<Entity>> {
+  code : String {id, ICAO}
+  name : String
+  city : String
+  latitude : float
+  longitude : float
+  country : String
+}
+
+class Flight <<Entity>> {
+  id : int
+  departureAt : DateTime
+  seats : int
+  distanceKm : int
+  suggestedPriceCents : int
+  priceCents : int
+  currency : String
+  status : FlightStatus
+  +seatsLeft() : int
+}
+
+class Booking <<Entity>> <<planned>> {
+  id : int
+  seats : int
+  priceCents : int
+  currency : String
+  status : BookingStatus
+  refundStatus : RefundStatus
+  holdExpiresAt : DateTime
+  paymentAttempts : int
+  +isHoldValid() : boolean
+}
+
+class Payment <<Entity>> <<planned>> {
+  id : int
+  stripePaymentIntentId : String
+  amountCents : int
+  status : PaymentStatus
+}
+
+class StripeEvent <<Entity>> <<planned>> {
+  eventId : String {id}
+  type : String
+  receivedAt : DateTime
+}
+
+class Payout <<Entity>> <<planned>> {
+  amountCents : int
+  status : String
+  paidAt : DateTime
+}
+
+class PricingService <<Service>> {
+  +distanceKm(a, b) : float
+  +suggestPriceCents(distance, aircraft, fuelPrice, seats) : int
+  +priceRange(suggestedCents) : (min, max)
+}
+
+class AirportService <<Service>> {
+  +findOrFetch(code) : Airport
+}
+
+class BookingService <<Service>> <<planned>> {
+  +hold(client, flight, seats) : Booking
+  +confirm(booking)
+  +cancel(booking)
+  +releaseExpiredHolds()
+}
+
+class PaymentService <<Service>> <<planned>> {
+  +authorize(booking) : Payment
+  +capture(payment)
+  +cancelAuthorization(payment)
+  +refund(payment, amountCents)
+}
+
+User <|-- Client
+User <|-- Pilot
+User <|-- Admin
+User --> Role
+
+Pilot "1" -- "0..*" Aircraft : owns
+Pilot "1" -- "0..*" Flight : publishes
+Flight "0..*" --> "1" Aircraft : flown with
+Flight "0..*" --> "1" Airport : departure
+Flight "0..*" --> "1" Airport : destination
+Pilot --> LicenceStatus
+Flight --> FlightStatus
+
+Client "1" -- "0..*" Booking : makes
+Booking "0..*" --> "1" Flight : books seats on
+Booking "1" -- "0..*" Payment : payment attempts
+Booking --> BookingStatus
+Booking --> RefundStatus
+Payment --> PaymentStatus
+Flight "1" -- "0..1" Payout : pays out to pilot
+Payment ..> StripeEvent : confirmed by
+
+PricingService ..> Aircraft
+PricingService ..> Airport
+AirportService ..> Airport
+BookingService ..> Booking
+BookingService ..> PaymentService
+PaymentService ..> Payment
+
+legend right
+  <<planned>> = designed in the SRS, not built yet in backend/.
+  All other classes exist in backend/prisma/schema.prisma or backend/src/.
+endlegend
+@enduml

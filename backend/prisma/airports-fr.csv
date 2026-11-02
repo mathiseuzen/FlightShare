@@ -1,0 +1,429 @@
+code,name,city,latitude,longitude
+LFAB,Dieppe-Saint-Aubin Airport,Saint-Aubin-sur-Scie,49.884662,1.08101
+LFAC,Calais Marck Airport,Calais,50.962101,1.95476
+LFAD,Compiègne Margny Airfield,Margny-lès-Compiègne,49.431242,2.801514
+LFAE,Eu Mers-Le Tréport Airfield,Eu,50.068168,1.424748
+LFAF,Laon-Chambry Airfield,Laon,49.595798,3.63167
+LFAG,Péronne Saint-Quentin Airfield,Monchy-Lagache,49.868871,3.029566
+LFAI,Nangis-Les Loges Aerodrome,Clos-Fontaine,48.596199,3.00679
+LFAJ,Argentan Airfield,Argentan,48.709456,0.002856
+LFAK,Dunkerque-Les Moëres Airfield,Ghyvelde,51.039559,2.549129
+LFAL,La Flèche-Thorée-les-Pins Airfield,La Flèche,47.69261,-0.002198
+LFAM,Berck-sur-Mer Airfield,Berck-sur-Mer,50.4231,1.59194
+LFAO,Bagnoles-Couterne Airfield,Rives-d'Andaine,48.545799,-0.387444
+LFAP,Rethel-Perthes Airfield,Sault-lès-Rethel,49.48097,4.363304
+LFAQ,Albert Bray airport,Albert,49.970049,2.693939
+LFAR,Montdidier Airfield,Montdidier,49.672118,2.567811
+LFAS,Falaise-Mont d'Eraines Airfield,Damblainville,48.9272,-0.144722
+LFAT,Le Touquet-Côte d'Opale Airport,Le Touquet-Paris-Plage,50.518284,1.621656
+LFAU,Aérodrome de Vauville,La Hague,49.622775,-1.830688
+LFAV,Valenciennes-Denain Airfield,Prouvy,50.327823,3.461061
+LFAW,Villerupt Aerodrome,Errouville,49.410424,5.889301
+LFAX,Mortagne-au-Perche Airfield,Saint-Hilaire-le-Châtel,48.539157,0.532043
+LFAY,Amiens Glisy Airfield,Amiens,49.873004,2.387074
+LFBA,Agen La Garenne airport,Agen,44.174171,0.59309
+LFBC,Cazaux (BA 120) Air Base,Cazaux (La Teste-de-Buch),44.533298,-1.125
+LFBD,Bordeaux–Mérignac Airport,Bordeaux,44.82865,-0.715356
+LFBE,Bergerac Dordogne-Périgord airport,Bergerac,44.825298,0.518611
+LFBF,Toulouse-Francazal (BA 101) Air Base,Toulouse/Francazal,43.545601,1.3675
+LFBG,Cognac-Châteaubernard (BA 709) Air Base,Cognac/Châteaubernard,45.658298,-0.3175
+LFBH,La Rochelle Île de Ré Airport,La Rochelle,46.179199,-1.19528
+LFBI,Poitiers-Biard Airport,Poitiers/Biard,46.5877,0.306666
+LFBJ,Aérodrome de Saint-Junien,Poitiers,45.902234,0.918225
+LFBK,Montluçon-Guéret Airport,Lépaud,46.222599,2.36396
+LFBL,Limoges Airport,Limoges/Bellegarde,45.862801,1.17944
+LFBM,Mont-de-Marsan (BA 118) Air Base,Mont-de-Marsan,43.911701,-0.5075
+LFBN,Niort - Marais Poitevin Airport,Niort/Souché,46.313477,-0.394529
+LFBO,Toulouse-Blagnac Airport,Toulouse/Blagnac,43.629101,1.36382
+LFBP,Pau Pyrénées Airport,Pau/Pyrénées (Uzein),43.380001,-0.418611
+LFBR,Aérodrome de Muret - Lherm,Muret/Lherm,43.448898,1.26333
+LFBS,Biscarrosse Parentis Airfield,Biscarrosse,44.36756,-1.133903
+LFBT,Tarbes-Lourdes-Pyrénées Airport,Tarbes/Lourdes/Pyrénées,43.178699,-0.006439
+LFBU,Angoulême Brie-Champniers airport,Angoulême,45.729198,0.221456
+LFBX,Périgueux-Bassillac Airport,Périgueux/Bassillac,45.198101,0.815556
+LFBY,Dax Seyresse Airfield,Perigueux,43.689201,-1.06889
+LFBZ,Biarritz Pays Basque airport,Biarritz,43.468372,-1.523223
+LFCA,Aérodrome de Châtellerault-Targé,Châtellerault,46.782644,0.550485
+LFCB,Aérodrome de Bagnères de Luchon,Aérodrome de Bagnères de Luchon,42.799999,0.6
+LFCC,Cahors Lalbenque airport,Cahors,44.351398,1.47528
+LFCD,Aérodrome d'Andernos,Andernos-les-Bains,44.755,-1.065
+LFCE,Guéret Saint-Laurent Airfield,Saint-Laurent,46.176071,1.953831
+LFCF,Aérodrome de Figeac - Livernon,Aérodrome de Figeac - Livernon,44.673302,1.78917
+LFCG,Aérodrome de Saint-Girons - Antichan,Saint-Girons/Antichan,43.007801,1.10315
+LFCH,Aérodrome d'Arcachon-La Teste-de-Buch,Arcachon/La Teste-de-Buch,44.596401,-1.11083
+LFCI,Albi Le Sequestre airport,Albi,43.913898,2.11306
+LFCJ,Aérodrome de Jonzac Neulles,Albi,45.4842,-0.421389
+LFCK,Castres Mazamet Airport,Castres,43.556301,2.28918
+LFCL,Toulouse-Lasbordes Airfield,Balma,43.58677,1.49924
+LFCM,Millau-Larzac Airfield,Millau/Larzac,43.9893,3.183
+LFCN,Nogaro Airfield,Nogaro Airfield,43.769699,-0.032778
+LFCO,Oloron Herrere Airfield,Oloron Herrere Airfield,43.163503,-0.561494
+LFCP,Pons Avy Airfield,Pons Avy Airfield,45.57,-0.515
+LFCQ,Aérodrome de Graulhet-Montdragon,Graulhet/Montdragon,43.771099,2.01083
+LFCR,Rodez–Aveyron Airport,Rodez/Marcillac,44.407902,2.48267
+LFCS,Aérodrome de Bordeaux-Léognan-Saucats,Bordeaux-Saucats,44.700298,-0.595556
+LFCT,Aérodrome de Thouars,Thouars,46.961899,-0.152778
+LFCU,Ussel-Thalamy Airfield,Ussel,45.535738,2.424474
+LFCV,Aérodrome de Villefranche de Rouergue,Rodez,44.369491,2.025722
+LFCW,Villeneuve-sur-Lot Airfield,Villeneuve-sur-Lot,44.3969,0.758889
+LFCX,Aérodrome de Castelsarrasin Moissac,Moissac,44.086423,1.127191
+LFCY,Royan-Médis Airport,Royan/Médis,45.628101,-0.9725
+LFCZ,Aérodrome de Mimizan,Mimizan,44.145928,-1.16432
+LFDA,Aire-sur-l'Adour Airfield,Aire-sur-Adour,43.7094,-0.245278
+LFDB,Aérodrome Morin - Védrines,Montauban,44.0257,1.37804
+LFDC,Aérodrome de Montendre-Marcillac,Aérodrome de Montendre-Marcillac,45.274399,-0.452222
+LFDE,Aérodrome d'Égletons,Aérodrome d'Égletons,45.421398,2.06889
+LFDF,Aérodrome de Sainte-Foy-la-Grande,Aérodrome de Sainte-Foy-la-Grande,44.8536,0.176667
+LFDG,Aérodrome de Gaillac - Lisle-sur-Tarn,Gaillac,43.8839,1.87556
+LFDH,Auch Gers Airfield,Auch,43.683606,0.599747
+LFDI,Libourne-Artigues-de-Lussac Airfield,Libourne/Artigues-de-Lussac,44.98347,-0.138359
+LFDJ,Aérodrome de Pamiers - Les Pujols,Pamiers/Les Pujols,43.090599,1.69583
+LFDK,Soulac Sur Mer Airfield,Pamiers,45.494999,-1.08222
+LFDL,Loudun Airfield,Pamiers,47.035941,0.100619
+LFDM,Marmande – Virazeil Airfield,Marmande,44.499049,0.200511
+LFDN,Rochefort-Saint-Agnant (BA 721) Airport,Rochefort/Saint-Agnant,45.887798,-0.983056
+LFDP,St Pierre d'Oléron Airfield,St Pierre d'Oléron Airfield,45.959202,-1.31611
+LFDQ,Castelnau Magnoac Airfield,Castelnau Magnoac Airfield,43.2794,0.521667
+LFDR,La Réole Floudes Airfield,La Réole Floudes Airfield,44.5681,-0.056111
+LFDS,Sarlat Domme Airfield,Sarlat Domme Airfield,44.791707,1.247068
+LFDT,Aérodrome de Tarbes Laloubère,Tarbes,43.215269,0.077304
+LFDU,Lesparre St Laurent Medoc Airfield,Lesparre St Laurent Medoc Airfield,45.1978,-0.882222
+LFDV,Couhé Vérac Airfield,Couhé Vérac Airfield,46.2728,0.190556
+LFDW,Chauvigny Airfield,Chauvigny Airfield,46.583599,0.6425
+LFDX,Fumel Montayral Airfield,Rochefort,44.460921,1.006708
+LFDY,Bordeaux Yvrac Airfield,Bordeaux Yvrac Airfield,44.876049,-0.480416
+LFEA,Aérodrome de Belle Île,Bangor,47.325256,-3.201255
+LFEB,Dinan-Trélivan Airfield,Trélivan,48.443351,-2.103142
+LFEC,Ouessant Airport,Ushant,48.4632,-5.06358
+LFED,Pontivy Airfield,Pontivy,48.05674,-2.920818
+LFEF,Amboise Dierre Airfield,Dierre,47.339771,0.945861
+LFEG,Argenton-sur-Creuse Airfield,Le Pêchereau,46.59626,1.601572
+LFEH,Aubigny-sur-Nère Airfield,Aubigny-sur-Nère,47.47993,2.393271
+LFEI,Briare Châtillon Airfield,Briare,47.614399,2.78194
+LFEJ,Châteauroux Villers Airfield,Saint-Maur,46.840863,1.619951
+LFEK,Issoudun Le Fay Airfield,Saint-Aubin,46.887981,2.039903
+LFEL,Le Blanc Airfield,Le Blanc Airfield,46.6208,1.0875
+LFEM,Montargis Vimory Airfield,Vimory,47.960602,2.68583
+LFEN,Tours Sorigny Airfield,Sorigny,47.266071,0.698691
+LFEP,Pouilly-Maconge Airfield,Meilly-sur-Rouvres,47.221401,4.56111
+LFEQ,Quiberon Airfield,Quiberon Airfield,47.482201,-3.1
+LFER,Redon Bains-sur-Oust Airfield,Redon,47.698723,-2.037935
+LFES,Guiscriff Scaer Airfield,Guiscriff,48.052502,-3.66472
+LFET,Til Châtel Airfield,Til-Châtel,47.546293,5.210438
+LFEU,Bar-le-Duc Airfield,Les Hauts-de-Chée,48.867519,5.185068
+LFEV,Gray Saint-Adrien Airfield,Gray,47.431659,5.61775
+LFEW,Saulieu-Liernais Airfield,Liernais,47.239263,4.265928
+LFEX,Nancy Azelot Airfield,Azelot,48.59347,6.241035
+LFEY,Île d'Yeu Airport,Île d'Yeu,46.717641,-2.392544
+LFEZ,Nancy-Malzéville Airfield,Saint-Max,48.7244,6.20778
+LFFB,Buno-Bonnevaux Airfield,Buno-Bonnevaux,48.350074,2.424431
+LFFC,Mantes-Chérence Airfield,Chérence,49.078814,1.68829
+LFFD,Saint-André-de-l'Eure Airfield,Saint-André-de-l'Eure,48.897669,1.250839
+LFFE,Enghien-Moisselles Airfield,Attainville,49.046016,2.353976
+LFFG,La Ferté-Gaucher Airfield,La Ferté-Gaucher,48.757019,3.278098
+LFFH,Château-Thierry-Belleau Airfield,Château-Thierry,49.066753,3.355465
+LFFI,Ancenis Airfield,Ancenis,47.4081,-1.1775
+LFFJ,Joinville Mussey Airfield,Mussey-sur-Marne,48.385086,5.143468
+LFFK,Fontenay Le Comte Airfield,Fontenay Le Comte,46.441399,-0.792778
+LFFL,Bailleau Armenonville Airfield,Bailleau Armenonville Airfield,48.5158,1.64
+LFFN,Brienne-le-Château Airfield,Saint-Christophe-Dodinicourt,48.430396,4.472487
+LFFO,Beauvoir Fromentine Airfield,Fromentine,46.890422,-2.088475
+LFFP,Pithiviers Airfield,Pithiviers,48.155176,2.187563
+LFFQ,Cerny-La Ferté Alais Airfield,Cerny,48.498571,2.336891
+LFFR,Bar-sur-Seine Airfield,Celles-sur-Ource,48.065907,4.412368
+LFFT,Neufchâteau Airfield,Neufchâteau,48.35895,5.719615
+LFFU,Châteauneuf Sur Cher Airfield,Châteauneuf Sur Cher Airfield,46.871101,2.37694
+LFFV,Vierzon-Méreau Airfield,Vierzon,47.194052,2.065412
+LFFW,Montaigu St Georges Airfield,Montaigu-Vendée,46.931998,-1.327881
+LFFX,Tournus Cuisery Airfield,Cuisery,46.56206,4.975629
+LFFY,Étrépagny Airfield,Étrépagny,49.305273,1.637907
+LFFZ,Sézanne-Saint-Remy Airfield,Saint-Remy-sous-Broyes,48.70957,3.763304
+LFGA,Colmar Houssen airport,Colmar,48.109901,7.35901
+LFGB,Mulhouse-Habsheim Airfield,Mulhouse/Habsheim,47.741299,7.43221
+LFGC,Strasbourg Neuhof Airfield,Strasbourg,48.553263,7.776604
+LFGE,Avallon Airfield,Avallon,47.50377,3.901034
+LFGF,Beaune-Challanges Airfield,Beaune/Challanges,47.006643,4.894132
+LFGG,Belfort Chaux Airfield,Chaux,47.700732,6.831265
+LFGH,Cosne-sur-Loire Airfield,Cosne-Cours-sur-Loire,47.36092,2.915862
+LFGI,Dijon Darois Airfield,Darois,47.385278,4.946944
+LFGJ,Dole Tavaux Airport,Dole,47.038955,5.427589
+LFGK,Joigny Airfield,Joigny,47.994462,3.392715
+LFGL,Lons-le-Saunier Courlaoux Airfield,Courlaoux,46.675046,5.46911
+LFGM,Montceau-les-Mines Pouilloux Airfield,Pouilloux,46.60318,4.338162
+LFGN,Paray-le-Monial Airfield,Paray-le-Monial,46.465798,4.13454
+LFGO,Pont-sur-Yonne Airfield,Gisy-les-Nobles,48.291587,3.245745
+LFGP,Saint-Florentin - Chéu Airfield,Jaulges,47.98019,3.775583
+LFGQ,Semur-en-Auxois Airfield,Semur-en-Auxois,47.480998,4.342976
+LFGR,Doncourt-lès-Conflans Airfield,Doncourt-lès-Conflans,49.152165,5.933447
+LFGS,Longuyon Villette Airfield,Longuyon,49.483617,5.571939
+LFGT,Sarrebourg Buhl Airfield,Buhl-Lorraine,48.716875,7.074316
+LFGU,Sarreguemines Neunkirch Airfield,Sarreguemines Neunkirch Airfield,49.128101,7.10833
+LFGW,Verdun-Le Rozelier Airfield,Sommedieue,49.122398,5.46905
+LFGX,Champagnole-Crotenay Airfield,Crotenay,46.763032,5.819664
+LFGY,Saint-Dié-Remomeix Airfield,Remomeix,48.266475,7.007447
+LFGZ,Nuits-Saint-Georges Airfield,Nuits-Saint-Georges,47.142032,4.968538
+LFHA,Issoire-Le Broc Airfield,Le Broc,45.514999,3.2675
+LFHC,Aérodrome de Pérouges - Meximieux,Aérodrome de Pérouges - Meximieux,45.869701,5.18722
+LFHD,Pierrelatte Airfield,La Garde-Adhémar,44.397601,4.717646
+LFHE,Aérodrome de Romans - Saint-Paul,Aérodrome de Romans - Saint-Paul,45.066101,5.10333
+LFHF,Ruoms Airfield,Ruoms,44.444611,4.332755
+LFHG,Saint-Chamond L'Horme Airfield,L'Horme,45.491892,4.534375
+LFHH,Vienne Reventin Airfield,Reventin-Vaugris,45.462434,4.828147
+LFHI,Morestel Airfield,Arandon-Passins,45.686905,5.452244
+LFHJ,Lyon Corbas Airfield,Corbas,45.654202,4.91361
+LFHL,Langogne-Lespéron Airfield,Lespéron,44.703589,3.88485
+LFHM,Megève Altiport,Megève,45.823005,6.649406
+LFHN,Bellegarde-Vouvray Airfield,Valserhône,46.123336,5.804858
+LFHO,Aubenas-South Ardèche Airport,Lanas,44.544367,4.372194
+LFHP,Le Puy-Loudes Airfield,Chaspuzac,45.0807,3.76289
+LFHQ,Saint-Flour-Coltines Airfield,Saint-Flour/Coltines,45.076401,2.99361
+LFHR,Brioude Beaumont Airfield,Beaumont,45.319888,3.361615
+LFHS,Bourg-Ceyzériat Airfield,Bourg/Ceyzériat,46.200901,5.29203
+LFHT,Ambert - Le Poyet Airfield,Ambert,45.516196,3.74514
+LFHU,L'Alpe d'Huez - Henri Giraud Altiport,Huez,45.087399,6.083604
+LFHV,Villefranche-Tarare Airfield,Frontenas,45.918314,4.635184
+LFHW,Belleville Villié Morgon Airfield,Belleville-en-Beaujolais,46.140843,4.713817
+LFHX,Lapalisse - Périgny Airfield,Lapalisse - Périgny Airfield,46.253899,3.58861
+LFHY,Moulins-Montbeugny Airfield,Toulon-sur-Allier,46.534599,3.42372
+LFIB,Aérodrome de Belvès Saint-Pardoux,Aérodrome de Belvès Saint-Pardoux,44.782501,0.958889
+LFID,Aérodrome de Condom - Valence-sur-Baïse,Aérodrome de Condom - Valence-sur-Baïse,43.910301,0.387222
+LFIF,Saint-Affrique-Belmont Airfield,Belmont-sur-Rance,43.824568,2.743979
+LFIG,Cassagnes-Bégonhès Airfield,Cassagnes-Bégonhès,44.177799,2.515
+LFIH,Chalais Airfield,Chalais Airfield,45.268101,0.016944
+LFIK,Aérodrome de Ribérac-Tourette,Ribérac,45.238667,0.264798
+LFIL,Rion Des Landes Airfield,Rion Des Landes Airfield,43.915798,-0.949167
+LFIM,Saint Gaudens Montréjeau Airfield,Clarac,43.107425,0.619132
+LFIP,Altiport de Peyresourde Balestas,Altiport de Peyresourde Balestas,42.796723,0.436503
+LFIR,Revel Montgey Airfield,Revel Montgey Airfield,43.4814,1.98
+LFIS,Saint-Inglevert Aerodrome,Saint-Inglevert,50.882608,1.735757
+LFIT,Aérodrome de Toulouse Bourg-Saint-Bernard,Aérodrome de Toulouse Bourg-Saint-Bernard,43.612202,1.72528
+LFIV,Aérodrome de Vendays-Montalivet,Aérodrome de Vendays-Montalivet,45.3806,-1.11583
+LFIX,Itxassou Airfield,Itxassou Airfield,43.337502,-1.42222
+LFIY,St Jean d'Angély Airfield,St Jean d'Angély Airfield,45.964993,-0.523374
+LFJA,Chaumont-Semoutiers Airfield,Villiers-le-Sec,48.080719,5.047703
+LFJB,Mauléon Airfield,Mauléon,46.902802,-0.697778
+LFJC,Clamecy-Rix Airfield,Clamecy,47.437597,3.507422
+LFJD,Corlier Altiport,Corlier Altiport,46.040531,5.494537
+LFJE,Altiport de La Motte Chalancon,Altiport de La Motte Chalancon,44.4958,5.40285
+LFJF,Aérodrome d'Aubenasson,Aérodrome d'Aubenasson,44.6945,5.15111
+LFJH,Aérodrome de Cazères - Palaminy,Aérodrome de Cazères - Palaminy,43.202202,1.05111
+LFJI,Aérodrome de Marennes - Le Bournet,Aérodrome de Marennes - Le Bournet,45.825001,-1.07667
+LFJL,Metz-Nancy-Lorraine Airport,Goin,48.982101,6.25132
+LFJR,Angers Marcé airport,Angers,47.560299,-0.312222
+LFJS,Soissons-Courmelles Airfield,Soissons,49.344978,3.282681
+LFJT,Tours Le Louroux Airfield,Angers,47.149251,0.711125
+LFJU,Lurcy-Lévis Airfield,Lurcy-Lévis,46.712283,2.944768
+LFJV,Aérodrome de Lasclaveries,Lasclaveries,43.425278,-0.286944
+LFJY,Chambley airfield,Chambley-Bussières,49.025501,5.87607
+LFKA,Albertville General Pierre Delachenal Airfield,Tournon,45.626044,6.328125
+LFKB,Bastia-Poretta International airport,Bastia,42.5527,9.48373
+LFKC,Calvi Sainte Catherine Airport,Calvi,42.530422,8.792984
+LFKD,Sollières Sardières Airfield,Val-Cenis,45.253804,6.801138
+LFKE,Saint-Jean-en-Royans Airfield,Saint-Jean-en-Royans Airfield,45.027802,5.31
+LFKF,Figari Sud-Corse Airport,Figari,41.50185,9.097092
+LFKG,Aérodrome de Ghisonaccia - Alzitone,GHISONACCIA,42.053387,9.400241
+LFKH,St Jean D'avelanne Airfield,Figari/Sud Corse,45.516701,5.68056
+LFKJ,Ajaccio Napoléon Bonaparte airport,Ajaccio,41.923599,8.80292
+LFKL,Lyon Brindas Airfield,Brindas,45.710544,4.696675
+LFKM,St Galmier Airfield,St Galmier Airfield,45.607201,4.30583
+LFKO,Propriano Airport,Propriano,41.660599,8.88975
+LFKP,La Tour-de-Pin Airfield,Cessieu,45.554924,5.385867
+LFKS,Solenzara (BA 126) Air Base,Solenzara,41.9244,9.406
+LFKT,Aérodrome de Corte,Corte,42.2919,9.189
+LFKX,Méribel Altiport,Les Allues,45.407505,6.577597
+LFKY,Belley-Peyrieu Airfield,Peyrieu,45.694121,5.691533
+LFLA,Auxerre Branches airport,Auxerre,47.850201,3.49711
+LFLB,Chambéry Aix les Bains airport,Chambéry,45.6381,5.88023
+LFLC,Clermont-Ferrand Auvergne airport,Clermont-Ferrand,45.786701,3.16917
+LFLD,Bourges airport,Bourges,47.060158,2.369633
+LFLE,Chambéry Challes-les-Eaux Airfield,Barby,45.5611,5.97576
+LFLG,Grenoble Le Versoud Airfield,Le Versoud,45.218047,5.848317
+LFLH,Chalon Champforgeuil Airfield,Châlon sur Saône,46.825813,4.817646
+LFLI,Annemasse Airfield,Annemasse,46.192001,6.26839
+LFLJ,Courchevel Altiport,Saint-Bon,45.397531,6.63498
+LFLL,Lyon Saint-Exupéry Airport,Colombier-Saugnieu,45.725996,5.090139
+LFLM,Mâcon-Charnay Airfield,Charnay-lès-Mâcon,46.295131,4.795977
+LFLN,Saint-Yan Airport,L'Hôpital-le-Mercier,46.414019,4.014177
+LFLO,Roanne-Renaison Airport,Saint-Léger-sur-Roanne,46.053818,3.999023
+LFLP,Annecy Meythet airport,Annecy,45.928947,6.0987
+LFLQ,Montélimar-Ancône Airfield,Montélimar,44.579883,4.738789
+LFLR,Saint-Rambert-d'Albon Airfield,Albon,45.251531,4.826403
+LFLS,Grenoble Alpes Isère Airport,Grenoble,45.3629,5.32937
+LFLT,Montluçon-Domérat Airfield,Domérat,46.352767,2.570479
+LFLU,Valence-Chabeuil Airport,Chabeuil,44.9216,4.9699
+LFLV,Vichy-Charmeil Airport,Charmeil,46.16969,3.403637
+LFLW,Aurillac airport,Aurillac,44.891399,2.42194
+LFLX,Châteauroux Déols airport,Châteauroux,46.860221,1.728326
+LFLY,Lyon Bron Airport,Chassieu,45.727947,4.943991
+LFLZ,Aérodrome de Feurs - Chambéon,Aérodrome de Feurs - Chambéon,45.70622,4.19734
+LFMA,Aix Les Milles airport,Aix en Provence,43.506294,5.366426
+LFMC,Le Luc-Le Cannet Airfield,Le Cannet-des-Maures,43.384701,6.38714
+LFMD,Cannes Mandelieu Airport,Cannes,43.547998,6.955176
+LFME,Nîmes Courbessac Airfield,Nîmes,43.853901,4.41361
+LFMF,Fayence-Tourrettes Airfield,Fayence,43.609576,6.697369
+LFMG,Aérodrome de la Montagne Noire,Revel,43.407501,1.99028
+LFMH,Saint-Étienne-Bouthéon Airport,Andrézieux-Bouthéon,45.5406,4.29639
+LFMI,Istres-Le Tubé Air Base,Istres,43.522701,4.92384
+LFMK,Carcassonne Salvaza Airport,Carcassonne,43.216,2.30632
+LFML,Marseille Provence Airport,Marignane,43.438088,5.2125
+LFMN,Nice-Côte d'Azur Airport,Nice,43.658401,7.21587
+LFMO,Orange-Caritat (BA 115) Air Base,Orange,44.140499,4.86672
+LFMP,Perpignan-Rivesaltes (Llabanère) Airport,Perpignan/Rivesaltes,42.740398,2.87067
+LFMQ,Le Castellet Airport,Le Castellet,43.252499,5.78519
+LFMR,Barcelonnette - Saint-Pons Airfield,Saint-Pons,44.387198,6.608831
+LFMS,Aérodrome d'Alès Cévennes,Alès/Deaux,44.069698,4.14212
+LFMT,Montpellier-Méditerranée Airport,Montpellier/Méditerranée,43.576199,3.96301
+LFMU,Béziers Vias airport,Béziers,43.323502,3.3539
+LFMV,Avignon Caumont airport,Avignon,43.907299,4.90183
+LFMW,Aérodrome de Castelnaudary-Villeneuve,Castelnaudary Villeneuve,43.312199,1.92111
+LFMX,Château-Arnoux-Saint-Auban Airfield,Château-Arnoux-Saint-Auban,44.060001,5.99139
+LFMY,Salon-de-Provence (BA 701) Air Base,Salon,43.6064,5.10925
+LFMZ,Lézignan-Corbières Airfield,Lézignan-Corbières,43.1758,2.73417
+LFNA,Gap-Tallard Airfield,Tallard,44.455002,6.03778
+LFNB,Mende-Brenoux Airfield,Mende/Brénoux,44.502102,3.53282
+LFNC,Mont-Dauphin Saint-Crépin Airfield,Saint-Crépin,44.701698,6.60028
+LFNE,Aérodrome d'Eyguières,Aérodrome d'Eyguières,43.658298,5.01361
+LFNF,Vinon Airfield,Vinon-sur-Verdon,43.737801,5.78417
+LFNG,Aérodrome de Montpellier - Candillargues,Aérodrome de Montpellier - Candillargues,43.610298,4.07028
+LFNH,Edgar Soumille Airfield,Carpentras,44.027689,5.084255
+LFNJ,Aspres-sur-Buëch Airfield,Aspres-sur-Buëch,44.517458,5.735743
+LFNL,Aérodrome de Saint-Martin-de-Londres,Aérodrome de Saint-Martin-de-Londres,43.8008,3.7825
+LFNO,Florac Ste Enimie Airfield,Florac Ste Enimie Airfield,44.2864,3.46667
+LFNQ,Mont Louis La Quillane Airfield,Mont Louis La Quillane Airfield,42.543598,2.12
+LFNR,Berre-la-Fare Airfield,Berre-l'Étang,43.536659,5.177444
+LFNS,Sistéron-Vaumeilh Airfield,Vaumeilh,44.286471,5.929086
+LFNT,Avignon-Pujaut Airfield,Pujaut,43.996899,4.75556
+LFNU,Uzès-Belvezet Airfield,Mont-Lozère-et-Goulet,44.082146,4.393926
+LFNV,Valréas Visan Airfield,Visan,44.33574,4.906877
+LFNW,Puivert Airfield,Puivert Airfield,42.9114,2.05611
+LFNX,Bédarieux La Tour Airfield,Bédarieux La Tour Airfield,43.6408,3.14556
+LFNZ,Le Mazet De Romanin Airfield,Le Mazet De Romanin Airfield,43.768902,4.89361
+LFOA,Avord (BA 702) Air Base,Avord,47.053299,2.6325
+LFOB,Beauvais-Tillé airport,Beauvais,49.454399,2.11278
+LFOC,Châteaudun Airfield,Châteaudun,48.057907,1.379309
+LFOD,Aérodrome de Saumur - Saint-Florent,Saumur/Saint-Florent,47.256802,-0.115142
+LFOE,Évreux-Fauville (BA 105) Air Base,Fauville,49.028702,1.21986
+LFOF,Alençon-Valframbert Airfield,Alençon,48.446568,0.107996
+LFOG,Aérodrome de Flers Saint-Paul,Flers,48.749964,-0.593927
+LFOH,Le Havre-Octeville Airport,Le Havre,49.534038,0.088406
+LFOI,Abbeville-Buigny Baie de Somme Airfield,Buigny-Saint-Maclou,50.143501,1.831891
+LFOJ,Orléans-Bricy (BA 123) Air Base,Boulay-les-Barres,47.987801,1.76056
+LFOK,Chalons Vatry airport,Chalons en Champagne,48.77333,4.20611
+LFOL,L'Aigle-Saint-Michel Airfield,Saint-Sulpice-sur-Risle,48.758502,0.656632
+LFOM,Lessay Airfield,Lessay,49.202276,-1.507983
+LFON,Dreux Vernouillet Airfield,Vernouillet,48.70543,1.361155
+LFOO,Les Sables-d'Olonne Talmont Airport,Les Sables-d'Olonne,46.476898,-1.72278
+LFOP,Rouen Vallée de Seine Airport,Boos,49.384887,1.179142
+LFOQ,Blois Le Breuil Airfield,Blois,47.678502,1.20884
+LFOR,Chartres-Métropole Airfield,Chartres,48.457502,1.519843
+LFOS,Saint-Valery-Vittefleur Airfield,Saint-Sylvain,49.83516,0.655281
+LFOT,Tours Val de Loire Airport,Tours,47.432201,0.727606
+LFOU,Cholet Le Pontreau airfield,Cholet,47.0821,-0.877064
+LFOV,Laval-Entrammes Airport,Laval,48.032208,-0.743999
+LFOW,Saint-Quentin-Roupy Airfield,Fontaine-lès-Clercs,49.816089,3.205734
+LFOX,Étampes-Mondésir Airfield,Guillerval,48.381901,2.07528
+LFOY,Havre-Saint-Romain-de-Colbosc Airfield,Gommerville,49.544676,0.360403
+LFOZ,Orléans–Saint-Denis-de-l'Hôtel Airport,Saint-Denis-de-l'Hôtel,47.897758,2.164478
+LFPA,Persan-Beaumont Airfield,Bernes-sur-Oise,49.165798,2.31306
+LFPB,Paris-Le Bourget International Airport,Paris,48.962276,2.436539
+LFPC,Creil Air Base,Creil,49.253502,2.51914
+LFPD,Bernay-Saint-Martin Airfield,Bernay,49.102351,0.565882
+LFPE,Meaux-Esbly Airfield,Isles-lès-Villenoy,48.927462,2.833457
+LFPF,Beynes Thiverval Airfield,Beynes,48.843165,1.906279
+LFPG,Charles de Gaulle International Airport,Paris (Roissy-en-France,49.00896,2.554117
+LFPH,Chelles-le-Pin Airfield,Chelles,48.896568,2.606206
+LFPK,Coulommiers-Voisins Aerodrome,Pommeuse,48.839602,3.008653
+LFPL,Lognes Emerainville Airfield,Lognes,48.821028,2.625967
+LFPM,Melun-Villaroche Airfield,Moissy-Cramayel,48.604698,2.67112
+LFPN,Toussus-le-Noble Airport,Toussus-le-Noble,48.7519,2.10619
+LFPO,Paris-Orly Airport,Paris (Orly,48.729499,2.358963
+LFPP,Le Plessis-Belleville Airfield,Le Plessis-Belleville,49.108837,2.736138
+LFPQ,Fontenay-Trésigny Aerodrome,Fontenay-Trésigny,48.706276,2.902849
+LFPT,Pontoise-Cormeilles Aerodrome,Cormeilles-en-Vexin,49.096064,2.035543
+LFPU,Moret-Episy Airfield,Moret-Loing-et-Orvanne,48.34119,2.798517
+LFPV,Vélizy-Villacoublay Air Base,Vélizy-Villacoublay,48.774406,2.203102
+LFPX,Chavenay-Villepreux Airfield,Chavenay,48.842323,1.9805
+LFPZ,Saint-Cyr-l'École Airport,Saint-Cyr-l'École,48.812459,2.067533
+LFQA,Reims-Prunay Airfield,Prunay,49.208698,4.15658
+LFQB,Troyes-Barberey Airport,Barberey-Saint-Sulpice,48.322102,4.0167
+LFQC,Lunéville-Croismare Airfield,Chanteheux,48.593262,6.545419
+LFQD,Arras-Roclincourt Airfield,Saint-Laurent-Blangy,50.323898,2.80278
+LFQE,Lieutenant Étienne Mantoux Air Base,Rouvres-en-Woëvre,49.226898,5.67222
+LFQF,Autun-Bellevue Airfield,Autun,46.967277,4.260925
+LFQG,Nevers-Fourchambault Airport,Marzy,47.002913,3.113114
+LFQH,Châtillon-sur-Seine Airfield,Châtillon-sur-Seine,47.843924,4.580045
+LFQJ,Maubeuge-Élesmes Airfield,Vieux-Reng,50.310501,4.03312
+LFQK,Châlons - Écury-sur-Coole Airfield,Écury-sur-Coole,48.905107,4.352703
+LFQL,Lens-Bénifontaine Airfield,Bénifontaine,50.4664,2.81972
+LFQM,Besançon La Vèze Airfield,Besançon,47.206615,6.083168
+LFQN,Saint-Omer Wizernes Airfield,Longuenesse,50.727456,2.232586
+LFQO,Marcq-en-Baroeul Airfield,Bondues,50.687199,3.07556
+LFQP,Phalsbourg-Bourscheid Air Base,Bourscheid,48.766203,7.200551
+LFQQ,Lille Airport,Lesquin,50.566564,3.102429
+LFQS,Vitry-en-Artois Airfield,Vitry-en-Artois,50.337883,2.990714
+LFQT,Merville-Calonne Airport,Merville,50.618401,2.64224
+LFQU,Sarre-Union Airfield,Sarre-Union,48.950944,7.078468
+LFQV,Charleville-Mézières Ardennes-Etienne Riché Airfield,Charleville-Mézières,49.783901,4.64708
+LFQW,Vesoul-Frotey Airfield,Frotey-lès-Vesoul,47.638588,6.204443
+LFQX,Juvancourt Aerodrome,Juvancourt,48.113977,4.819424
+LFQY,Saverne Steinbourg Airfield,Saverne,48.753392,7.425402
+LFQZ,Dieuze-Guéblange Airfield,Gelucourt,48.774378,6.714106
+LFRB,Brest Bretagne airport,Brest,48.447899,-4.41854
+LFRC,Cherbourg Manche airport,Cherbourg,49.650101,-1.47028
+LFRD,Dinard Pleurtuit Saint-Malo airport,Dinard,48.5877,-2.07996
+LFRE,La Baule-Escoublac Airport,La Baule-Escoublac,47.289398,-2.34639
+LFRF,Granville Airport,Bréville-sur-Mer,48.883099,-1.56417
+LFRG,Deauville Normandie airport,Deauville,49.365237,0.154481
+LFRH,Lorient South Brittany (Bretagne Sud) Airport,Lorient/Lann/Bihoué,47.760601,-3.44
+LFRI,La Roche-sur-Yon Les Ajoncs Airport,La Roche-sur-Yon,46.7019,-1.37863
+LFRJ,Landivisiau Air Base,Landivisiau,48.5303,-4.15164
+LFRK,Caen Carpiquet airport,Caen,49.17678,-0.454883
+LFRL,Lanvéoc-Poulmic Air Base,Lanvéoc/Poulmic,48.2817,-4.44502
+LFRM,Le Mans-Arnage Airport,Le Mans,47.948604,0.201702
+LFRN,Rennes-Saint-Jacques Airport,Saint-Jacques-de-la-Lande,48.0695,-1.73479
+LFRO,Lannion Airport,Lannion,48.754398,-3.47166
+LFRP,Ploërmel Loyat Airfield,Rennes,48.0028,-2.37722
+LFRQ,Quimper-Cornouaille Airport,Quimper/Pluguffan,47.973031,-4.169655
+LFRS,Nantes Atlantique Airport,Nantes,47.153198,-1.61073
+LFRT,Saint-Brieuc-Armor Airport,Trémuson,48.538628,-2.853518
+LFRU,Morlaix-Ploujean Airport,Morlaix/Ploujean,48.6031990051,-3.81577992439
+LFRV,Vannes-Meucon Airport,Vannes/Meucon,47.723301,-2.71856
+LFRW,Avranches Le Val-Saint-Père Airfield,Le Val-Saint-Père,48.662255,-1.403685
+LFRZ,Saint-Nazaire-Montoir Airport,Saint-Nazaire/Montoir,47.31142,-2.152634
+LFSA,Besançon-Thise Airfield,Thise,47.273144,6.082885
+LFSB,EuroAirport Basel–Mulhouse–Freiburg,Bâle / Mulhouse,47.60068,7.521117
+LFSD,Dijon Longvic airport,Dijon,47.268902,5.09
+LFSE,Épinal Dogneville Airfield,Dogneville,48.211899,6.44917
+LFSG,Épinal Mirecourt Airport,Épinal,48.325001,6.06998
+LFSH,Haguenau Airfield,Haguenau,48.794821,7.816129
+LFSI,Saint-Dizier – Robinson Air Base,Saint-Dizier,48.636002,4.89942
+LFSJ,Sédan Douzy Airfield,Douzy,49.659698,5.03778
+LFSK,Vitry-le-François Vauclerc Airfield,Vauclerc,48.702367,4.683109
+LFSL,Brive Souillac airport,Brive,45.039722,1.485556
+LFSM,Montbéliard-Courcelles Airfield,Courcelles-lès-Montbéliard,47.487,6.79054
+LFSN,Nancy-Essey Airport,Tomblaine,48.692101,6.23046
+LFSO,Nancy-Ochey (BA 133) Air Base,Thuilley-aux-Groseilles,48.583099,5.955
+LFSP,Pontarlier Airfield,Pontarlier,46.904032,6.326826
+LFSS,Saint Sulpice des Landes,Saint Sulpice des Landes,47.791667,-1.643611
+LFST,Strasbourg Airport,Strasbourg,48.5383,7.62823
+LFSU,Langres-Rolampont Airfield,Rolampont,47.964804,5.293663
+LFSV,Pont-Saint-Vincent Airfield,Pont-Saint-Vincent,48.600127,6.056514
+LFSW,Épernay Plivot Airfield,Plivot,49.004461,4.085342
+LFSX,Luxeuil-Saint-Sauveur (BA 116) Air Base,Saint-Sauveur,47.787747,6.353419
+LFSY,Cessey-Baigneux-les-Juffs Airfield,Baigneux-les-Juffs,47.609375,4.618199
+LFTF,Cuers-Pierrefeu Airfield,Pierrefeu-du-Var,43.247615,6.126654
+LFTH,Toulon-Hyères Airport,Hyères,43.097301,6.14603
+LFTM,Serres - La Bâtie-Montsaléon Airfield,Serres - La Bâtie-Montsaléon Airfield,44.458302,5.72833
+LFTN,La Grand'combe Airfield,La Grand'combe Airfield,44.2444,4.01222
+LFTP,Puimoisson Airfield,Puimoisson,43.86889,6.16278
+LFTQ,Châteaubriant Pouancé Airfield,Châteaubriant Pouancé Airfield,47.739562,-1.189519
+LFTW,Nîmes-Arles-Camargue Airport,Nîmes/Garons,43.757401,4.41635
+LFTZ,La Môle Airport,Saint-Tropez,43.205399,6.482
+LFXA,Ambérieu Air Base (BA 278),Ambérieu,45.987301,5.32844
+LFXB,Saintes Thénac Airfield,Saintes Thénac Airfield,45.7019,-0.636111
+LFXQ,Coëtquidan Air Base,Guer,47.943056,-2.185872
+LFXU,Les Mureaux Airfield,Les Mureaux,48.998299,1.94278
+LFYG,Cambrai Niergnies Airfield,Niergnies,50.140533,3.263226
+LFYR,Romorantin Pruniers Airbase,Gièvres,47.317543,1.691036
+LFYS,Ste Léocadie Airfield,Ste Léocadie Airfield,42.447201,2.01083
+LFYV,Yvetot Lucien Camu Airfield,Baons-le-Comte,49.638316,0.728467

@@ -11,7 +11,7 @@ Requires Node.js 20 or newer.
 ```bash
 cd backend
 npm install
-cp .env.example .env   # then add your airportdb.io token (https://airportdb.io/settings)
+cp .env.example .env
 npm run db:migrate     # creates prisma/dev.db and fills it with demo data
 npm run dev            # http://localhost:3000/api/health
 ```
@@ -57,3 +57,4 @@ curl -b cookies.txt "http://localhost:3000/api/flights?destination=LFMN"
 - `prisma/dev.db` and `prisma/test.db` are ignored by Git. Each team member has their own.
 - Sessions are kept in memory: restarting the server logs everyone out.
 - Prisma 6 and Vitest 3 are used on purpose: Prisma 7 needs an extra SQLite driver setup, and Vitest 5 does not start with this CommonJS project.
+- Airports come from `prisma/airports-fr.csv`, loaded by `npm run db:seed`. To refresh it, download `airports.csv` from https://davidmegginson.github.io/ourairports-data/airports.csv and keep the rows with `iso_country` FR, `type` small, medium or large airport, and a 4-letter `ident`, as `code,name,city,latitude,longitude` (city is the first part of `municipality`).

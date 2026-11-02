@@ -43,6 +43,13 @@ describe("airports (FR3, FR8)", () => {
     expect(res.body.code).toBe("LFPN");
   });
 
+  it("returns one airport by code and finds airports by city", async () => {
+    const client = await login("client@flightshare.test");
+    expect((await client.get("/api/airports/lfmn").expect(200)).body.city).toBe("Nice");
+    expect((await client.get("/api/airports?q=Nice").expect(200)).body.map((a: { code: string }) => a.code)).toContain("LFMN");
+    await client.get("/api/airports/KJFK").expect(404);
+  });
+
   it("refuses a position out of range", async () => {
     const client = await login("client@flightshare.test");
     await client.get("/api/airports/nearest?lat=200&lng=2").expect(400);
