@@ -1,0 +1,42 @@
+# UML diagrams
+
+UML Team Activity (SwE4R, Prof. Essaid Meryam). **Deadline: Saturday, November 7, 2026.** Requirements: [srs.md](../../srs.md). Routes: [api.md](../api.md). Data model: `backend/prisma/schema.prisma`.
+
+## Format
+
+[PlantUML](https://plantuml.com/), one `.puml` source file per diagram, plus the exported image (`.png` or `.svg`) next to it. The professor accepts PlantUML or Mermaid source files. We take PlantUML because Mermaid has no component, deployment, profile or use case diagram, and the activity diagram needs a workaround there. All nine must use correct UML notation.
+
+GitHub does not draw `.puml` files, so export the image and commit both. Editing: the PlantUML extension in VS Code, or https://www.plantuml.com/plantuml (online, no install).
+
+## The nine diagrams
+
+Every diagram must be about FlightShare, readable and labelled, with a short explanation of its purpose and design decisions (kept in the `.md` file with the same number).
+
+| # | Diagram | File | What it shows for FlightShare | Status |
+|---|---------|------|-------------------------------|--------|
+| 1 | Class | `01-class` | Main classes, attributes, methods, relations (User, Aircraft, Flight, Airport, Booking, Payment...). Start from `schema.prisma` | todo |
+| 2 | Object | `02-object` | Instances at one moment: a pilot, an aircraft, a flight LFPN → LFMN, a held booking with its values | todo |
+| 3 | Component | `03-component` | Front-end, API routes, pricing, airport lookup, Stripe, database, with interfaces and dependencies | todo |
+| 4 | Deployment | `04-deployment` | Where each part runs: browser or phone, Node server, SQLite file, airportdb.io, Stripe (test mode). No hosting: everything local | todo |
+| 5 | Profile | `05-profile` | Our own stereotypes, for example «Role», «ExternalService», «Entity», and the UML elements they extend | todo |
+| 6 | Use case | `06-use-case` | Actors client, pilot, admin, Stripe, airportdb.io, and their functions (FR1 to FR17) | todo |
+| 7 | Activity | `07-activity` | One workflow with decisions, for example book and pay a seat (FR11 to FR13) | todo |
+| 8 | State machine | `08-state-machine` | Booking: held → confirmed / expired / cancelled, with events (payment, timeout, cancellation). Refund status separate (FR14) | todo |
+| 9 | Sequence | `09-sequence` | Messages in order, for example client → front-end → API → database → Stripe for a booking | todo |
+
+## Consistency check before submission
+
+- **Structural:** classes (1), objects (2), components (3) and deployment nodes (4) describe the same system. Every object in 2 is an instance of a class in 1.
+- **Behavioural:** the use cases (6), the activity (7), the states (8) and the sequence (9) tell the same story. The workflow of 7 appears in 9; the states of 8 are the booking statuses in [screens.md](../design/screens.md#3-status-labels).
+- **Names:** use the same names as the code and the SRS (`Flight`, `Booking`, `held`, `confirmed`...).
+- **Not copied** from online examples. Diagrams show only what is in the SRS or in `docs/status.md`. Parts not built yet are fine, they are the design.
+
+## Deliverables (by Nov 7)
+
+| Deliverable | Content |
+|-------------|---------|
+| UML design report (PDF) | Team number and members, project title and short description, the nine diagrams, a short explanation of each, a short discussion of how they relate |
+| Slides (PDF or PPTX) | 10-minute presentation with the nine diagrams: project, diagrams, how they form the design, design decisions |
+| Source files | The `.puml` files in this folder |
+
+The December prototype (early December) must show working code matching these diagrams. The back-end modules already follow the class and component diagrams, so keep the names aligned.
