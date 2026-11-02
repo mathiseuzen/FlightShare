@@ -1,0 +1,40 @@
+@startuml 04-deployment
+title FlightShare - Deployment diagram (local, no hosting)
+skinparam shadowing false
+
+node "User device\n(phone or computer)" as Device <<device>> {
+  node "Web browser" as Browser <<executionEnvironment>> {
+    artifact "FlightShare web app\n(React, PWA)" as WebApp
+    artifact "Geolocation API\n(device position)" as Geo
+  }
+}
+
+node "Development machine (localhost)" as Dev <<device>> {
+  node "Vite dev server :5173" as Vite <<executionEnvironment>> {
+    artifact "Static files + /api proxy" as Proxy
+  }
+  node "Node.js 20+ :3000" as Node <<executionEnvironment>> {
+    artifact "FlightShare API\n(Express, TypeScript)" as Api
+    artifact "Prisma Client" as Prisma
+  }
+  database "prisma/dev.db\n(SQLite file)" as Db
+}
+
+cloud "airportdb.io" as AirportDb <<ExternalSystem>>
+cloud "Stripe (test mode)" as Stripe <<ExternalSystem>>
+
+Browser -- Vite : HTTP :5173\n(page and /api calls)
+Vite -- Node : HTTP :3000\n(/api proxy, session cookie)
+Api .. Prisma : <<uses>>
+Prisma -- Db : file read/write
+Node -- AirportDb : HTTPS\n(airport by ICAO code)
+Node -- Stripe : HTTPS\n(payments, refunds)
+Browser -- Stripe : HTTPS\n(card form, card data stays at Stripe)
+Stripe -- Node : HTTPS webhook\n(via Stripe CLI forwarding to localhost)
+
+note bottom of Dev
+  No hosting: the course project runs locally.
+  The same artifacts could later run on one server
+  with the browser as the only remote node.
+end note
+@enduml

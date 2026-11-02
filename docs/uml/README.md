@@ -10,19 +10,19 @@ GitHub does not draw `.puml` files, so export the image and commit both. Editing
 
 ## The nine diagrams
 
-Every diagram must be about FlightShare, readable and labelled, with a short explanation of its purpose and design decisions (kept in the `.md` file with the same number).
+Every diagram is about FlightShare. The explanations and the link between diagrams are in [report.md](report.md), which is the base of the PDF report.
 
 | # | Diagram | File | What it shows for FlightShare | Status |
 |---|---------|------|-------------------------------|--------|
-| 1 | Class | `01-class` | Main classes, attributes, methods, relations (User, Aircraft, Flight, Airport, Booking, Payment...). Start from `schema.prisma` | todo |
-| 2 | Object | `02-object` | Instances at one moment: a pilot, an aircraft, a flight LFPN → LFMN, a held booking with its values | todo |
-| 3 | Component | `03-component` | Front-end, API routes, pricing, airport lookup, Stripe, database, with interfaces and dependencies | todo |
-| 4 | Deployment | `04-deployment` | Where each part runs: browser or phone, Node server, SQLite file, airportdb.io, Stripe (test mode). No hosting: everything local | todo |
-| 5 | Profile | `05-profile` | Our own stereotypes, for example «Role», «ExternalService», «Entity», and the UML elements they extend | todo |
-| 6 | Use case | `06-use-case` | Actors client, pilot, admin, Stripe, airportdb.io, and their functions (FR1 to FR17) | todo |
-| 7 | Activity | `07-activity` | One workflow with decisions, for example book and pay a seat (FR11 to FR13) | todo |
-| 8 | State machine | `08-state-machine` | Booking: held → confirmed / expired / cancelled, with events (payment, timeout, cancellation). Refund status separate (FR14) | todo |
-| 9 | Sequence | `09-sequence` | Messages in order, for example client → front-end → API → database → Stripe for a booking | todo |
+| 1 | Class | `01-class` | Main classes, attributes, methods, relations (User, Aircraft, Flight, Airport, Booking, Payment...). Start from `schema.prisma` | done (draft) |
+| 2 | Object | `02-object` | Instances at one moment: a pilot, an aircraft, a flight LFPN → LFMN, a held booking with its values | done (draft) |
+| 3 | Component | `03-component` | Front-end, API routes, pricing, airport lookup, Stripe, database, with interfaces and dependencies | done (draft) |
+| 4 | Deployment | `04-deployment` | Where each part runs: browser or phone, Node server, SQLite file, airportdb.io, Stripe (test mode). No hosting: everything local | done (draft) |
+| 5 | Profile | `05-profile` | Our own stereotypes, for example «Role», «ExternalService», «Entity», and the UML elements they extend | done (draft) |
+| 6 | Use case | `06-use-case` | Actors client, pilot, admin, Stripe, airportdb.io, and their functions (FR1 to FR17) | done (draft) |
+| 7 | Activity | `07-activity` | One workflow with decisions, for example book and pay a seat (FR11 to FR13) | done (draft) |
+| 8 | State machine | `08-state-machine` | Booking: held → confirmed / expired / cancelled, with events (payment, timeout, cancellation). Refund status separate (FR14) | done (draft) |
+| 9 | Sequence | `09-sequence` | Messages in order, for example client → front-end → API → database → Stripe for a booking | done (draft) |
 
 ## Consistency check before submission
 

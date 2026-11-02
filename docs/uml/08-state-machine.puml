@@ -1,0 +1,44 @@
+@startuml 08-state-machine
+title FlightShare - State machine diagram: a booking (FR11 to FR14)
+skinparam shadowing false
+
+state Booking {
+  state Held
+  state Confirmed
+  state Expired
+  state Cancelled
+
+  Held : entry / reserve the seats, start the 15-minute hold
+  Held : exit / release the seats unless confirmed
+  Confirmed : do / seats count as taken
+  Cancelled : entry / release the seats
+
+  [*] --> Held : book [enough seats]
+  Held --> Held : payment failed [attempts < 3]
+  Held --> Confirmed : payment captured [hold valid]
+  Held --> Expired : hold timeout /\n3 failed payments /\ncapture failed
+  Confirmed --> Cancelled : client cancels before departure /\npilot cancels the flight
+  Expired --> [*]
+  Cancelled --> [*]
+
+  --
+
+  state NotRequired
+  state RefundPending
+  state Refunded
+  state RefundFailed
+
+  [*] --> NotRequired
+  NotRequired --> RefundPending : booking cancelled
+  RefundPending --> Refunded : refund succeeded
+  RefundPending --> RefundFailed : refund failed
+  RefundFailed --> RefundPending : retry
+  Refunded --> [*]
+}
+
+note bottom of Booking
+  Two regions run at the same time (FR14):
+  booking status (top) and refund status (bottom).
+  A cancelled booking never goes back to confirmed.
+end note
+@enduml

@@ -1,0 +1,74 @@
+@startuml 06-use-case
+title FlightShare - Use case diagram
+skinparam shadowing false
+left to right direction
+
+actor "User" as User <<UserRole>>
+actor "Client" as Client <<UserRole>>
+actor "Pilot" as Pilot <<UserRole>>
+actor "Admin" as Admin <<UserRole>>
+actor "airportdb.io" as AirportDb <<ExternalSystem>>
+actor "Stripe" as Stripe <<ExternalSystem>>
+
+User <|-- Client
+User <|-- Pilot
+User <|-- Admin
+
+rectangle "FlightShare" {
+  usecase "Sign up (FR1)" as UC_Signup
+  usecase "Log in / log out (FR1, FR6)" as UC_Login
+
+  usecase "Search flights (FR3, FR7)" as UC_Search
+  usecase "Choose departure airport (FR3)" as UC_From
+  usecase "Use device position" as UC_Geo
+  usecase "Look up airport (FR8)" as UC_Airport
+  usecase "Book and pay seats (FR5, FR11 to FR13)" as UC_Book
+  usecase "Pay by card" as UC_Pay
+  usecase "View my bookings" as UC_Bookings
+  usecase "Cancel booking (FR10, FR14)" as UC_CancelB
+
+  usecase "Manage my aircraft (FR2)" as UC_Aircraft
+  usecase "Publish a flight (FR2)" as UC_Publish
+  usecase "Get suggested price (FR4)" as UC_Price
+  usecase "Cancel flight (FR16)" as UC_CancelF
+  usecase "End flight and get payout (FR17)" as UC_End
+  usecase "Confirm arrival by position" as UC_Arrival
+
+  usecase "Verify pilot licence (FR1)" as UC_Licence
+  usecase "Handle refund alerts (FR14)" as UC_Alerts
+}
+
+User --> UC_Signup
+User --> UC_Login
+
+Client --> UC_Search
+Client --> UC_Book
+Client --> UC_Bookings
+Client --> UC_CancelB
+
+Pilot --> UC_Aircraft
+Pilot --> UC_Publish
+Pilot --> UC_CancelF
+Pilot --> UC_End
+
+Admin --> UC_Licence
+Admin --> UC_Alerts
+
+UC_Search ..> UC_From : <<include>>
+UC_Geo ..> UC_From : <<extend>>
+UC_From ..> UC_Airport : <<include>>
+UC_Publish ..> UC_Airport : <<include>>
+UC_Publish ..> UC_Price : <<include>>
+UC_Book ..> UC_Pay : <<include>>
+UC_Arrival ..> UC_End : <<extend>>
+
+UC_Airport -- AirportDb
+UC_Pay -- Stripe
+UC_CancelB -- Stripe
+UC_CancelF -- Stripe
+
+note right of UC_Publish
+  Only when the licence
+  is verified (FR1).
+end note
+@enduml
