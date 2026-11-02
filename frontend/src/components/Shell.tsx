@@ -30,10 +30,8 @@ function linksFor(user: SessionUser | null | undefined): NavItem[] {
         { to: "/admin/refunds", label: "Refund alerts", icon: "refresh" },
       ];
     default:
-      return [
-        { to: "/login", label: "Log in", icon: "user" },
-        { to: "/signup", label: "Sign up", icon: "plane" },
-      ];
+      // Logged out: no links next to the logo. The "Sign up" button on the right is the entry point.
+      return [];
   }
 }
 
@@ -141,13 +139,15 @@ export function Shell() {
           <Link to={logoTarget} className="logo" aria-label="FlightShare, home">
             <Icon name="plane" size={22} /> FlightShare
           </Link>
-          <nav aria-label="Main" className="topnav">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={({ isActive }) => `navlink${isActive ? " active" : ""}`}>
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
+          {links.length > 0 && (
+            <nav aria-label="Main" className="topnav">
+              {links.map((l) => (
+                <NavLink key={l.to} to={l.to} className={({ isActive }) => `navlink${isActive ? " active" : ""}`}>
+                  {l.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
           <div className="topbar-right">
             {user === undefined ? null : user ? (
               <>
@@ -159,7 +159,7 @@ export function Shell() {
                 <AccountMenu user={user} />
               </>
             ) : (
-              <Link to="/signup" className="btn btn-primary hide-phone">
+              <Link to="/signup" className="btn btn-primary">
                 Sign up
               </Link>
             )}
@@ -185,6 +185,7 @@ export function Shell() {
 
       <footer className="footer">FlightShare is a course project. Payments run in test mode: no real money is taken.</footer>
 
+      {user && (
       <nav aria-label="Main, mobile" className="bottombar">
         {links.map((l) => (
           <NavLink key={l.to} to={l.to} className={({ isActive }) => `bottom-item${isActive ? " active" : ""}`}>
@@ -206,6 +207,7 @@ export function Shell() {
           )
         )}
       </nav>
+      )}
     </div>
   );
 }
