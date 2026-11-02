@@ -18,7 +18,7 @@ Every diagram is about FlightShare. The explanations and the link between diagra
 | 2 | Object | `02-object` | Instances at one moment: a pilot, an aircraft, a flight LFPN → LFMN, a held booking with its values | done (draft) |
 | 3 | Component | `03-component` | Front-end, API routes, pricing, airport lookup, Stripe, database, with interfaces and dependencies | done (draft) |
 | 4 | Deployment | `04-deployment` | Where each part runs: browser or phone, Node server, SQLite file, airportdb.io, Stripe (test mode). No hosting: everything local | done (draft) |
-| 5 | Profile | `05-profile` | Our own stereotypes, for example «Role», «ExternalService», «Entity», and the UML elements they extend | done (draft) |
+| 5 | Profile | `05-profile` | Our stereotypes «Entity», «Service», «Router», «ExternalSystem», «UserRole», «planned», and the UML elements they extend | done (draft) |
 | 6 | Use case | `06-use-case` | Actors client, pilot, admin, Stripe, airportdb.io, and their functions (FR1 to FR17) | done (draft) |
 | 7 | Activity | `07-activity` | One workflow with decisions, for example book and pay a seat (FR11 to FR13) | done (draft) |
 | 8 | State machine | `08-state-machine` | Booking: held → confirmed / expired / cancelled, with events (payment, timeout, cancellation). Refund status separate (FR14) | done (draft) |
