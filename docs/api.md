@@ -4,6 +4,8 @@ The contract between the back-end (`backend/`) and the front-end (`frontend/`). 
 
 Status: **proposed**, to validate with Antoine (front-end) and Mathis (back-end). Routes marked ✅ are built and tested in `backend/`. Requirement IDs (FR, NFR) refer to [srs.md](../srs.md).
 
+Full input and output of every route already built: [api-reference.md](api-reference.md).
+
 Demo accounts from the seed (password `password123`): `pilot@flightshare.test` (verified licence), `client@flightshare.test`, `admin@flightshare.test`. Admins are only created by the seed, never by sign-up.
 
 ## Conventions
