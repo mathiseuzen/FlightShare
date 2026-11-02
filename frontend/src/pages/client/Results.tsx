@@ -20,25 +20,32 @@ type Sort = "price" | "time" | "distance";
 
 /**
  * Looks up the flights to a destination, from one airport or from any. With "nearby airports",
- * the known airports within the radius are searched too. The back-end has no radius search yet
- * (docs/status.md), so the radius is worked out here from the airports list.
+ * the flights to the destination from other airports are kept when their departure airport is
+ * within the radius. The back-end has no radius search yet (docs/status.md) and the airports list
+ * is capped at 20, so the radius is worked out here from the departure airports of the flights.
  */
 async function loadItems(to: string, from: string, nearby: boolean): Promise<Item[]> {
-  const main = await api.searchFlights(to, from || undefined);
-  const items: Item[] = main.map((flight) => ({ flight }));
-  if (nearby && from) {
-    const [origin, known] = await Promise.all([api.airport(from), api.airports("")]);
-    const near = known
-      .filter((a) => a.code !== origin.code)
-      .map((a) => ({ code: a.code, km: Math.round(distanceKm(origin.latitude, origin.longitude, a.latitude, a.longitude)) }))
-      .filter((a) => a.km <= NEARBY_RADIUS_KM);
-    const extra = await Promise.all(
-      near.map((n) => api.searchFlights(to, n.code).then((list) => list.map((flight): Item => ({ flight, nearbyKm: n.km })))),
-    );
-    items.push(...extra.flat());
+  if (!nearby || !from) {
+    return (await api.searchFlights(to, from || undefined)).map((flight) => ({ flight }));
   }
-  const seen = new Set<number>();
-  return items.filter((i) => (seen.has(i.flight.id) ? false : (seen.add(i.flight.id), true)));
+  const [all, origin] = await Promise.all([api.searchFlights(to), api.airport(from)]);
+  const otherCodes = [...new Set(all.map((f) => f.departure.code))].filter((c) => c !== origin.code);
+  const km = new Map<string, number>();
+  await Promise.all(
+    otherCodes.map(async (code) => {
+      try {
+        const a = await api.airport(code);
+        km.set(code, Math.round(distanceKm(origin.latitude, origin.longitude, a.latitude, a.longitude)));
+      } catch {
+        /* an airport that cannot be read is left out */
+      }
+    }),
+  );
+  return all.flatMap((flight): Item[] => {
+    if (flight.departure.code === origin.code) return [{ flight }];
+    const d = km.get(flight.departure.code);
+    return d !== undefined && d <= NEARBY_RADIUS_KM ? [{ flight, nearbyKm: d }] : [];
+  });
 }
 
 /** S11: flight results as cards, with sort and filters (FR3, FR7). */

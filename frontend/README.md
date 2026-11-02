@@ -80,7 +80,7 @@ These are not in `docs/api.md` or `docs/api-reference.md`. Each one is the small
 |--------|--------------------|--------------------------|
 | S22: seats on an aircraft; "Edit" | `Aircraft` has no seat count and there is no `PUT /api/aircraft/:id` | The form asks for model, registration, cruise speed and fuel burn. No Edit button. Seats offered are limited to 9 on S23 |
 | S11: arrival time on a card | `Flight` has no arrival time or cruise speed | Cards show the departure time and the distance |
-| S10: "include nearby airports" | No radius search (docs/status.md) | The front-end takes the airports from `GET /api/airports` (first 20) within 100 km and runs one search per airport |
+| S10: "include nearby airports" | No radius search (docs/status.md) | The front-end searches the flights to the destination from any airport, reads the position of each departure airport (`GET /api/airports/:code`) and keeps those within 100 km. Limited to the 50 flights the search returns |
 | S10, S11: date and passengers | `GET /api/flights` only takes `destination` and `departure` | Both are filtered in the browser |
 | S30: API result, rejection reason | The route takes only `decision` | Neither is shown or sent |
 | S04: currency | `PUT /api/me/settings` only | The choice is saved. Prices keep the currency of their flight: there is no exchange rate |

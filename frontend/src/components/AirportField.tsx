@@ -38,8 +38,8 @@ interface AirportFieldProps {
 }
 
 /**
- * Airport input with suggestions from the airports route (FR8). Typing a full ICAO code (LFAC)
- * also works: the back-end looks it up on airportdb.io. A combobox with keyboard support.
+ * Airport input with suggestions from the airports route (FR8): the French airports of the
+ * back-end database. Typing a full ICAO code (LFAC) also works. A combobox with keyboard support.
  */
 export function AirportField({ id, label, value, onChange, suggest = true, error, hint, children, placeholder }: AirportFieldProps) {
   const [options, setOptions] = useState<Airport[]>([]);
