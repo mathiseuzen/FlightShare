@@ -147,8 +147,10 @@ Airports come from our database, filled by the seed from `backend/prisma/airport
 
 - Access: any. Requirement: FR8.
 - Query: `q` (optional text). Empty or missing: the first 20 airports by name.
-  - Then matches `code` (contains, upper-cased), `name` or `city` (contains).
-- `200`: array of Airport, at most 20, sorted by `name`. Empty array if nothing matches.
+  - Case, accents and punctuation are ignored: `compiegne` finds Compiègne, `saint aubin` finds Saint-Aubin.
+  - Each typed word must start a word of the `code`, `name` or `city`: `par` and `lfp` work as the user types.
+  - Ranking: exact `city` or `code` first, then `name` or `city` starting with the query, ties by `name`.
+- `200`: array of Airport, at most 20, in ranking order. Empty array if nothing matches.
 
 ### 7. `GET /api/airports/nearest`
 
