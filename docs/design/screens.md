@@ -7,7 +7,7 @@ Inventory of every screen of the first version, with the requirements it answers
 | Owner | Antoine |
 | Milestone | M4, mockups before Nov 11, 2026 |
 | Status | Draft for the team walkthrough. Everything marked **Proposal** is not decided. |
-| Visual direction | Layout patterns inspired by BlaBlaCar, with FlightShare's own name and colours (see [mockups.md](mockups.md#visual-direction)) |
+| Visual direction | Blue style of the last front-end, inspired by SNCF and BlaBlaCar (2026-11-04). Existing screens change only when Antoine asks, one at a time (see [mockups.md](mockups.md#visual-direction)) |
 
 ## 1. App shell and navigation
 
@@ -137,7 +137,7 @@ NFR4, NFR5 and NFR8 concern the back end and data model, so they have no screen.
 | 4 | Admin account creation | Seeded by the team, no sign-up screen | Team |
 | 5 | Refund amount on S17 | Waits for the refund rules in [ideas.md](../ideas.md) | Team |
 | 6 | Flight status (upcoming, departed, completed, cancelled) | Add to the data model | Team |
-| 7 | Colour palette | Proposed in [mockups.md](mockups.md#design-tokens), contrast checked | Antoine, then team |
+| 7 | Colour palette | Decided 2026-11-04 (blue style of the last front-end), contrast checked in [mockups.md](mockups.md#design-tokens) | Done (Antoine) |
 | 8 | Pilot publishing while licence is pending | Blocked, with a message | Team |
 
 Settled while mocking up (still to confirm at the walkthrough): price margin shown as text under the field, hold expiry returns to S14, one shared shell with role-based links, accessibility rules written once for all screens.

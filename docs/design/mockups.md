@@ -15,20 +15,31 @@ Low-fidelity wireframes for the screens listed in [screens.md](screens.md). Each
 
 ## Visual direction
 
-> **Superseded (2026-11-02).** The direction is now sober, premium, Uber-like, defined by the `ui-designer` agent (see [status.md](../status.md)). The BlaBlaCar patterns, blue primary, promo band and the tokens below are to be revised by that agent; until then they are kept as a starting point only.
+> **Current direction (2026-11-04).** The blue style of the last front-end (`frontend/src/styles.css`, branch `feature/frontend-antoine`), with the palette in [Design tokens](#design-tokens). Inspired by SNCF (clarity, functional blue) and BlaBlaCar (search first, simple lists), but FlightShare's own look. It replaces the Uber-like direction of 2026-11-02 as the visual direction, but restyles nothing by itself: existing screens change only when Antoine asks, one screen at a time. Defined by the `ui-designer` agent (`.claude/agents/ui-designer.md`), see [status.md](../status.md). The S01 to S31 wireframes are to be checked against this style if they conflict.
 
-The front end takes its layout patterns from carpooling and travel sites such as BlaBlaCar. FlightShare keeps its own name, logo and colours. These are the patterns we reuse:
+The front end takes its layout patterns from carpooling and travel sites such as BlaBlaCar, without its promotional style. FlightShare keeps its own name. These are the patterns we reuse:
 
 - **Home page = search.** A hero line, then one horizontal search bar: From, To, Date, Passengers, and a Search button.
 - **Results as cards.** Each flight is a card: times and route on the left, price per passenger on the right, seats left under it.
 - **One primary action per screen.** A blue button for the main step (Search, Book and pay, Publish). Secondary actions are plain links.
 - **Clear top bar.** Logo on the left, main links in the middle, one role-based button on the right. For a pilot that button is "Publish a flight", as "Proposer un trajet" is on BlaBlaCar.
-- **Light background, rounded cards, dark navy text.**
-- **Promo band.** A coloured band between sections for a tip (for example, "Pilots: publish your first flight").
+- **Blue line under the top bar.** A 3 px line in `--primary`, as in the last front-end.
+- **Bottom bar on phones.** 64 px high (`--bottombar-h`), links by role. Replaces the top bar's links below 640 px.
+- **Surfaces.** Light blue-grey page (#F5F7FB), white cards with a 1 px border (#D5DBE8), navy text (#0B1F4B).
+- **One promo band at most.** One per page, for a tip (`--promo` / `--promo-bg`). No other large colour blocks.
+
+### Logo
+
+Decided 2026-11-04. Set out in `.claude/agents/ui-designer.md`.
+
+- A simplified paper plane (avion en papier): a few flat facets, one solid shape, one fold line. No gradient, no outline effects, no 3D.
+- One colour: the primary blue on white, or white on the primary blue. Readable at 16 px (favicon) and 192 px (PWA icon).
+- Wordmark "FlightShare" beside it, in the text colour, semibold.
+- Replaces the Vite/React favicon and the placeholder PWA icon. Status: not drawn yet. `frontend/public/icon.svg` is a temporary mark (blue square with a white plane shape), to be replaced by the final logo.
 
 ## Design tokens
 
-Proposed palette. Every text and background pair below was checked against WCAG 2.1 AA (4.5:1 for text, NFR6). Ratios were computed, not estimated.
+Palette values below. Every text and background pair was checked against WCAG 2.1 AA (4.5:1 for text, NFR6). Ratios were computed, not estimated.
 
 | Token | Value | Use | Contrast |
 |-------|-------|-----|----------|
@@ -42,7 +53,7 @@ Proposed palette. Every text and background pair below was checked against WCAG 
 | `--danger` | #B3261E on #FDECEA | Errors, failed, cancelled | 5.7:1 |
 | `--promo` | #0B1F4B on #C8FBD0 | Promo band | 13.9:1 |
 
-Type: a system sans-serif stack, 16 px body, titles 24 to 40 px. Radius 12 px on cards, 8 px on fields. Spacing on a 8 px grid. The palette is a proposal: if the team picks other colours, re-check each pair.
+Type: one system sans-serif stack, at most 3 weights, scale 12, 14, 16, 20, 28 and 40 px, sentence case, tabular figures for times, prices and codes. Radius: 12 px for cards (`--radius`), 8 px for fields (`--radius-field`). Spacing on an 8 px grid. The palette is decided (2026-11-04): if it changes, re-check each pair.
 
 ## Accessibility rules
 

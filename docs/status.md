@@ -1,6 +1,6 @@
 # Status
 
-Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.11.
+Last update: Nov 4, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.11.
 
 ## Where we are
 
@@ -8,7 +8,7 @@ Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [sr
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
 - Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
-- Front-end: not started. Meanwhile `frontend/mvp.html` is a plain HTML test page (no CSS) with one form per built route, served by the back-end at `GET /mvp`. Temporary, to try the routes by hand. Double-click `start.bat` at the repo root: it starts the back-end (`npm install` first if needed) in a separate window and opens http://localhost:3000/mvp.
+- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the 16 routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`. The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. The MVP test page is still served at `GET /mvp` (`frontend/mvp.html`): plain HTML, one form per built route, temporary, to try the routes by hand. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -70,7 +70,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Booking | A client can book several seats |
 | Admins | Team accounts, used to check licences by hand and receive refund alerts |
 | Licence check | Manual by an admin for the demo |
-| Visual direction | 2026-11-02: sober, premium, Uber-like; no AI look, no default icons. Defined by the `ui-designer` agent (`.claude/agents/ui-designer.md`). It replaces the BlaBlaCar/blue direction in [mockups.md](design/mockups.md#visual-direction). Tokens and wireframes still to be revised. |
+| Visual direction | Blue style of the last front-end, tokens in [mockups.md](design/mockups.md#design-tokens), inspired by SNCF and BlaBlaCar. Logo decided (paper plane mark, one colour, "FlightShare" wordmark), not drawn yet. Existing screens change only when Antoine asks, one at a time. Decided 2026-11-04 (Antoine, with the `ui-designer` agent, `.claude/agents/ui-designer.md`). Replaces the 2026-11-02 Uber-like direction. |
 | Language | Docs in English. Discussion with the team in French, or English when the user asks to practise. |
 
 ## Still open
