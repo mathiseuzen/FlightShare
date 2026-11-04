@@ -1,13 +1,13 @@
 # Status
 
-Last update: Nov 2, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.7.
+Last update: Nov 4, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.7.
 
 ## Where we are
 
 - Documents: SRS, project plan and README are done.
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
-- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
+- Not built yet: settings, payments, cancellation, payout, refund alerts.
 - Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
@@ -26,10 +26,10 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Airport lookup | FR8 | done | yes | Search by code, name or city. A full ICAO code is fetched from airportdb.io and cached. |
 | Nearest airport | FR3 | done | yes | From latitude and longitude, among known airports only. Position not stored. |
 | Flight search | FR3, FR7 | partial | yes | By destination, optional departure. Missing: "include nearby airports" option (radius). |
-| Flight display: seats left | FR7 | partial | no | `seatsLeft` equals `seats` until bookings exist. |
+| Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus held and confirmed seats. |
 | Price quote | FR4 | done | yes | Distance, fuel cost split by seats + 1, range ±30%. Fuel price fixed by hand. |
 | Flight publication | FR2, FR4 | done | yes | Future date, price inside the range, no edit route. |
-| Booking and seat hold | FR5, FR11, FR15 | todo | no | |
+| Booking and seat hold | FR5, FR11, FR15 | done | yes | A client holds seats for 15 minutes in one transaction. Price fixed at booking. Expired holds free their seats. No payment yet, so no way to reach `confirmed`. |
 | Payment and retries | FR9, FR13 | todo | no | |
 | Stripe webhook, confirmation | FR12 | todo | no | |
 | Client cancellation, refunds | FR10, FR14 | todo | no | Refund rules still open ([ideas.md](ideas.md)). |
@@ -37,10 +37,10 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Payout, arrival check, end of flight | FR17 | todo | no | |
 | Currency setting | none | todo | no | |
 | Refund alerts for admins | FR14 | todo | no | |
-| Concurrency test (20 requests, 5 seats) | NFR4 | todo | no | Needs bookings first. |
+| Concurrency test (20 requests, 5 seats) | NFR4 | done | yes | On the seat hold. Needs a single SQLite connection (`src/db.ts`). |
 | Account deletion | NFR7 | todo | no | |
 
-Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `GET /api/airports/:code`, `GET /api/health`.
+Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/health`.
 
 ## Decided
 

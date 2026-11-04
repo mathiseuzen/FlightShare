@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { findOrFetchAirport } from "../airportdb";
 import { requireRole, requireVerifiedLicence } from "../auth";
+import { seatsTaken } from "../bookings";
 import { prisma } from "../db";
 import { airportCodeField, dateField, HttpError, idParam, intField } from "../http";
 import { distanceKm, fuelPriceCentsPerLitre, priceRange, suggestPriceCents } from "../pricing";
@@ -20,7 +21,7 @@ const flightInclude = {
 type FlightWithRelations = Prisma.FlightGetPayload<{ include: typeof flightInclude }>;
 
 // FR7: what a flight shows.
-function toFlightDto(f: FlightWithRelations) {
+function toFlightDto(f: FlightWithRelations, taken = 0) {
   const airport = (a: FlightWithRelations["departure"]) => ({ code: a.code, name: a.name, city: a.city });
   return {
     id: f.id,
@@ -30,8 +31,7 @@ function toFlightDto(f: FlightWithRelations) {
     aircraft: { model: f.aircraft.model, registration: f.aircraft.registration },
     pilot: { name: f.pilot.name },
     seats: f.seats,
-    // shortcut: no bookings yet, so every seat is free; subtract held and confirmed seats once FR11 is built.
-    seatsLeft: f.seats,
+    seatsLeft: f.seats - taken,
     distanceKm: f.distanceKm,
     price: { amount: f.priceCents, currency: f.currency },
     status: f.status,
@@ -77,13 +77,14 @@ flightsRouter.get("/", requireRole(), async (req, res) => {
     orderBy: { departureAt: "asc" },
     take: 50,
   });
-  res.json(flights.map(toFlightDto));
+  const taken = await seatsTaken(flights.map((f) => f.id));
+  res.json(flights.map((f) => toFlightDto(f, taken.get(f.id))));
 });
 
 flightsRouter.get("/:id", requireRole(), async (req, res) => {
   const flight = await prisma.flight.findUnique({ where: { id: idParam(req.params.id) }, include: flightInclude });
   if (!flight) throw new HttpError(404, "NOT_FOUND", "Flight not found");
-  res.json(toFlightDto(flight));
+  res.json(toFlightDto(flight, (await seatsTaken([flight.id])).get(flight.id)));
 });
 
 // FR4: the publishing form shows the suggested price and the allowed range before the pilot submits.
