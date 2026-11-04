@@ -6,15 +6,28 @@ import { distanceKm } from "../pricing";
 
 export const airportsRouter = Router();
 
-// FR8: search airports by code, name or city. The airports come from the CSV loaded by the seed.
+// Accents, case and punctuation do not matter: "compiegne", "Saint-Aubin" and "saint aubin" all match.
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// FR8: search airports by code, name or city, as the user types. Each word must start a word of the airport.
+// Exact city or code first, then names starting with the query.
+// shortcut: all airports are read and filtered in memory, fine for about 500 rows, add an indexed search column above a few thousand.
 airportsRouter.get("/", requireRole(), async (req, res) => {
-  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
-  const airports = await prisma.airport.findMany({
-    where: q ? { OR: [{ code: { contains: q.toUpperCase() } }, { name: { contains: q } }, { city: { contains: q } }] } : undefined,
-    orderBy: { name: "asc" },
-    take: 20,
+  const airports = await prisma.airport.findMany({ orderBy: { name: "asc" } });
+  const q = typeof req.query.q === "string" ? fold(req.query.q) : "";
+  if (!q) return res.json(airports.slice(0, 20));
+  const words = q.split(" ");
+  const ranked = airports.flatMap((airport) => {
+    const code = airport.code.toLowerCase();
+    const city = fold(airport.city);
+    const name = fold(airport.name);
+    const tokens = `${code} ${name} ${city}`.split(" ");
+    if (!words.every((word) => tokens.some((token) => token.startsWith(word)))) return [];
+    const rank = city === q || code === q ? 0 : [city, name].some((text) => text.startsWith(q)) ? 1 : 2;
+    return [{ airport, rank }];
   });
-  res.json(airports);
+  ranked.sort((a, b) => a.rank - b.rank);
+  res.json(ranked.slice(0, 20).map((r) => r.airport));
 });
 
 // FR3: departure airport from the device location. NFR7: the position is only used here and never stored.

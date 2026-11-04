@@ -50,6 +50,22 @@ describe("airports (FR3, FR8)", () => {
     await client.get("/api/airports/KJFK").expect(404);
   });
 
+  it("finds all Paris airports first, whatever the case and accents", async () => {
+    const client = await login("client@flightshare.test");
+    const codes = (res: { body: { code: string }[] }) => res.body.map((a) => a.code);
+    const paris = codes(await client.get("/api/airports?q=paris").expect(200));
+    expect(paris.slice(0, 3).sort()).toEqual(["LFPB", "LFPG", "LFPO"]);
+    expect(codes(await client.get("/api/airports?q=PARIS").expect(200))).toEqual(paris);
+    expect(codes(await client.get("/api/airports?q=compiegne").expect(200))).toContain("LFAD");
+  });
+
+  it("matches words and ICAO prefixes as the user types", async () => {
+    const client = await login("client@flightshare.test");
+    expect((await client.get("/api/airports?q=saint%20aubin").expect(200)).body.map((a: { code: string }) => a.code)).toContain("LFAB");
+    expect((await client.get("/api/airports?q=lfp").expect(200)).body.map((a: { code: string }) => a.code)).toContain("LFPG");
+    expect((await client.get("/api/airports?q=zzzzqq").expect(200)).body).toEqual([]);
+  });
+
   it("refuses a position out of range", async () => {
     const client = await login("client@flightshare.test");
     await client.get("/api/airports/nearest?lat=200&lng=2").expect(400);
