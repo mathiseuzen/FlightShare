@@ -45,6 +45,8 @@ The tables below list only the errors specific to each route.
 | 14 | POST | `/api/flights` | pilot (licence verified) |
 | 15 | GET | `/api/admin/pilots` | admin |
 | 16 | POST | `/api/admin/pilots/:id/licence` | admin |
+| 17 | POST | `/api/flights/:id/bookings` | client |
+| 18 | GET | `/api/bookings` | client |
 
 ## Shared shapes
 
@@ -86,7 +88,7 @@ The tables below list only the errors specific to each route.
 }
 ```
 
-`status`: `published` | `cancelled` | `completed`. `seatsLeft` always equals `seats` for now (no bookings yet).
+`status`: `published` | `cancelled` | `completed`. `seatsLeft` is `seats` minus the seats of bookings that are `held` (hold not expired) or `confirmed`.
 
 ---
 
@@ -259,3 +261,34 @@ All admin routes: role `admin` only.
 - Body: `{ "decision": "verified" | "refused" }`.
 - `200`: `{ "id": 2, "licenceStatus": "verified" }`.
 - Errors: `404 NOT_FOUND` (no pilot with this id).
+
+## Bookings
+
+Role `client` only.
+
+### 17. `POST /api/flights/:id/bookings`
+
+- Requirements: FR5, FR11, FR15, NFR4.
+- Body: `{ "seats": 2 }` (whole number, 1 to 20).
+- `201`: Booking (below). The seats are held for 15 minutes. Nothing is charged. The price per passenger is copied from the flight and does not change afterwards.
+- Errors: `404 NOT_FOUND` (no such flight), `409 SEATS_UNAVAILABLE` (`Only N seats left`, nothing is held), `422 FLIGHT_NOT_BOOKABLE` (flight cancelled, completed or already departed).
+
+```json
+{
+  "id": 1,
+  "flight": { "id": 1, "departureCode": "LFPN", "destinationCode": "LFMN", "departureAt": "2026-12-02T09:30:00.000Z" },
+  "seats": 2,
+  "price": { "amount": 7947, "currency": "EUR" },
+  "total": { "amount": 15894, "currency": "EUR" },
+  "status": "held",
+  "refundStatus": "not_required",
+  "holdExpiresAt": "2026-11-04T10:15:00.000Z"
+}
+```
+
+`status`: `held` | `confirmed` | `expired` | `cancelled`. `refundStatus`: `not_required` | `pending` | `refunded` | `failed`. `price` is per passenger. An expired hold becomes `expired` the next time seats are counted, and its seats are free again.
+
+### 18. `GET /api/bookings`
+
+- Requirement: FR5.
+- `200`: the client's own bookings, newest first, same shape as above.

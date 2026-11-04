@@ -80,9 +80,9 @@ Price formula (FR4): flight time = distance / cruise speed, fuel cost = time × 
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| POST | `/api/flights/:id/bookings` | client | Book seats: `{ "seats": 2 }`. Seats are held for 15 minutes, nothing is captured. Returns `201` with the booking, or `409` if not enough seats. | FR5, FR11 |
+| POST | `/api/flights/:id/bookings` ✅ | client | Book seats: `{ "seats": 2 }`. Seats are held for 15 minutes, nothing is captured. Returns `201` with the booking, or `409` if not enough seats. | FR5, FR11 |
 | POST | `/api/bookings/:id/payment` | client | Pay the held booking: creates the Stripe payment. Up to 3 attempts. | FR9, FR13 |
-| GET | `/api/bookings` | client | The client's own bookings and their status | FR5 |
+| GET | `/api/bookings` ✅ | client | The client's own bookings and their status | FR5 |
 | POST | `/api/bookings/:id/cancel` | client | Cancel a confirmed booking. The refund amount follows the rules in [ideas.md](ideas.md), still open. | FR10, FR14 |
 | POST | `/api/webhooks/stripe` | Stripe only | Receives Stripe events. Not called by the front-end. Duplicates are ignored. | FR12 |
 

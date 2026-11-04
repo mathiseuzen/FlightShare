@@ -22,6 +22,7 @@ model User {
   licenceStatus    String?
   aircraft     Aircraft[]
   flights      Flight[]
+  bookings     Booking[]
   createdAt    DateTime   @default(now())
 }
 
@@ -67,6 +68,26 @@ model Flight {
   currency            String   @default("EUR") // NFR5
   status              String   @default("published") // published | cancelled | completed
   createdAt           DateTime @default(now())
+  bookings            Booking[]
 
   @@index([destinationCode, departureAt])
+}
+
+// FR5, FR11, FR15: seats a client holds (15 minutes) then confirms after payment.
+model Booking {
+  id            Int      @id @default(autoincrement())
+  flight        Flight   @relation(fields: [flightId], references: [id])
+  flightId      Int
+  client        User     @relation(fields: [clientId], references: [id])
+  clientId      Int
+  seats         Int
+  priceCents    Int // per passenger, fixed at booking (FR15)
+  currency      String
+  status        String   @default("held") // held | confirmed | expired | cancelled
+  refundStatus  String   @default("not_required") // not_required | pending | refunded | failed (FR14)
+  holdExpiresAt DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([flightId, status])
+  @@index([clientId])
 }
