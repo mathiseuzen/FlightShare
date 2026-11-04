@@ -1,0 +1,56 @@
+@startuml 09-sequence
+title FlightShare - Sequence diagram: book and pay a seat (FR5, FR9, FR11, FR12)
+skinparam shadowing false
+autonumber
+
+actor Client
+participant "Web app" as Web
+participant "API\n(Express)" as Api
+database "SQLite" as Db
+participant "Stripe" as Stripe
+
+Client -> Web : press "Book" (2 seats)
+Web -> Api : POST /api/flights/{id}/bookings {seats: 2}
+Api -> Api : check session and role = client
+Api -> Db : BEGIN
+Api -> Db : seats offered - seats in held and confirmed bookings
+Db --> Api : seatsLeft
+
+alt seatsLeft < 2
+  Api -> Db : ROLLBACK
+  Api --> Web : 409 SEATS_UNAVAILABLE
+  Web --> Client : "Only {seatsLeft} seat(s) left"
+else enough seats
+  Api -> Db : INSERT booking (held, holdExpiresAt = now + 15 min, price)
+  Api -> Db : COMMIT
+  Api --> Web : 201 booking
+  Web -> Api : POST /api/bookings/{id}/payment
+  Api -> Stripe : create payment (authorization only)
+  Stripe --> Api : clientSecret
+  Api --> Web : clientSecret
+  Client -> Web : enter card details
+  Web -> Stripe : confirm payment (card data goes to Stripe only)
+  Stripe --> Web : authorized
+
+  Stripe -> Api : webhook POST /api/webhooks/stripe (event id)
+  Api -> Db : INSERT stripe event (event id)
+  alt event id already stored
+    Api --> Stripe : 200, ignored (duplicate)
+  else new event
+    Api -> Db : UPDATE booking SET confirmed\nWHERE held AND holdExpiresAt > now
+    alt one row updated
+      Api -> Stripe : capture the payment
+      Stripe --> Api : captured
+      Api --> Stripe : 200
+    else no row updated (hold expired)
+      Api -> Stripe : cancel the authorization
+      Api -> Db : set booking expired, seats released
+      Api --> Stripe : 200
+    end
+  end
+
+  Web -> Api : GET /api/bookings
+  Api --> Web : bookings with their status
+  Web --> Client : "Booking confirmed" or "Booking expired"
+end
+@enduml

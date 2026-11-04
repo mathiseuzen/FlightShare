@@ -1,0 +1,68 @@
+@startuml 05-profile
+title FlightShare - Profile diagram
+skinparam shadowing false
+hide empty members
+
+package "UML metamodel" <<metamodel>> {
+  class Class <<metaclass>>
+  class Component <<metaclass>>
+  class Actor <<metaclass>>
+}
+
+package "FlightShareProfile" <<profile>> {
+  class Entity <<stereotype>> {
+    table : String
+  }
+  class Service <<stereotype>>
+  class Router <<stereotype>> {
+    basePath : String
+    access : String
+  }
+  class ExternalSystem <<stereotype>> {
+    protocol : String
+  }
+  class UserRole <<stereotype>>
+  class planned <<stereotype>> {
+    milestone : String
+  }
+}
+
+Entity --|> Class : <<extend>>
+Service --|> Class : <<extend>>
+planned --|> Class : <<extend>>
+Router --|> Component : <<extend>>
+planned --|> Component : <<extend>>
+ExternalSystem --|> Component : <<extend>>
+ExternalSystem --|> Actor : <<extend>>
+UserRole --|> Actor : <<extend>>
+
+note bottom of Entity
+  A class stored in the database.
+  Example: Flight {table = "Flight"}
+end note
+
+note bottom of Service
+  A class that holds business rules and has no stored data.
+  Example: PricingService
+end note
+
+note bottom of Router
+  A group of HTTP routes under one base path.
+  Example: Flights router {basePath = "/api/flights", access = "any"}
+end note
+
+note bottom of ExternalSystem
+  A system we do not control.
+  Examples: Stripe {protocol = "HTTPS"}
+end note
+
+note bottom of UserRole
+  A person who uses the system with a login role.
+  Examples: Client, Pilot, Admin
+end note
+
+note bottom of planned
+  Designed in the SRS, not built yet.
+  Example: Booking {milestone = "implementation, Nov 12 to 25"}
+end note
+@enduml

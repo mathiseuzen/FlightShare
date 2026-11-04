@@ -1,0 +1,59 @@
+@startuml 07-activity
+title FlightShare - Activity diagram: a client books and pays seats (FR5, FR11 to FR13, FR15)
+skinparam shadowing false
+
+|Client|
+start
+:Open a flight from the results;
+:Choose the number of seats;
+:Press "Book and pay";
+
+|Platform|
+:Start a database transaction;
+if (Enough seats left?) then (no)
+  :Refuse the booking\n(409 SEATS_UNAVAILABLE);
+  |Client|
+  :See "not enough seats";\nnothing is charged;
+  stop
+else (yes)
+endif
+|Platform|
+:Create the booking as "held" for 15 minutes;
+:Copy the flight price into the booking (FR15);
+:Commit the transaction;
+
+|Stripe|
+:Create a payment authorization\n(not captured);
+
+repeat
+  |Client|
+  :Enter the card details in the Stripe form;
+  |Stripe|
+  :Try to authorize the card;
+  |Platform|
+  :Record the attempt;
+repeat while (Failed, fewer than 3 attempts\nand hold still valid?) is (yes) not (no)
+
+if (Authorized and hold still valid?) then (yes)
+  |Platform|
+  :Change the booking from "held" to "confirmed"\n(conditional update);
+  |Stripe|
+  :Capture the payment;
+  |Platform|
+  if (Capture succeeded?) then (yes)
+    |Client|
+    :See "Booking confirmed";
+    stop
+  else (no)
+  endif
+else (no)
+endif
+
+|Stripe|
+:Cancel the authorization;
+|Platform|
+:Set the booking to "expired"\nand release the seats;
+|Client|
+:See "Booking expired, you were not charged";
+stop
+@enduml

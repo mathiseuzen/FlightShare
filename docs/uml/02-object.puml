@@ -1,0 +1,83 @@
+@startuml 02-object
+title FlightShare - Object diagram (snapshot: 12 Nov 2026, 10:05 UTC)
+skinparam shadowing false
+
+object "pilot1 : Pilot" as pilot1 {
+  email = "pilot@flightshare.test"
+  name = "Paul Pilot"
+  role = pilot
+  licenceNumber = "FRA.FCL.PPL.0001"
+  licenceType = PPL
+  licenceStatus = verified
+}
+
+object "aircraft1 : Aircraft" as aircraft1 {
+  registration = "F-GDEM"
+  model = "Robin DR400"
+  cruiseSpeedKmh = 220
+  fuelBurnLitresPerHour = 35.0
+}
+
+object "lfpn : Airport" as lfpn {
+  code = "LFPN"
+  name = "Toussus-le-Noble"
+  latitude = 48.7519
+  longitude = 2.1061
+  country = "FR"
+}
+
+object "lfmn : Airport" as lfmn {
+  code = "LFMN"
+  name = "Nice Côte d'Azur"
+  latitude = 43.6584
+  longitude = 7.2159
+  country = "FR"
+}
+
+object "flight1 : Flight" as flight1 {
+  departureAt = 2026-11-20T09:30:00Z
+  seats = 3
+  distanceKm = 689
+  suggestedPriceCents = 7947
+  priceCents = 7947
+  currency = "EUR"
+  status = published
+  seatsLeft() = 1
+}
+
+object "client1 : Client" as client1 {
+  email = "client@flightshare.test"
+  name = "Claire Client"
+  role = client
+}
+
+object "booking1 : Booking" as booking1 {
+  seats = 2
+  priceCents = 7947
+  status = held
+  refundStatus = not_required
+  holdExpiresAt = 2026-11-12T10:15:00Z
+  paymentAttempts = 1
+}
+
+object "payment1 : Payment" as payment1 {
+  stripePaymentIntentId = "pi_test_123"
+  amountCents = 15894
+  status = authorized
+}
+
+pilot1 -- aircraft1 : owns
+pilot1 -- flight1 : publishes
+flight1 --> aircraft1 : flown with
+flight1 --> lfpn : departure
+flight1 --> lfmn : destination
+client1 -- booking1 : makes
+booking1 --> flight1 : books seats on
+booking1 -- payment1 : payment attempt
+
+note bottom of booking1
+  Held at 10:00 for 15 minutes.
+  2 seats x 7947 = 15894 cents, authorized, not captured.
+  The 2 held seats are why flight1.seatsLeft() = 3 - 2 = 1.
+end note
+@enduml

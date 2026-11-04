@@ -26,7 +26,7 @@ model User {
   createdAt    DateTime   @default(now())
 }
 
-// FR8: French airports. The seed holds a sample; SIA AIP import comes later.
+// FR8: French airports. Loaded by the seed from prisma/airports-fr.csv (OurAirports).
 model Airport {
   code       String   @id // ICAO code, e.g. LFPN
   name       String

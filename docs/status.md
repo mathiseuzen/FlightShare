@@ -8,6 +8,8 @@ Last update: Nov 4, 2026. Milestone M2 (planning) in progress. Requirements: [sr
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
 - Not built yet: settings, payments, cancellation, payout, refund alerts.
+- Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
+- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
 - Front-end: not started.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
@@ -23,8 +25,8 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Role control on every route | FR6 | done | yes | `401` not logged in, `403` wrong role. |
 | Licence check | FR1 | done (manual) | yes | An admin lists pilots and marks the licence verified or refused. A pilot cannot publish until verified. The French public API is not used. |
 | Aircraft | FR2 | done | no | A pilot adds and lists their aircraft (speed, consumption). Consumption is not checked yet (open point). |
-| Airport lookup | FR8 | done | yes | Search by code, name or city. A full ICAO code is fetched from airportdb.io and cached. |
-| Nearest airport | FR3 | done | yes | From latitude and longitude, among known airports only. Position not stored. |
+| Airport lookup | FR8 | done | yes | Search by code, name or city, in the database loaded from the CSV. |
+| Nearest airport | FR3 | done | yes | From latitude and longitude, among all airports of the CSV. Position not stored. |
 | Flight search | FR3, FR7 | partial | yes | By destination, optional departure. Missing: "include nearby airports" option (radius). |
 | Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus held and confirmed seats. |
 | Price quote | FR4 | done | yes | Distance, fuel cost split by seats + 1, range ±30%. Fuel price fixed by hand. |
@@ -41,6 +43,7 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Account deletion | NFR7 | todo | no | |
 
 Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/health`.
+Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `GET /api/health`.
 
 ## Decided
 
@@ -77,7 +80,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 - **Refund rules:** under discussion. See [ideas.md](ideas.md).
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
-- **Nearest airport:** only compares airports already in the database (15 from the seed plus those looked up). airportdb.io has no search by position.
+- **Airport data:** the CSV is a snapshot of OurAirports (heliports, seaplane bases, closed fields and airports without a 4-letter ICAO code are left out). It is refreshed by hand, see `backend/README.md`.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 
 ## Next steps

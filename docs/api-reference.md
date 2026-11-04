@@ -141,13 +141,12 @@ The tables below list only the errors specific to each route.
 
 ## Airports
 
-Airports come from our database. A code not known yet is fetched from airportdb.io and kept (French airports only).
+Airports come from our database, filled by the seed from `backend/prisma/airports-fr.csv` (OurAirports, French airports with a 4-letter ICAO code). No external API is called.
 
 ### 6. `GET /api/airports`
 
 - Access: any. Requirement: FR8.
 - Query: `q` (optional text). Empty or missing: the first 20 airports by name.
-  - `q` of exactly 4 letters (for example `LFAC`): the airport is first looked up on airportdb.io if not known.
   - Then matches `code` (contains, upper-cased), `name` or `city` (contains).
 - `200`: array of Airport, at most 20, sorted by `name`. Empty array if nothing matches.
 
