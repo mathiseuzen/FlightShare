@@ -1,12 +1,87 @@
 # FlightShare front-end
 
-Owner: Antoine (design and front-end). Requirements: [srs.md](../srs.md), sections FR and NFR. Planned stack: React, Vite, TypeScript, Leaflet, PWA.
+Owner: Antoine (design and front-end). Requirements: [srs.md](../srs.md), sections FR and NFR. Screens and wireframes: [docs/design/screens.md](../docs/design/screens.md) and [mockups.md](../docs/design/mockups.md). Stack: React 19, Vite, TypeScript, React Router, Leaflet, vite-plugin-pwa.
 
-The folder is empty until the front-end is started. Only put front-end code here.
+**State: version 2.** The front-end uses **only the routes the back-end serves today** ([docs/api-reference.md](../docs/api-reference.md), 16 routes). There is no simulation and no screen for a route that does not exist. When the back-end builds a route, the screen is added back (see [Screens waiting for a route](#screens-waiting-for-a-route)).
+
+## First run
+
+Requires Node.js 20 or newer, and the back-end running (see [backend/README.md](../backend/README.md)).
+
+```bash
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+```
+
+In development Vite forwards `/api` to `http://localhost:3000`, so there is no CORS setup and the session cookie works as is. Demo accounts (password `password123`) are one click away on the login page in development.
+
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Development server with hot reload |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Vitest) for money, dates, price range, distance |
+| `npm run build` | Type check, then production build in `dist/` with the PWA service worker |
+| `npm run preview` | Serves the production build |
+
+## Screens built
+
+| Role | Screens | Routes used |
+|------|---------|-------------|
+| Visitor | S01 landing, S02 sign up, S03 log in, S05 not available | `auth/signup`, `auth/login`, `auth/logout`, `auth/me` |
+| Client | S10 home and search, S11 results, S12 flight detail (no booking) | `airports`, `airports/nearest`, `airports/:code`, `flights`, `flights/:id` |
+| Pilot | S20 home (licence banner) with S21 my aircraft, S22 add aircraft, S23 publish a flight | `aircraft`, `flights/quote`, `flights` |
+| Admin | S30 licence checks | `admin/pilots`, `admin/pilots/:id/licence` |
+
+A pilot can open the detail of a flight (S12), which is where the app goes after publishing.
+
+## Screens waiting for a route
+
+These screens of [screens.md](../docs/design/screens.md) are not in the app because the back-end has no route for them yet. Routes are proposed in [docs/api.md](../docs/api.md).
+
+| Screens | Missing route (docs/api.md) |
+|---------|------------------------------|
+| S12 "Book and pay", S13 payment, S14, S15, S16 my bookings, S17 cancel booking | `POST /api/flights/:id/bookings`, `POST /api/bookings/:id/payment`, `GET /api/bookings`, `POST /api/bookings/:id/cancel`, Stripe webhook |
+| S20 list of the pilot's flights, S24 cancel flight, S25 payout | A route listing the pilot's own flights (not in api.md yet), `POST /api/flights/:id/cancel`, `/end`, `/arrival-check` |
+| S04 settings (currency, delete account) | `PUT /api/me/settings`, account deletion (not in api.md yet) |
+| S31 refund alerts | `GET /api/admin/refund-alerts` |
+
+## Code map
+
+| Path | Content |
+|------|---------|
+| `src/App.tsx` | Route table, grouped by role (`RequireRole` layout routes) |
+| `src/api/endpoints.ts` | Every API call, with its path |
+| `src/api/types.ts` | Response shapes, from docs/api-reference.md |
+| `src/api/client.ts` | `fetch` wrapper, `ApiError`, expired-session signal |
+| `src/auth/` | Session context, role guard, home page per role |
+| `src/components/` | Shell (top bar, bottom bar), search bar, airport field, flight card, status badges, confirm dialog, forms, map |
+| `src/pages/` | One file per screen, in `client/`, `pilot/`, `admin/` and the public ones |
+| `src/lib/` | Formatting, geolocation, hooks |
+| `src/styles.css` | Design tokens from mockups.md and all styles |
+
+## What follows the design documents
+
+- **Roles (FR6):** one shell, links by role, top bar on desktop and bottom bar under 640 px. A page of another role shows S05. The server checks the role too.
+- **Accessibility (NFR6):** labelled fields, error summary that takes focus, errors in text with an icon, status badges with text and icon, 44 px touch targets, visible focus ring.
+- **Responsive (NFR1):** from 320 px with no horizontal scroll.
+- **Price (FR4):** the pilot sees the suggestion from the quote route, the allowed range under the field, and a live error outside ±30%. A dialog asks before publishing because a flight cannot be edited.
+- **Privacy (NFR7):** the device position is read once, sent for one request and never stored. A refusal is remembered for the tab so the app does not ask again.
+
+## Gaps between the design and the API
+
+| Design | What the API gives | What the front-end does |
+|--------|--------------------|--------------------------|
+| S22: seats on an aircraft; "Edit" | `Aircraft` has no seat count and there is no `PUT /api/aircraft/:id` | The form asks for model, registration, cruise speed and fuel burn. No Edit button. Seats offered are limited to 9 on S23 |
+| S11: arrival time on a card | `Flight` has no arrival time or cruise speed | Cards show the departure time and the distance |
+| S10: "include nearby airports" | No radius search (docs/status.md) | The front-end searches the flights to the destination from any airport, reads the position of each departure airport (`GET /api/airports/:code`) and keeps those within 100 km. Limited to the 50 flights the search returns |
+| S10, S11: date and passengers | `GET /api/flights` only takes `destination` and `departure` | Both are filtered in the browser |
+| S12: seats left | `seatsLeft` equals `seats` until bookings exist | Shown as is |
+| S30: API result, rejection reason | The route takes only `decision` | Neither is shown or sent |
+| PWA install | Only an SVG icon | Add 192 and 512 px PNG icons to `public/` before the demo |
 
 ## Talking to the back-end
 
 - The back-end is in [backend/](../backend/). It runs on `http://localhost:3000`.
 - The front-end calls the API with paths starting with `/api/`, for example `/api/health`.
-- In development, Vite forwards `/api` to the back-end, so no CORS setup is needed. This is set up when the front-end is created.
 - Each route the front-end uses must be agreed with the back-end owner first: method, path, request body, response, and error codes.
