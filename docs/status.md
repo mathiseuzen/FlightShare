@@ -25,7 +25,7 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Role control on every route | FR6 | done | yes | `401` not logged in, `403` wrong role. |
 | Licence check | FR1 | done (manual) | yes | An admin lists pilots and marks the licence verified or refused. A pilot cannot publish until verified. The French public API is not used. |
 | Aircraft | FR2 | done | no | A pilot adds and lists their aircraft (speed, consumption). Consumption is not checked yet (open point). |
-| Airport lookup | FR8 | done | yes | Search by code, name or city, in the database loaded from the CSV. |
+| Airport lookup | FR8 | done | yes | Search by code, name or city, ignoring case and accents, word-start matching, in the database loaded from the CSV. |
 | Nearest airport | FR3 | done | yes | From latitude and longitude, among all airports of the CSV. Position not stored. |
 | Flight search | FR3, FR7 | partial | yes | By destination, optional departure. Missing: "include nearby airports" option (radius). |
 | Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus held and confirmed seats. |

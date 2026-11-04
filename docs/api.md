@@ -36,7 +36,7 @@ Demo accounts from the seed (password `password123`): `pilot@flightshare.test` (
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
-| GET | `/api/airports?q=` ✅ | any | Search airports by code, name or city (max 20). Returns `[{ code, name, city, latitude, longitude, country }]`. | FR8 |
+| GET | `/api/airports?q=` ✅ | any | Search airports by code, name or city, ignoring case, accents and punctuation, each typed word matching the start of a word (max 20). Returns `[{ code, name, city, latitude, longitude, country }]`. | FR8 |
 | GET | `/api/airports/:code` ✅ | any | One French airport by ICAO code. `404 AIRPORT_NOT_FOUND` if unknown or outside France. | FR8 |
 | GET | `/api/airports/nearest?lat=&lng=` ✅ | any | Nearest airport to the device position, with `distanceKm`, among the airports already in our database. The position is not stored. | FR3, NFR7 |
 | GET | `/api/aircraft` ✅ | pilot | The pilot's aircraft list | FR2 |
