@@ -1300,8 +1300,8 @@ select:disabled {
   justify-content: space-between;
   gap: 16px 24px;
   flex-wrap: wrap;
-  background: var(--promo-bg);
-  color: var(--promo);
+  background: var(--info-bg); /* blue, not green: green means "validated" in this app */
+  color: var(--text);
   border-radius: var(--radius);
   padding: 28px;
 }
@@ -1350,6 +1350,234 @@ select:disabled {
   border-radius: var(--radius);
   padding: 20px 24px;
   font-size: 17px;
+}
+
+/* ---------- Landing: search dock ---------- */
+/* One search form. It sticks under the header and shrinks to a pill; the slot keeps its height. */
+
+.landing .hero {
+  margin-bottom: -24px; /* the dock sits 16px under the copy, as before */
+}
+.dock-sentinel {
+  height: 0;
+  margin-bottom: -40px; /* cancels the page gap: the dock starts where the sentinel is */
+}
+.search-dock {
+  --dock-top: calc(env(safe-area-inset-top) + (var(--header-h) - 44px) / 2);
+  position: sticky;
+  top: var(--dock-top);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dock-card {
+  position: relative;
+  width: 100%;
+  margin-inline: auto;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: width 200ms var(--ease), background-color 200ms var(--ease), border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.dock-pill {
+  display: none;
+}
+.dock-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.dock-panel-in {
+  min-height: 0;
+}
+.search-dock.is-docked {
+  pointer-events: none; /* the empty slot must not block the page */
+}
+.is-docked .dock-hint {
+  visibility: hidden;
+}
+.is-docked .dock-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 300px;
+  max-width: 100%;
+  pointer-events: auto;
+  background: var(--surface);
+  border-color: var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-md);
+}
+.is-docked.is-open .dock-card {
+  width: 380px;
+  border-radius: var(--radius);
+}
+.is-docked .dock-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  animation: dock-fade 200ms var(--ease);
+}
+.dock-pill .icon {
+  color: var(--primary);
+}
+.dock-chev {
+  display: inline-flex;
+  margin-left: auto;
+  transition: transform 150ms var(--ease);
+}
+.dock-pill .dock-chev .icon {
+  color: var(--text-muted);
+}
+.is-open .dock-chev {
+  transform: rotate(180deg);
+}
+.is-docked .dock-panel {
+  grid-template-rows: 0fr;
+  visibility: hidden; /* keeps the collapsed fields out of the tab order */
+  transition: grid-template-rows 200ms var(--ease), visibility 0s linear 200ms;
+}
+.is-docked .dock-panel-in {
+  overflow: hidden;
+}
+.is-docked.is-open .dock-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 200ms var(--ease), visibility 0s;
+}
+.is-docked.is-open .dock-panel-in {
+  overflow-y: auto;
+  max-height: calc(100dvh - var(--dock-top) - 60px);
+}
+.is-docked .dock-panel .search-bar.card {
+  box-shadow: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 16px 16px;
+}
+.is-docked .search-grid {
+  grid-template-columns: 1fr;
+}
+@keyframes dock-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .is-docked .dock-card {
+    width: 400px;
+  }
+  .is-docked.is-open .dock-card {
+    width: 440px;
+  }
+}
+@media (max-width: 767px) {
+  /* Phone: the pill sits under the top bar, full width. */
+  .search-dock {
+    --dock-top: calc(env(safe-area-inset-top) + var(--topbar-h) + 8px);
+  }
+  .is-docked .dock-card,
+  .is-docked.is-open .dock-card {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-docked .dock-panel,
+  .is-docked.is-open .dock-panel {
+    transition: none;
+  }
+}
+
+/* ---------- Landing: popular destinations ---------- */
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.dest-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.dest-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.dest-card:hover {
+  color: var(--text);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+.dest-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--info-bg);
+}
+.dest-art,
+.dest-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dest-photo {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms var(--ease);
+}
+.dest-photo.is-loaded {
+  opacity: 1;
+}
+.dest-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px 16px;
+}
+.dest-title {
+  font-weight: 700;
+}
+.dest-detail {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+@media (max-width: 1023px) {
+  .dest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 479px) {
+  .dest-grid {
+    gap: 12px;
+  }
+  .dest-body {
+    padding: 10px 12px 12px;
+  }
 }
 
 /* ---------- Log in and sign up ---------- */

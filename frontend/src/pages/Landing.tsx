@@ -1,8 +1,30 @@
 import { Navigate, Link, useNavigate } from "react-router-dom";
 import { homeFor, useAuth } from "../auth/AuthContext";
+import { DestinationCard, type DestinationArtKey } from "../components/DestinationCard";
 import { SearchBar, searchToParams } from "../components/SearchBar";
+import { SearchDock } from "../components/SearchDock";
 import { Icon, type IconName } from "../components/ui";
+import { distanceKm } from "../lib/geo";
 import { useDocumentTitle } from "../lib/hooks";
+
+interface Stop {
+  city: string;
+  code: string;
+  lat: number;
+  lng: number;
+}
+// Coordinates from backend/prisma/airports-fr.csv.
+const TOUSSUS: Stop = { city: "Paris", code: "LFPN", lat: 48.7519, lng: 2.10619 };
+const NANTES: Stop = { city: "Nantes", code: "LFRS", lat: 47.153198, lng: -1.61073 };
+const BORDEAUX: Stop = { city: "Bordeaux", code: "LFBD", lat: 44.82865, lng: -0.715356 };
+const ROUTES: { from: Stop; to: Stop; scene: DestinationArtKey }[] = [
+  { from: TOUSSUS, to: { city: "Nice", code: "LFMN", lat: 43.658401, lng: 7.21587 }, scene: "nice" },
+  { from: TOUSSUS, to: { city: "Lyon", code: "LFLL", lat: 45.725996, lng: 5.090139 }, scene: "lyon" },
+  { from: NANTES, to: BORDEAUX, scene: "bordeaux" },
+  { from: TOUSSUS, to: { city: "Marseille", code: "LFML", lat: 43.438088, lng: 5.2125 }, scene: "marseille" },
+  { from: BORDEAUX, to: { city: "Toulouse", code: "LFBO", lat: 43.629101, lng: 1.36382 }, scene: "toulouse" },
+  { from: TOUSSUS, to: { city: "Strasbourg", code: "LFST", lat: 48.5383, lng: 7.62823 }, scene: "strasbourg" },
+];
 
 const BENEFITS: { icon: IconName; title: string; text: string }[] = [
   { icon: "user", title: "Licensed pilots", text: "Every pilot is a licensed pilot who publishes their own flights." },
@@ -52,6 +74,15 @@ export function Landing() {
           </div>
           <RouteArt />
         </div>
+      </section>
+
+      <SearchDock
+        hint={
+          <p className="hint">
+            You will be asked to log in to see the flights. New here? <Link to="/signup">Create an account</Link>.
+          </p>
+        }
+      >
         <SearchBar
           loggedIn={false}
           onSubmit={(v) => {
@@ -59,10 +90,7 @@ export function Landing() {
             navigate("/login", { state: { from: `/search/results?${searchToParams(v).toString()}`, reason: "search" } });
           }}
         />
-        <p className="hint">
-          You will be asked to log in to see the flights. New here? <Link to="/signup">Create an account</Link>.
-        </p>
-      </section>
+      </SearchDock>
 
       <section aria-label="Why FlightShare">
         <ul className="benefits">
@@ -75,6 +103,31 @@ export function Landing() {
               <p className="muted">{b.text}</p>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section className="section" aria-labelledby="routes-h">
+        <div className="section-head">
+          <h2 id="routes-h">Popular destinations</h2>
+          <p className="muted">Routes to explore. These are not live flights: you see the flights on offer after you log in.</p>
+        </div>
+        <ul className="dest-grid">
+          {ROUTES.map(({ from, to, scene }) => {
+            const km = Math.round(distanceKm(from.lat, from.lng, to.lat, to.lng));
+            const params = new URLSearchParams({ from: from.code, to: to.code, passengers: "1" });
+            return (
+              <li key={to.code + from.code}>
+                <DestinationCard
+                  code={to.code}
+                  scene={scene}
+                  title={`${from.city} to ${to.city}`}
+                  detail={`${from.code} to ${to.code}, ${km} km direct`}
+                  to="/login"
+                  state={{ from: `/search/results?${params.toString()}`, reason: "search" }}
+                />
+              </li>
+            );
+          })}
         </ul>
       </section>
 
