@@ -11,7 +11,7 @@ Inventory of every screen of the first version, with the requirements it answers
 
 ## 1. App shell and navigation
 
-One app shell for all roles: a top bar on desktop, the same links in a bottom bar on a phone. The links change by role. The server also checks the role on every request (FR6), so hiding a link is never the only protection.
+One app shell for all roles: a top bar on desktop, the same links in a bottom tab bar on a phone (under 768 px, only when the role has 2 or more links, so not for admin). Sub pages get a back button. The links change by role. Built 2026-11-09, see [frontend/README.md](../../frontend/README.md#layout-and-components). The server also checks the role on every request (FR6), so hiding a link is never the only protection.
 
 | Role | Top bar links | Button on the right | After login, lands on |
 |------|---------------|---------------------|-----------------------|

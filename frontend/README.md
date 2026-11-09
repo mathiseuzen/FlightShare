@@ -1,6 +1,6 @@
 # FlightShare front-end
 
-Owner: Antoine (design and front-end). Requirements: [srs.md](../srs.md), sections FR and NFR. Screens and wireframes: [docs/design/screens.md](../docs/design/screens.md) and [mockups.md](../docs/design/mockups.md). Stack: React 19, Vite, TypeScript, React Router, Leaflet, vite-plugin-pwa.
+Owner: Antoine (design and front-end). Requirements: [srs.md](../srs.md), sections FR and NFR. Screens and wireframes: [docs/design/screens.md](../docs/design/screens.md) and [mockups.md](../docs/design/mockups.md). Stack: React 19, Vite, TypeScript, React Router, Leaflet, vite-plugin-pwa, Plus Jakarta Sans (`@fontsource-variable`).
 
 **State: version 2.** The front-end uses **only the routes the back-end serves today** ([docs/api-reference.md](../docs/api-reference.md), 22 routes). There is no simulation and no screen for a route that does not exist. When the back-end builds a route, the screen is added back (see [Screens waiting for a route](#screens-waiting-for-a-route)).
 
@@ -46,6 +46,21 @@ These screens of [screens.md](../docs/design/screens.md) are not in the app beca
 | S04 settings (currency, delete account) | `PUT /api/me/settings`, account deletion (not in api.md yet) |
 | S31 refund alerts | `GET /api/admin/refund-alerts` |
 
+## Layout and components
+
+Navigation links come from `src/lib/nav.ts`, rendered by `src/components/Shell.tsx`. Changed on 2026-11-09 (commit `5c891e7`).
+
+| Width | Top | Bottom |
+|-------|-----|--------|
+| 768 px and up | 64 px sticky header: logo, one link per section of the role, pending-requests counter (pilot), Publish button (pilot, locked with an explanation until the licence is verified), account menu | None |
+| Under 768 px | 56 px top bar: back button and title on sub pages | Tab bar with icons, only when the role has 2 or more sections (not admin). For a pilot it includes Publish |
+
+- **Back:** `BackButton` (desktop, `ui.tsx`) and the phone back button both use `useBack` in `nav.ts`: the app history when there is some, else the parent page from `subPageFor`. `homeFor` is unchanged.
+- **Font:** Plus Jakarta Sans, self-hosted through `@fontsource-variable/plus-jakarta-sans`, the only new dependency. Latin subsets are precached by Workbox, so the app looks the same offline.
+- **Buttons** (`styles.css`): pill shape, variants `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-ghost-danger`, `btn-icon` (also `btn-dark` and `btn-link` in code), sizes `btn-sm` and `btn-lg`, all states (hover, active, focus, disabled, busy). Touch targets at least 44 px.
+- **Components** (`ui.tsx`): new `BackButton` and `LogoMark` (placeholder mark, see [status.md](../docs/status.md#still-open)). `PageHeader` and `EmptyState` changed. `BackLink` removed.
+- **Tokens** (`styles.css`, `:root`): `--border-strong` #7D8AA6 for field borders (3.5:1), `--danger-dark`, `--radius-pill`, `--header-h` 64 px, `--topbar-h` 56 px, `--content-max` 1120 px, `--shadow-sm`, `--shadow-md`, `--ease`. `--font` changed. Palette unchanged.
+
 ## Code map
 
 | Path | Content |
@@ -55,14 +70,15 @@ These screens of [screens.md](../docs/design/screens.md) are not in the app beca
 | `src/api/types.ts` | Response shapes, from docs/api-reference.md |
 | `src/api/client.ts` | `fetch` wrapper, `ApiError`, expired-session signal |
 | `src/auth/` | Session context, role guard, home page per role |
-| `src/components/` | Shell (top bar, bottom bar), search bar, airport field, flight card, status badges, confirm dialog, forms, map |
+| `src/components/` | Shell (top bar, bottom tab bar), search bar, airport field, flight card, status badges, confirm dialog, forms, map, `ui.tsx` (icons, messages, states, `PageHeader`, `BackButton`, `LogoMark`) |
+| `src/lib/nav.ts` | Sections by role, sub pages, back navigation |
 | `src/pages/` | One file per screen, in `client/`, `pilot/`, `admin/` and the public ones |
 | `src/lib/` | Formatting, geolocation, hooks |
 | `src/styles.css` | Design tokens from mockups.md and all styles |
 
 ## What follows the design documents
 
-- **Roles (FR6):** one shell, links by role, top bar on desktop and bottom bar under 640 px. A page of another role shows S05. The server checks the role too.
+- **Roles (FR6):** one shell, links by role, top bar on desktop and bottom tab bar under 768 px (see [Layout and components](#layout-and-components)). A page of another role shows S05. The server checks the role too.
 - **Accessibility (NFR6):** labelled fields, error summary that takes focus, errors in text with an icon, status badges with text and icon, 44 px touch targets, visible focus ring.
 - **Responsive (NFR1):** from 320 px with no horizontal scroll.
 - **Price (FR4):** the pilot sees the suggestion from the quote route, the allowed range under the field, and a live error outside ±30%. A dialog asks before publishing because a flight cannot be edited.

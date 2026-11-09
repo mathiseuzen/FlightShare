@@ -21,7 +21,7 @@ The front end takes its layout patterns from carpooling and travel sites such as
 
 - **Home page = search.** A hero line, then one horizontal search bar: From, To, Date, Passengers, and a Search button.
 - **Results as cards.** Each flight is a card: times and route on the left, price per passenger on the right, seats left under it.
-- **One primary action per screen.** A blue button for the main step (Search, Book and pay, Publish). Secondary actions are plain links.
+- **One primary action per screen.** A blue button for the main step (Search, Book and pay, Publish). Secondary actions are outline buttons (`btn-secondary`), or plain links for minor ones.
 - **Clear top bar.** Logo on the left, main links in the middle, one role-based button on the right. For a pilot that button is "Publish a flight", as "Proposer un trajet" is on BlaBlaCar.
 - **Blue line under the top bar.** A 3 px line in `--primary`, as in the last front-end.
 - **Bottom bar on phones.** 64 px high (`--bottombar-h`), links by role. Replaces the top bar's links below 640 px.
@@ -53,7 +53,7 @@ Palette values below. Every text and background pair was checked against WCAG 2.
 | `--danger` | #B3261E on #FDECEA | Errors, failed, cancelled | 5.7:1 |
 | `--promo` | #0B1F4B on #C8FBD0 | Promo band | 13.9:1 |
 
-Type: one system sans-serif stack, at most 3 weights, scale 12, 14, 16, 20, 28 and 40 px, sentence case, tabular figures for times, prices and codes. Radius: 12 px for cards (`--radius`), 8 px for fields (`--radius-field`). Spacing on an 8 px grid. The palette is decided (2026-11-04): if it changes, re-check each pair.
+Type: Plus Jakarta Sans (self-hosted, 2026-11-09), one sans-serif stack as fallback, at most 3 weights, scale 12, 14, 16, 20, 28 and 40 px, sentence case, tabular figures for times, prices and codes. Radius: 12 px for cards (`--radius`), 8 px for fields (`--radius-field`). Spacing on an 8 px grid. The palette is decided (2026-11-04): if it changes, re-check each pair.
 
 ## Accessibility rules
 

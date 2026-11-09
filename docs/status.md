@@ -9,7 +9,7 @@ Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.11.
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
 - Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data).
 - Not built yet: settings, payments (postponed), pilot flight cancellation, payout, refund alerts.
-- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`. The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
+- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`, with navigation, pill buttons and the new font redone on 2026-11-09 ([frontend/README.md](../frontend/README.md#layout-and-components)). The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -74,6 +74,8 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Admins | Team accounts, used to check licences by hand and receive refund alerts |
 | Licence check | Manual by an admin for the demo |
 | Visual direction | Blue style of the last front-end, tokens in [mockups.md](design/mockups.md#design-tokens), inspired by SNCF and BlaBlaCar. Logo decided (paper plane mark, one colour, "FlightShare" wordmark), not drawn yet. Existing screens change only when Antoine asks, one at a time. Decided 2026-11-04 (Antoine, with the `ui-designer` agent, `.claude/agents/ui-designer.md`). Replaces the 2026-11-02 Uber-like direction. |
+| Navigation and buttons | Decided 2026-11-09. Desktop: sticky header with one link per section of the role, pilot's pending counter, Publish button, account menu. Phone: compact top bar with a real back button on sub pages, bottom tab bar when the role has 2 or more sections. Buttons are pill-shaped. Why: a phone needs a real back button on sub pages, and the section links stay visible. Routes and roles unchanged. |
+| Font | Decided 2026-11-09. Plus Jakarta Sans, self-hosted (`@fontsource-variable`), so the app looks the same offline. Latin subsets precached. Why: no request to an external font server at run time, and the look holds offline. |
 | Language | Docs in English. Discussion with the team in French, or English when the user asks to practise. |
 
 ## Still open
@@ -83,6 +85,10 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
 - **Airport data:** the CSV is a snapshot of OurAirports (heliports, seaplane bases, closed fields and airports without a 4-letter ICAO code are left out). It is refreshed by hand, see `backend/README.md`.
+- **Pill buttons:** the redesign uses pill-shaped buttons, which departs from the earlier rule of keeping the radius (12 px cards, 8 px fields). To confirm with Antoine.
+- **Logo:** still the provisional `frontend/public/icon.svg` mark. The real logo is not drawn, so `LogoMark` is a placeholder.
+- **Visual check:** the redesign is not yet checked in a real browser at 320 px and on desktop.
+- **Design docs behind the redesign (Antoine):** `mockups.md` design tokens do not list `--border-strong`, `--danger-dark`, `--radius-pill` or the layout sizes; its Components table does not list `BackButton` or `LogoMark`; its responsive table and "Bottom bar" rule say 640 px, the code uses 768 px.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 
 ## Next steps
