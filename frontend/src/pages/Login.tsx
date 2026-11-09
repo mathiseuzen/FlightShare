@@ -58,19 +58,22 @@ export function Login() {
   }
 
   return (
-    <div className="page narrow">
-      <form className="card stack" onSubmit={submit} noValidate>
-        <h1>Log in</h1>
+    <div className="page narrow auth-page">
+      <form className="card auth-card stack" onSubmit={submit} noValidate>
+        <div className="auth-head">
+          <h1>Log in</h1>
+          <p className="muted">Welcome back. One login for clients, pilots and admins.</p>
+        </div>
         {sessionExpired && <Banner tone="warning" role="alert">Your session ended. Log in again to continue.</Banner>}
         {state.reason === "search" && <Banner tone="info">Log in to see the flights for your search.</Banner>}
         <ErrorSummary issues={issues} signal={signal} />
         <TextField id="login-email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
         <TextField id="login-password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy} aria-busy={busy}>
           {busy && <Spinner label="Logging in" />} Log in
         </button>
-        <p>
-          <Link to="/signup">Create an account</Link>
+        <p className="auth-switch">
+          New to FlightShare? <Link to="/signup">Create an account</Link>
         </p>
 
         {import.meta.env.DEV && (
@@ -82,7 +85,7 @@ export function Login() {
                 <button
                   key={d.email}
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-sm"
                   onClick={() => {
                     setEmail(d.email);
                     setPassword("password123");

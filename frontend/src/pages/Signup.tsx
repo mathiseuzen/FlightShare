@@ -4,7 +4,7 @@ import { ApiError } from "../api/client";
 import type { SignupBody } from "../api/endpoints";
 import { homeFor, useAuth } from "../auth/AuthContext";
 import { ErrorSummary, SelectField, TextField, type FormIssue } from "../components/forms";
-import { Banner, Spinner } from "../components/ui";
+import { Banner, Icon, Spinner } from "../components/ui";
 import { todayInput } from "../lib/format";
 import { useDocumentTitle } from "../lib/hooks";
 
@@ -88,21 +88,36 @@ export function Signup() {
   }
 
   return (
-    <div className="page narrow">
-      <form className="card stack" onSubmit={submit} noValidate>
-        <h1>Create an account</h1>
+    <div className="page narrow auth-page">
+      <form className="card auth-card stack" onSubmit={submit} noValidate>
+        <div className="auth-head">
+          <h1>Create an account</h1>
+          <p className="muted">Fly as a passenger, or offer seats as a pilot.</p>
+        </div>
         <ErrorSummary issues={issues} signal={signal} />
 
         <fieldset className="field">
           <legend>I am a</legend>
-          <div className="radio-row">
-            <label className="radio">
+          <div className="choice-tiles">
+            <label className="choice">
               <input type="radio" name="role" value="client" checked={role === "client"} onChange={() => setRole("client")} />
-              <span>Client</span>
+              <span className="choice-body">
+                <Icon name="users" size={22} />
+                <span>
+                  <strong>Client</strong>
+                  <span className="choice-hint">I want to fly</span>
+                </span>
+              </span>
             </label>
-            <label className="radio">
+            <label className="choice">
               <input type="radio" name="role" value="pilot" checked={role === "pilot"} onChange={() => setRole("pilot")} />
-              <span>Pilot</span>
+              <span className="choice-body">
+                <Icon name="plane" size={22} />
+                <span>
+                  <strong>Pilot</strong>
+                  <span className="choice-hint">I offer seats</span>
+                </span>
+              </span>
             </label>
           </div>
         </fieldset>
@@ -143,11 +158,11 @@ export function Signup() {
           </>
         )}
 
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy} aria-busy={busy}>
           {busy && <Spinner label="Creating your account" />} Create account
         </button>
         <Banner tone="info">We keep your data only as needed.</Banner>
-        <p>
+        <p className="auth-switch">
           Already have an account? <Link to="/login">Log in</Link>
         </p>
       </form>

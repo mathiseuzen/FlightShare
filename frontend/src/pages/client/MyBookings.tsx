@@ -6,7 +6,7 @@ import type { Booking } from "../../api/types";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Flash } from "../../components/Flash";
 import { BookingBadge } from "../../components/StatusBadge";
-import { Banner, EmptyState, ErrorState, ListSkeleton, Notice, PageHeader } from "../../components/ui";
+import { Banner, EmptyState, ErrorState, Icon, ListSkeleton, Notice, PageHeader } from "../../components/ui";
 import { formatDateLong, formatMoney, formatTime, seatsLabel } from "../../lib/format";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
 
@@ -42,7 +42,15 @@ export function MyBookings() {
 
   return (
     <div className="page narrow-wide stack">
-      <PageHeader title="My bookings" />
+      <PageHeader
+        title="My bookings"
+        subtitle="Your seat requests and what the pilot decided."
+        action={
+          <Link to="/search" className="btn btn-secondary btn-sm hide-phone">
+            <Icon name="search" /> Search a flight
+          </Link>
+        }
+      />
       {notice ? <Notice>{notice}</Notice> : <Flash />}
       {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
 
@@ -51,44 +59,46 @@ export function MyBookings() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data?.length ? (
-        <EmptyState action={<Link to="/search" className="btn btn-primary">Search a flight</Link>}>
+        <EmptyState icon="ticket" title="No booking yet" action={<Link to="/search" className="btn btn-primary">Search a flight</Link>}>
           You have not requested any seat yet.
         </EmptyState>
       ) : (
         <div className="stack">
           {data.map((b) => (
-            <article key={b.id} className="card stack-sm">
-              <div className="row between wrap">
-                <p className="bc-title">
-                  <Link to={`/flights/${b.flight.id}`}>
-                    <strong>
-                      {b.flight.departureCode} <span aria-hidden="true">&rarr;</span>
-                      <span className="sr-only">to</span> {b.flight.destinationCode}
-                    </strong>
-                  </Link>
+            <article key={b.id} className="card list-card">
+              <div className="lc-head">
+                <p className="lc-title">
+                  <Link to={`/flights/${b.flight.id}`} className="route-link">
+                      <span className="code">{b.flight.departureCode}</span> <Icon name="arrowRight" size={16} />
+                      <span className="sr-only">to</span> <span className="code">{b.flight.destinationCode}</span>
+                    </Link>
                 </p>
                 <BookingBadge status={b.status} />
               </div>
-              <dl className="kv">
+              <dl className="facts">
                 <div>
-                  <dt>Departure</dt>
+                  <dt>
+                    <Icon name="calendar" size={16} /> Departure
+                  </dt>
                   <dd>
-                    {formatDateLong(b.flight.departureAt)} · {formatTime(b.flight.departureAt)}
+                    {formatDateLong(b.flight.departureAt)} · <span className="num">{formatTime(b.flight.departureAt)}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt>Seats</dt>
-                  <dd>{seatsLabel(b.seats)}</dd>
+                  <dt>
+                    <Icon name="users" size={16} /> Seats
+                  </dt>
+                  <dd className="num">{seatsLabel(b.seats)}</dd>
                 </div>
                 <div>
                   <dt>Total</dt>
-                  <dd>{formatMoney(b.total)}</dd>
+                  <dd className="num">{formatMoney(b.total)}</dd>
                 </div>
               </dl>
               {canCancel(b) && (
                 <div className="card-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => setCancelling(b)}>
-                    Cancel request
+                  <button type="button" className="btn btn-ghost-danger btn-sm" onClick={() => setCancelling(b)}>
+                    <Icon name="x" /> Cancel request
                   </button>
                 </div>
               )}

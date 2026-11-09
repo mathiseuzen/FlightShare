@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
 import { ErrorSummary, TextField, type FormIssue } from "../../components/forms";
-import { BackLink, Spinner } from "../../components/ui";
+import { BackButton, PageHeader, Spinner } from "../../components/ui";
 import { useDocumentTitle } from "../../lib/hooks";
 
 /** S22: add an aircraft (FR2). The fuel consumption sets the suggested price (FR4). */
@@ -47,10 +47,10 @@ export function AircraftForm() {
   }
 
   return (
-    <div className="page narrow stack">
-      <BackLink to="/pilot/aircraft">My aircraft</BackLink>
-      <form className="card stack" onSubmit={submit} noValidate>
-        <h1>Add an aircraft</h1>
+    <div className="page narrow">
+      <BackButton />
+      <PageHeader title="Add an aircraft" subtitle="You need one before you publish a flight." />
+      <form className="card stack" onSubmit={submit} noValidate aria-label="Aircraft">
         <ErrorSummary issues={issues} signal={signal} />
         <TextField id="ac-model" label="Model" value={model} onChange={setModel} maxLength={60} error={issueFor("ac-model")} />
         <TextField
@@ -84,11 +84,11 @@ export function AircraftForm() {
           error={issueFor("ac-burn")}
           hint="This value sets the suggested price, so please enter it with care."
         />
-        <div className="row between">
-          <Link to="/pilot/aircraft" className="btn btn-secondary">
+        <div className="form-actions">
+          <Link to="/pilot/aircraft" className="btn btn-ghost">
             Cancel
           </Link>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
+          <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>
             {busy && <Spinner label="Saving" />} Save aircraft
           </button>
         </div>

@@ -6,7 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { AirportField, emptyAirport, type AirportValue } from "../../components/AirportField";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { ErrorSummary, SelectField, TextField, type FormIssue } from "../../components/forms";
-import { BackLink, Banner, ErrorState, ListSkeleton, Spinner } from "../../components/ui";
+import { Banner, ErrorState, Icon, ListSkeleton, PageHeader, Spinner } from "../../components/ui";
 import { centsToInput, formatDate, formatMoney, formatTime, parseAmountToCents, priceRangeError, todayInput } from "../../lib/format";
 import { useAsync, useDebounced, useDocumentTitle } from "../../lib/hooks";
 
@@ -120,16 +120,25 @@ export function PublishFlight() {
   if (aircraftQ.error) return <div className="page narrow"><ErrorState error={aircraftQ.error} onRetry={aircraftQ.reload} /></div>;
 
   return (
-    <div className="page narrow stack">
-      <BackLink to="/pilot/aircraft">My aircraft</BackLink>
-      <form className="card stack" onSubmit={submit} noValidate>
-        <h1>Publish a flight</h1>
-
-        {!verified && (
-          <Banner tone="warning">
-            {user?.licenceStatus === "refused" ? "Your licence was rejected." : "Your licence is pending."} You can publish once it is verified.
-          </Banner>
-        )}
+    <div className="page narrow">
+      <PageHeader title="Publish a flight" subtitle="Offer your empty seats. Passengers share the cost with you." />
+      {!verified && (
+        <div className="locked-note" role="status">
+          <span className="locked-icon" aria-hidden="true">
+            <Icon name="lock" size={20} />
+          </span>
+          <div>
+            <p>
+              <strong>Publishing is locked.</strong>
+            </p>
+            <p>
+              {user?.licenceStatus === "refused" ? "Your licence was rejected." : "Your licence is waiting for an admin check."} You can publish once it is
+              verified.
+            </p>
+          </div>
+        </div>
+      )}
+      <form className="card stack" onSubmit={submit} noValidate aria-label="Flight">
         {aircraft.length === 0 && (
           <Banner tone="info">
             You have no aircraft yet. <Link to="/pilot/aircraft/new">Add an aircraft</Link> first: its fuel consumption sets the price.
@@ -138,6 +147,7 @@ export function PublishFlight() {
 
         <ErrorSummary issues={issues} signal={signal} />
 
+        <h2 className="form-section">Route and time</h2>
         <AirportField id="pf-from" label="From" value={from} onChange={setFrom} error={issueFor("pf-from")} />
         <AirportField id="pf-to" label="To" value={to} onChange={setTo} error={issueFor("pf-to")} />
 
@@ -146,6 +156,7 @@ export function PublishFlight() {
           <TextField id="pf-time" label="Departure time" type="time" value={time} onChange={setTime} error={issueFor("pf-time")} />
         </div>
 
+        <h2 className="form-section">Aircraft and seats</h2>
         <SelectField
           id="pf-aircraft"
           label="Aircraft"
@@ -218,10 +229,10 @@ export function PublishFlight() {
           }
         />
 
-        <button type="submit" className="btn btn-primary btn-lg" disabled={!verified || busy || aircraft.length === 0}>
-          Publish
+        <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={!verified || busy || aircraft.length === 0}>
+          {verified ? <Icon name="plus" /> : <Icon name="lock" />} Publish
         </button>
-        <p className="muted">You cannot change a published flight.</p>
+        <p className="hint">You cannot change a published flight.</p>
       </form>
 
       <ConfirmDialog

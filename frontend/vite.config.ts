@@ -21,6 +21,8 @@ export default defineConfig({
         icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
       },
       workbox: {
+        // The UI font is precached too (Latin subsets only), so the app looks the same offline.
+        globPatterns: ["**/*.{js,css,html,svg}", "**/*-latin-*.woff2"],
         navigateFallbackDenylist: [/^\/api/],
         runtimeCaching: [],
       },

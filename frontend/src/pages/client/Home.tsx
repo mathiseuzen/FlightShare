@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { airportFromCode } from "../../components/AirportField";
 import { Flash } from "../../components/Flash";
 import { SearchBar, emptySearch, paramsToSearch, searchToParams, type SearchValues } from "../../components/SearchBar";
+import { Icon } from "../../components/ui";
 import { useDocumentTitle } from "../../lib/hooks";
 
 // Sample routes between the airports of the seed data (docs/api.md).
@@ -25,8 +26,8 @@ export function Home() {
   return (
     <div className="page">
       <Flash />
-      <section className="hero">
-        <h1>Where do you want to fly?</h1>
+      <section className="hero" aria-labelledby="hero-h">
+        <h1 id="hero-h">Where do you want to fly?</h1>
         <SearchBar
           loggedIn
           showNearby
@@ -37,8 +38,9 @@ export function Home() {
         <p className="hint">Your location is used only for this search. We do not store it.</p>
       </section>
 
-      <section aria-labelledby="popular">
+      <section className="section" aria-labelledby="popular">
         <h2 id="popular">Popular routes</h2>
+        <p className="hint">Fills the search bar. Add a date if you like, then search.</p>
         <ul className="chips">
           {POPULAR.map((r) => (
             <li key={r.from + r.to}>
@@ -47,8 +49,8 @@ export function Home() {
                 className="chip"
                 onClick={() => setFill({ ...emptySearch, from: airportFromCode(r.from), to: airportFromCode(r.to) })}
               >
-                {r.from} <span aria-hidden="true">&rarr;</span>
-                <span className="sr-only">to</span> {r.to}
+                <span className="code">{r.from}</span> <Icon name="arrowRight" size={16} />
+                <span className="sr-only">to</span> <span className="code">{r.to}</span>
               </button>
             </li>
           ))}

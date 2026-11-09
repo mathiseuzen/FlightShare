@@ -55,7 +55,7 @@ export function ConfirmDialog({
           <h2 id={titleId}>{title}</h2>
           <div className="dialog-text">{children}</div>
           <div className="dialog-actions">
-            <button type="button" className="btn btn-secondary" onClick={onCancel} disabled={busy}>
+            <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>
               {cancelLabel}
             </button>
             <button
@@ -63,6 +63,7 @@ export function ConfirmDialog({
               className={`btn ${danger ? "btn-danger" : "btn-primary"}`}
               onClick={onConfirm}
               disabled={busy || confirmDisabled}
+              aria-busy={busy}
             >
               {busy ? <Spinner label="Working" /> : null}
               {confirmLabel}

@@ -4,6 +4,8 @@ import { BrowserRouter } from "react-router-dom";
 import { registerSW } from "virtual:pwa-register";
 import { App } from "./App";
 import { AuthProvider } from "./auth/AuthContext";
+// Self-hosted UI font, so it is in the PWA cache and works offline.
+import "@fontsource-variable/plus-jakarta-sans";
 import "./styles.css";
 
 // PWA (NFR1): the service worker only keeps the app files. Booking needs the server, so offline

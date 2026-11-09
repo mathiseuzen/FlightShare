@@ -3,7 +3,7 @@ import { api } from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
 import { Flash } from "../../components/Flash";
 import { LicenceBadge } from "../../components/StatusBadge";
-import { Banner, EmptyState, ErrorState, ListSkeleton, PageHeader } from "../../components/ui";
+import { Banner, EmptyState, ErrorState, Icon, ListSkeleton, PageHeader } from "../../components/ui";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
 
 /** S21: the pilot's aircraft (FR2), and the licence status banner of the pilot home (S20, FR1). */
@@ -14,13 +14,14 @@ export function MyAircraft() {
   const licence = user?.licenceStatus ?? null;
 
   return (
-    <div className="page narrow-wide stack">
+    <div className="page narrow-wide">
       <Flash />
       <PageHeader
         title="My aircraft"
+        subtitle="Their fuel consumption sets the suggested price of your flights."
         action={
-          <Link to="/pilot/aircraft/new" className="btn btn-primary">
-            + Add
+          <Link to="/pilot/aircraft/new" className="btn btn-secondary btn-sm">
+            <Icon name="plus" /> Add an aircraft
           </Link>
         }
       />
@@ -43,19 +44,38 @@ export function MyAircraft() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : (data ?? []).length === 0 ? (
-        <EmptyState action={<Link to="/pilot/aircraft/new" className="btn btn-primary">Add an aircraft</Link>}>
-          No aircraft yet. Add one before you publish a flight.
+        <EmptyState icon="plane" title="No aircraft yet" action={<Link to="/pilot/aircraft/new" className="btn btn-primary">Add an aircraft</Link>}>
+          Add one before you publish a flight.
         </EmptyState>
       ) : (
         <div className="stack">
           {(data ?? []).map((a) => (
-            <article key={a.id} className="card stack-sm">
-              <p className="bc-title">
-                <strong>{a.model}</strong> · {a.registration}
-              </p>
-              <p className="muted">
-                Cruise speed {a.cruiseSpeedKmh} km/h · Fuel {a.fuelBurnLitresPerHour} L/h
-              </p>
+            <article key={a.id} className="card list-card">
+              <div className="lc-head">
+                <div className="lc-person">
+                  <span className="avatar avatar-square" aria-hidden="true">
+                    <Icon name="plane" />
+                  </span>
+                  <div>
+                    <p className="lc-title">{a.model}</p>
+                    <p className="lc-sub code">{a.registration}</p>
+                  </div>
+                </div>
+              </div>
+              <dl className="facts">
+                <div>
+                  <dt>
+                    <Icon name="gauge" size={16} /> Cruise speed
+                  </dt>
+                  <dd className="num">{a.cruiseSpeedKmh} km/h</dd>
+                </div>
+                <div>
+                  <dt>
+                    <Icon name="fuel" size={16} /> Fuel
+                  </dt>
+                  <dd className="num">{a.fuelBurnLitresPerHour} L/h</dd>
+                </div>
+              </dl>
             </article>
           ))}
         </div>

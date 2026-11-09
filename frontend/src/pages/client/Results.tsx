@@ -4,7 +4,7 @@ import { api } from "../../api/endpoints";
 import type { Flight } from "../../api/types";
 import { FlightCard } from "../../components/FlightCard";
 import { SelectField, TextField } from "../../components/forms";
-import { EmptyState, ErrorState, ListSkeleton } from "../../components/ui";
+import { BackButton, EmptyState, ErrorState, Icon, ListSkeleton, PageHeader } from "../../components/ui";
 import { formatDate, localDay, parseAmountToCents } from "../../lib/format";
 import { distanceKm } from "../../lib/geo";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
@@ -90,37 +90,45 @@ export function Results() {
   if (!to) {
     return (
       <div className="page">
-        <EmptyState action={<Link to="/search" className="btn btn-primary">Change the search</Link>}>
+        <EmptyState icon="search" title="No destination" action={<Link to="/search" className="btn btn-primary">Change the search</Link>}>
           Choose a destination to see flights.
         </EmptyState>
       </div>
     );
   }
 
-  const title = `${from || "Any airport"} → ${to}`;
   const subtitle = [date ? formatDate(date + "T12:00:00") : "Any date", passengers > 1 ? `${passengers} passengers` : null, nearby ? `incl. airports within ${NEARBY_RADIUS_KM} km` : null]
     .filter(Boolean)
     .join(" · ");
+  const filtersOn = Boolean(aircraft || maxPrice);
 
   return (
     <div className="page">
-      <div className="page-header">
-        <div>
-          <h1>{title}</h1>
-          <p className="muted" aria-live="polite">
+      <BackButton />
+      <PageHeader
+        title={
+          <>
+            <span className="code">{from || "Any airport"}</span> <Icon name="arrowRight" size={24} />
+            <span className="sr-only">to</span> <span className="code">{to}</span>
+          </>
+        }
+        subtitle={
+          <span aria-live="polite">
             {subtitle}
             {!loading && !error ? ` · ${shown.length} flight${shown.length === 1 ? "" : "s"}` : ""}
-          </p>
-        </div>
-        <Link to={`/search?${params.toString()}`} className="btn btn-secondary">
-          Change search
-        </Link>
-      </div>
+          </span>
+        }
+        action={
+          <Link to={`/search?${params.toString()}`} className="btn btn-secondary btn-sm">
+            <Icon name="search" /> Change search
+          </Link>
+        }
+      />
 
       <div className="toolbar">
         <SelectField
           id="sort"
-          label="Sort"
+          label="Sort by"
           value={sort}
           onChange={(v) => setSort(v as Sort)}
           options={[
@@ -130,7 +138,9 @@ export function Results() {
           ]}
         />
         <details className="filters">
-          <summary className="btn btn-secondary">Filters{aircraft || maxPrice ? " (on)" : ""}</summary>
+          <summary className={`btn btn-sm ${filtersOn ? "btn-secondary" : "btn-ghost"}`}>
+            <Icon name="sliders" /> Filters{filtersOn ? " (on)" : ""}
+          </summary>
           <div className="filters-body card">
             <SelectField
               id="filter-aircraft"
@@ -157,11 +167,11 @@ export function Results() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : shown.length === 0 ? (
-        <EmptyState action={<Link to={`/search?${params.toString()}`} className="btn btn-primary">Change the search</Link>}>
-          No flight found. Try other dates, or include nearby airports.
+        <EmptyState icon="search" title="No flight found" action={<Link to={`/search?${params.toString()}`} className="btn btn-primary">Change the search</Link>}>
+          Try other dates, or include nearby airports.
         </EmptyState>
       ) : (
-        <div className="stack">
+        <div className="stack results-list">
           {shown.map((i) => (
             <FlightCard key={i.flight.id} flight={i.flight} passengers={passengers} nearbyKm={i.nearbyKm} />
           ))}

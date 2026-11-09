@@ -5,9 +5,10 @@ import { api } from "../../api/endpoints";
 import type { Booking, BookingStatus } from "../../api/types";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { BookingBadge } from "../../components/StatusBadge";
-import { Banner, EmptyState, ErrorState, ListSkeleton, Notice, PageHeader } from "../../components/ui";
+import { Banner, EmptyState, ErrorState, Icon, ListSkeleton, Notice, PageHeader } from "../../components/ui";
 import { formatDateLong, formatMoney, formatTime, seatsLabel } from "../../lib/format";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
+import { REQUESTS_CHANGED } from "../../lib/nav";
 
 const TABS: { value: BookingStatus; label: string }[] = [
   { value: "pending", label: "Pending" },
@@ -42,6 +43,7 @@ export function BookingRequests() {
       setPending(null);
       setBusy(false);
       reload();
+      window.dispatchEvent(new Event(REQUESTS_CHANGED));
     }
   }
 
@@ -49,7 +51,10 @@ export function BookingRequests() {
 
   return (
     <div className="page narrow-wide stack">
-      <PageHeader title="Seat requests" subtitle={status === "pending" && !loading && !error ? `Pending: ${count}` : undefined} />
+      <PageHeader
+        title="Seat requests"
+        subtitle={status === "pending" && !loading && !error ? `${count} waiting for your answer` : "Requests on your flights."}
+      />
       {notice && <Notice>{notice}</Notice>}
       {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
 
@@ -66,44 +71,55 @@ export function BookingRequests() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : count === 0 ? (
-        <EmptyState>{status === "pending" ? "No request waiting for you." : "No request in this list."}</EmptyState>
+        <EmptyState icon="inbox" title={status === "pending" ? "All caught up" : "Nothing here"}>
+          {status === "pending" ? "No request waiting for you." : "No request in this list."}
+        </EmptyState>
       ) : (
         <div className="stack">
           {(data ?? []).map((b) => (
-            <article key={b.id} className="card stack-sm">
-              <div className="row between wrap">
-                <p className="bc-title">
-                  <strong>{b.client?.name}</strong> ·{" "}
-                  <Link to={`/flights/${b.flight.id}`}>
-                    {b.flight.departureCode} <span aria-hidden="true">&rarr;</span>
-                    <span className="sr-only">to</span> {b.flight.destinationCode}
-                  </Link>
-                </p>
+            <article key={b.id} className="card list-card">
+              <div className="lc-head">
+                <div className="lc-person">
+                  <span className="avatar" aria-hidden="true">
+                    {(b.client?.name ?? "?").trim().charAt(0).toUpperCase()}
+                  </span>
+                  <div>
+                    <p className="lc-title">{b.client?.name}</p>
+                    <Link to={`/flights/${b.flight.id}`} className="route-link">
+                      <span className="code">{b.flight.departureCode}</span> <Icon name="arrowRight" size={16} />
+                      <span className="sr-only">to</span> <span className="code">{b.flight.destinationCode}</span>
+                    </Link>
+                  </div>
+                </div>
                 <BookingBadge status={b.status} />
               </div>
-              <dl className="kv">
+              <dl className="facts">
                 <div>
-                  <dt>Departure</dt>
+                  <dt>
+                    <Icon name="calendar" size={16} /> Departure
+                  </dt>
                   <dd>
-                    {formatDateLong(b.flight.departureAt)} · {formatTime(b.flight.departureAt)}
+                    {formatDateLong(b.flight.departureAt)} · <span className="num">{formatTime(b.flight.departureAt)}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt>Seats</dt>
-                  <dd>{seatsLabel(b.seats)}</dd>
+                  <dt>
+                    <Icon name="users" size={16} /> Seats
+                  </dt>
+                  <dd className="num">{seatsLabel(b.seats)}</dd>
                 </div>
                 <div>
                   <dt>Total</dt>
-                  <dd>{formatMoney(b.total)}</dd>
+                  <dd className="num">{formatMoney(b.total)}</dd>
                 </div>
               </dl>
               {b.status === "pending" && (
                 <div className="card-actions">
-                  <button type="button" className="btn btn-primary" onClick={() => setPending({ booking: b, decision: "approve" })}>
-                    Approve
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setPending({ booking: b, decision: "approve" })}>
+                    <Icon name="check" /> Approve
                   </button>
-                  <button type="button" className="btn btn-secondary" onClick={() => setPending({ booking: b, decision: "reject" })}>
-                    Reject
+                  <button type="button" className="btn btn-ghost-danger btn-sm" onClick={() => setPending({ booking: b, decision: "reject" })}>
+                    <Icon name="x" /> Reject
                   </button>
                 </div>
               )}
