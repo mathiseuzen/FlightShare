@@ -50,7 +50,7 @@ The seed creates flights and requests only when the database has no flight. To s
 4. Approve one 2-seat request: 1 seat left.
 5. Approve the other 2-seat request: refused, only 1 seat left (`409 SEATS_UNAVAILABLE`). The flight is never overbooked.
 6. Optional: as the client, cancel the approved request in My bookings; its seats are free again.
-7. Optional, needs the Stripe setup below: as the client, click "Pay" on an approved request, pay with the test card. The request shows as paid once the webhook arrives; a paid request counts in the seats. Cancelling it refunds it in full.
+7. Optional, needs the Stripe setup below: as the client, click "Pay" on an approved request, pay with the test card. Back in My bookings the request shows as paid (the API asks Stripe directly); a paid request counts in the seats. Cancelling it refunds it in full.
 
 ### Payment (Stripe test mode)
 
@@ -61,16 +61,16 @@ Variables in `backend/.env` (never committed):
 | Variable | Value | Note |
 |----------|-------|------|
 | `STRIPE_SECRET_KEY` | `sk_test_...` from the Stripe dashboard, test mode | Required for payment and refunds |
-| `STRIPE_WEBHOOK_SECRET` | `whsec_...` printed by `stripe listen` | Required to receive payment confirmations |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_...` printed by `stripe listen` | Optional for local tests: needed only for the webhook backup |
 | `APP_URL` | default `http://localhost:5173` | Where Stripe sends the client back after Checkout |
 
 Steps, with the API running (`npm run dev`):
 
 1. Install the Stripe CLI and log in to your test account: `stripe login`.
-2. In a second terminal: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`. It prints a `whsec_...` secret: put it in `STRIPE_WEBHOOK_SECRET`, then restart the API.
+2. Optional, the webhook is the backup for a client who does not come back from Checkout. In a second terminal: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`. It prints a `whsec_...` secret: put it in `STRIPE_WEBHOOK_SECRET`, then restart the API.
 3. Pay with the test card `4242 4242 4242 4242`, any future date, any CVC.
 
-Without `stripe listen`, a successful payment leaves the request `approved`: the webhook is what marks it `paid`.
+Without `stripe listen`, the return from Checkout still marks the request `paid`: My bookings calls `POST /api/bookings/:id/payment/sync`, which asks Stripe. Only a payment whose client never comes back stays `approved` until the webhook arrives.
 
 ## Scripts
 

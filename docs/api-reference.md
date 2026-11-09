@@ -52,7 +52,8 @@ The tables below list only the errors specific to each route.
 | 21 | POST | `/api/bookings/:id/approve` | pilot |
 | 22 | POST | `/api/bookings/:id/reject` | pilot |
 | 23 | POST | `/api/bookings/:id/payment` | client |
-| 24 | POST | `/api/webhooks/stripe` | Stripe (signature) |
+| 24 | POST | `/api/bookings/:id/payment/sync` | client |
+| 25 | POST | `/api/webhooks/stripe` | Stripe (signature) |
 
 ## Shared shapes
 
@@ -276,7 +277,7 @@ A client requests seats, the pilot of the flight approves or rejects, then the c
 
 ```
 pending -> approved | rejected      (pilot)
-approved -> paid                    (Stripe webhook, after Checkout)
+approved -> paid                    (sync route on return from Checkout, or Stripe webhook)
 pending | approved | paid -> cancelled   (client, before departure; a paid request is refunded in full)
 ```
 
@@ -344,10 +345,19 @@ pending | approved | paid -> cancelled   (client, before departure; a paid reque
 - Access: client, own request only. Requirements: FR9, FR13.
 - Input: none.
 - `201`: `{ "url": "https://checkout.stripe.com/..." }`. The front-end redirects the browser to this URL (Stripe Checkout, test mode). The amount is the price per passenger times the seats, in the booking currency.
-- Each call creates a new Checkout session and counts as one attempt (`paymentAttempts`). Stripe returns to `APP_URL/bookings?payment=success` or `?payment=cancelled`.
+- Each call creates a new Checkout session and counts as one attempt (`paymentAttempts`). Stripe returns to `APP_URL/bookings?payment=success&booking=<id>` or `?payment=cancelled`.
 - Errors: `404 NOT_FOUND`, `409 WRONG_STATUS` (not `approved`), `422 FLIGHT_DEPARTED`, `422 PAYMENT_ATTEMPTS_EXHAUSTED` (3 attempts already used). Missing or non-test Stripe key: `500 INTERNAL_ERROR`.
 
-### 24. `POST /api/webhooks/stripe`
+### 24. `POST /api/bookings/:id/payment/sync`
+
+- Access: client, own request only. Requirements: FR9, FR12.
+- Input: none.
+- Asks Stripe directly (`checkout.sessions.retrieve` on the stored session). If the session is `paid` and belongs to this request, an `approved` request moves to `paid` and its payment intent is stored. Otherwise nothing changes.
+- `200`: `{ "id": 1, "status": "paid", "refundStatus": "not_required" }`. Returns the current state, so a request still `approved` (not paid yet) or already `paid` gets `200` too.
+- The My bookings page calls it when the client comes back from Checkout (`?payment=success&booking=<id>`). Works without the webhook; the webhook (route 25) stays as the backup.
+- Errors: `404 NOT_FOUND` (unknown, or another client's request). A Stripe failure: `500 INTERNAL_ERROR`.
+
+### 25. `POST /api/webhooks/stripe`
 
 - Access: Stripe only, no login. Requirement: FR12. Not called by the front-end.
 - Body: the raw JSON sent by Stripe (read before the JSON parser). The header `Stripe-Signature` is checked with `STRIPE_WEBHOOK_SECRET`.

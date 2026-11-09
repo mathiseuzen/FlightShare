@@ -105,25 +105,31 @@ Requirements: FR1, FR6, NFR1. Logged-out visitors only.
 +-------------------------------------------------------------+
 |  FlightShare                         [ Log in ] [ Sign up ] |
 +-------------------------------------------------------------+
-|  Fly with a pilot, share the cost.                          |
+|  Share a private flight. Split the cost.      (route art)   |
+|  Licensed pilots offer their empty seats.                   |
 |                                                             |
 |  +---------------------------------------------------------+|
 |  | From          | To            | Date      | Passengers  ||
 |  | [ Airport   ] | [ Airport   ] | [ Date  ] | [ 1      ]  ||
 |  |                                            [ Search ]   ||
 |  +---------------------------------------------------------+|
+|  You will be asked to log in to see the flights.            |
 |                                                             |
-|  How it works                                               |
-|  1 Search a flight   2 Book your seats   3 Fly              |
+|  Licensed pilots          Cost shared, no commission        |
+|  Pay after approval                                         |
 |                                                             |
-|  +---------------------------------------------------------+|
-|  | Pilots: publish your first flight.      [ Sign up ]     ||
-|  +---------------------------------------------------------+|
+|  1 Search   2 Request seats   3 Pay once approved   4 Fly   |
+|                                                             |
+|  Fly? Share your costs.                 [ Sign up as pilot ]|
+|                                                             |
+|              [ Create an account ]   [ Log in ]             |
 +-------------------------------------------------------------+
 ```
 
 Notes:
 - Proposal: the visitor can fill the search bar. Pressing Search sends them to Log in (S03), then back to the results. This keeps FR6 true.
+- A logged-in user who opens the landing page is sent to their home page.
+- The page scrollbar is hidden (html and body, `styles.css`). Scrolling still works; inner scroll areas keep theirs.
 
 ### S02 Sign up
 

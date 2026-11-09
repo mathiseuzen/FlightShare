@@ -7,9 +7,9 @@ Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.12.
 - Documents: SRS, project plan and README are done.
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
-- Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Payment after approval through Stripe Checkout, test mode, proposed option (see Decided). Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data). Stripe setup: [backend/README.md](../backend/README.md#payment-stripe-test-mode).
+- Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Payment after approval through Stripe Checkout, test mode, proposed option (see Decided). On return from Checkout the API asks Stripe directly (`payment/sync`), so the webhook is only a backup. Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data). Stripe setup: [backend/README.md](../backend/README.md#payment-stripe-test-mode).
 - Not built yet: settings, pilot flight cancellation, refunds on pilot cancellation, payout, refund alerts.
-- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`, with navigation, pill buttons and the new font redone on 2026-11-09 ([frontend/README.md](../frontend/README.md#layout-and-components)). The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
+- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`, with navigation, pill buttons and the new font redone on 2026-11-09 ([frontend/README.md](../frontend/README.md#layout-and-components)). Landing page (S01) redesigned the same day, page scrollbar hidden ([screens.md](design/screens.md)). The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -34,7 +34,8 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Client cancellation | FR10 | done | yes | Own `pending`, `approved` or `paid` request, before departure. A `paid` request is refunded in full (see Refunds). |
 | Seat hold (15 minutes) | FR11 | postponed | no | Dropped with payment, 2026-11-09. Code and `holdExpiresAt` column removed. Not needed under the payment-after-approval proposal. |
 | Payment and retries | FR9, FR13 | done (test mode) | yes | `POST /api/bookings/:id/payment` on an `approved` request returns the Stripe Checkout URL. Each Checkout session is an attempt; 3 max. Test keys only (`sk_test_`). Not yet tried by the team with `stripe listen`. |
-| Stripe webhook, confirmation | FR12 | done (test mode) | yes | `POST /api/webhooks/stripe`, signature checked. A paid `checkout.session.completed` moves `approved` to `paid`; a duplicate changes nothing. Event IDs are not stored (FR12 asks for it). |
+| Payment check on return | FR9, FR12 | done (test mode) | yes | `POST /api/bookings/:id/payment/sync` asks Stripe whether the session is paid and moves an `approved` request to `paid`. Works without the webhook. Unchanged if not paid. |
+| Stripe webhook, confirmation | FR12 | done (test mode) | yes | `POST /api/webhooks/stripe`, signature checked. A paid `checkout.session.completed` moves `approved` to `paid`; a duplicate changes nothing. Backup for the payment check above. Event IDs are not stored (FR12 asks for it). |
 | Refunds | FR14 | partial | yes | Cancelling a `paid` request refunds it in full: `refundStatus` `refunded`. If Stripe refuses, `failed`, the request stays `paid`, `502 REFUND_FAILED`. Missing: partial refunds (rules open, [ideas.md](ideas.md)), `pending` status, idempotency key, admin alert (S31). |
 | Pilot cancellation | FR16 | todo | no | |
 | Payout, arrival check, end of flight | FR17 | todo | no | |
@@ -43,7 +44,7 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Concurrency test (20 approvals, 5 seats) | NFR4 | done | yes | 20 simultaneous approvals of 1-seat requests on a 5-seat flight: exactly 5 approved. Needs a single SQLite connection (`src/db.ts`). |
 | Account deletion | NFR7 | todo | no | |
 
-Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 41 back-end tests pass (2026-11-09). Payment tests use a faked Stripe: no network.
+Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 44 back-end tests pass (2026-11-09). Payment tests use a faked Stripe: no network.
 
 ## Decided
 
@@ -54,7 +55,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Back-end | Node.js, Express, TypeScript |
 | Database | SQLite through Prisma. Runs locally with no install. Seat approvals use transactions (NFR4). |
 | Maps | Leaflet with OpenStreetMap (no API key) |
-| Payments | Stripe Checkout in test mode, built 2026-11-09 for the payment-after-approval option (proposed, see below). Test keys only. |
+| Payments | Stripe Checkout in test mode, built 2026-11-09 for the payment-after-approval option (proposed, see below). Test keys only. On return from Checkout the API checks the payment with Stripe itself; the webhook is the backup (2026-11-09). |
 | Payment after approval (proposed) | Proposed 2026-11-09, **to confirm with the team**. Option A: the client pays an approved request, after the pilot approves. No seat hold. Why: a refused request is never charged, and the hold timer is not needed. Statuses `pending`, `approved`, `paid`, `rejected`, `cancelled`; seats count `approved` and `paid`. Cancelling a paid request refunds it in full (partial rules open, [ideas.md](ideas.md)). |
 | Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
 | Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
@@ -90,7 +91,8 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 - **Airport data:** the CSV is a snapshot of OurAirports (heliports, seaplane bases, closed fields and airports without a 4-letter ICAO code are left out). It is refreshed by hand, see `backend/README.md`.
 - **Pill buttons:** the redesign uses pill-shaped buttons, which departs from the earlier rule of keeping the radius (12 px cards, 8 px fields). To confirm with Antoine.
 - **Logo:** still the provisional `frontend/public/icon.svg` mark. The real logo is not drawn, so `LogoMark` is a placeholder.
-- **Visual check:** the redesign is not yet checked in a real browser at 320 px and on desktop.
+- **Visual check:** the redesign, landing page included, is not yet checked in a real browser at 320 px and on desktop.
+- **Hidden page scrollbar (2026-11-09):** the scrollbar of html and body is hidden, scrolling still works. No reason is recorded and it is not checked for accessibility (NFR6). To confirm with Antoine.
 - **Design docs behind the redesign (Antoine):** `mockups.md` design tokens do not list `--border-strong`, `--danger-dark`, `--radius-pill` or the layout sizes; its Components table does not list `BackButton` or `LogoMark`; its responsive table and "Bottom bar" rule say 640 px, the code uses 768 px.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 

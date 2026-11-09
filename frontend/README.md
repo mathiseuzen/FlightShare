@@ -29,7 +29,7 @@ In development Vite forwards `/api` to `http://localhost:3000`, so there is no C
 | Role | Screens | Routes used |
 |------|---------|-------------|
 | Visitor | S01 landing, S02 sign up, S03 log in, S05 not available | `auth/signup`, `auth/login`, `auth/logout`, `auth/me` |
-| Client | S10 home and search, S11 results, S12 flight detail with "Request seats" card, S16 my bookings (`/bookings`, cancel with a confirm dialog) | `airports`, `airports/nearest`, `airports/:code`, `flights`, `flights/:id`, `flights/:id/bookings`, `bookings`, `bookings/:id/cancel` |
+| Client | S10 home and search, S11 results, S12 flight detail with "Request seats" card, S13 payment (Pay on an approved request, Stripe Checkout page), S16 my bookings (`/bookings`, cancel with a confirm dialog, back from Checkout confirms the payment) | `airports`, `airports/nearest`, `airports/:code`, `flights`, `flights/:id`, `flights/:id/bookings`, `bookings`, `bookings/:id/cancel`, `bookings/:id/payment`, `bookings/:id/payment/sync` |
 | Pilot | S20 home (licence banner) with S21 my aircraft, S22 add aircraft, S23 publish a flight, S26 seat requests (`/pilot/requests`, tabs by status, Approve and Reject) | `aircraft`, `flights/quote`, `flights`, `pilot/bookings`, `bookings/:id/approve`, `bookings/:id/reject` |
 | Admin | S30 licence checks | `admin/pilots`, `admin/pilots/:id/licence` |
 
@@ -41,7 +41,7 @@ These screens of [screens.md](../docs/design/screens.md) are not in the app beca
 
 | Screens | Missing route (docs/api.md) |
 |---------|------------------------------|
-| S13 payment, S14, S15 (payment postponed, 2026-11-09) | `POST /api/bookings/:id/payment`, Stripe webhook |
+| S14 hold expired, S15 booking confirmed (postponed with the hold, 2026-11-09) | None: no hold under payment after approval. The outcome shows in S16 My bookings |
 | S20 list of the pilot's flights, S24 cancel flight, S25 payout | A route listing the pilot's own flights (not in api.md yet), `POST /api/flights/:id/cancel`, `/end`, `/arrival-check` |
 | S04 settings (currency, delete account) | `PUT /api/me/settings`, account deletion (not in api.md yet) |
 | S31 refund alerts | `GET /api/admin/refund-alerts` |
