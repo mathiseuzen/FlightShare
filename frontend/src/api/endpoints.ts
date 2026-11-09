@@ -57,6 +57,7 @@ export const api = {
   requestSeats: (flightId: number, seats: number) => request<Booking>("POST", `/api/flights/${flightId}/bookings`, { seats }),
   myBookings: () => request<Booking[]>("GET", "/api/bookings"),
   cancelBooking: (id: number) => request<Booking>("POST", `/api/bookings/${id}/cancel`),
+  startPayment: (id: number) => request<{ url: string }>("POST", `/api/bookings/${id}/payment`),
   pilotBookings: (status?: BookingStatus) => request<Booking[]>("GET", `/api/pilot/bookings${query({ status })}`),
   decideBooking: (id: number, decision: "approve" | "reject") => request<Booking>("POST", `/api/bookings/${id}/${decision}`),
 

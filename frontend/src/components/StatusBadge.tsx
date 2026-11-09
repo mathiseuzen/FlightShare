@@ -42,7 +42,8 @@ export function FlightBadge({ state }: { state: FlightState }) {
 
 const BOOKING: Record<BookingStatus, BadgeProps> = {
   pending: { tone: "warning", icon: "clock", children: "Waiting for the pilot" },
-  approved: { tone: "success", icon: "check", children: "Approved" },
+  approved: { tone: "warning", icon: "ticket", children: "Approved: to pay" },
+  paid: { tone: "success", icon: "check", children: "Paid" },
   rejected: { tone: "danger", icon: "x", children: "Rejected" },
   cancelled: { tone: "neutral", icon: "x", children: "Cancelled" },
 };

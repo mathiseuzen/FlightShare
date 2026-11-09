@@ -83,7 +83,10 @@ model Booking {
   seats         Int
   priceCents    Int // per passenger, fixed at booking (FR15)
   currency      String
-  status        String   @default("pending") // pending | approved | rejected | cancelled
+  status        String   @default("pending") // pending | approved | paid | rejected | cancelled
+  stripeSessionId       String? // Checkout session of the last payment attempt
+  stripePaymentIntentId String? // set when the payment succeeds, needed for a refund
+  paymentAttempts       Int     @default(0) // FR13: at most 3 attempts
   refundStatus  String   @default("not_required") // not_required | pending | refunded | failed (FR14)
   createdAt     DateTime @default(now())
 

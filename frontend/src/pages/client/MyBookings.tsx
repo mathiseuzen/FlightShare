@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
 import type { Booking } from "../../api/types";
@@ -10,23 +10,40 @@ import { Banner, EmptyState, ErrorState, Icon, ListSkeleton, Notice, PageHeader 
 import { formatDateLong, formatMoney, formatTime, seatsLabel } from "../../lib/format";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
 
-/** S16: the client's seat requests and their status. A pending or approved request can be cancelled before departure. */
+/** S16: the client's seat requests, payment (FR9) and cancellation (FR10). */
 export function MyBookings() {
   const { data, error, loading, reload } = useAsync(() => api.myBookings(), []);
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState<number | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Stripe sends the client back here with ?payment=success or ?payment=cancelled.
+  const [params, setParams] = useSearchParams();
+  const returned = params.get("payment");
 
   useDocumentTitle("My bookings");
+
+  async function pay(b: Booking) {
+    setPaying(b.id);
+    setProblem(null);
+    try {
+      const { url } = await api.startPayment(b.id);
+      window.location.assign(url); // Stripe's hosted payment page (test mode)
+    } catch (e) {
+      const err = toApiError(e);
+      setProblem(err.status === 0 ? "Cannot reach the server. Try again." : err.message);
+      setPaying(null);
+    }
+  }
 
   async function cancel() {
     if (!cancelling) return;
     setBusy(true);
     setProblem(null);
     try {
-      await api.cancelBooking(cancelling.id);
-      setNotice("Request cancelled.");
+      const updated = await api.cancelBooking(cancelling.id);
+      setNotice(updated.refundStatus === "refunded" ? "Request cancelled. You will be refunded in full." : "Request cancelled.");
       reload();
     } catch (e) {
       const err = toApiError(e);
@@ -38,7 +55,8 @@ export function MyBookings() {
   }
 
   const canCancel = (b: Booking) =>
-    (b.status === "pending" || b.status === "approved") && new Date(b.flight.departureAt).getTime() > Date.now();
+    (b.status === "pending" || b.status === "approved" || b.status === "paid") && new Date(b.flight.departureAt).getTime() > Date.now();
+  const canPay = (b: Booking) => b.status === "approved" && new Date(b.flight.departureAt).getTime() > Date.now();
 
   return (
     <div className="page narrow-wide stack">
@@ -51,6 +69,13 @@ export function MyBookings() {
           </Link>
         }
       />
+      {returned === "success" && !notice && (
+        <Notice>
+          Payment received. The booking shows as paid once Stripe confirms it: refresh if it still says to pay.
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setParams({}); reload(); }}>Refresh</button>
+        </Notice>
+      )}
+      {returned === "cancelled" && !notice && <Notice>Payment cancelled. Your request is still approved: you can pay again.</Notice>}
       {notice ? <Notice>{notice}</Notice> : <Flash />}
       {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
 
@@ -95,11 +120,18 @@ export function MyBookings() {
                   <dd className="num">{formatMoney(b.total)}</dd>
                 </div>
               </dl>
-              {canCancel(b) && (
+              {(canPay(b) || canCancel(b)) && (
                 <div className="card-actions">
-                  <button type="button" className="btn btn-ghost-danger btn-sm" onClick={() => setCancelling(b)}>
-                    <Icon name="x" /> Cancel request
-                  </button>
+                  {canPay(b) && (
+                    <button type="button" className="btn btn-primary" disabled={paying !== null} aria-busy={paying === b.id} onClick={() => pay(b)}>
+                      <Icon name="ticket" /> {paying === b.id ? "Opening payment…" : `Pay ${formatMoney(b.total)}`}
+                    </button>
+                  )}
+                  {canCancel(b) && (
+                    <button type="button" className="btn btn-ghost-danger btn-sm" onClick={() => setCancelling(b)}>
+                      <Icon name="x" /> Cancel request
+                    </button>
+                  )}
                 </div>
               )}
             </article>
@@ -120,7 +152,11 @@ export function MyBookings() {
         {cancelling && (
           <p>
             {seatsLabel(cancelling.seats)} on {cancelling.flight.departureCode} to {cancelling.flight.destinationCode}.
-            {cancelling.status === "approved" ? " Your seats go back to the flight." : ""}
+            {cancelling.status === "paid"
+              ? " You will be refunded in full."
+              : cancelling.status === "approved"
+                ? " Your seats go back to the flight."
+                : ""}
           </p>
         )}
       </ConfirmDialog>

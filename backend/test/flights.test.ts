@@ -75,9 +75,12 @@ describe("airports (FR3, FR8)", () => {
 describe("search (FR3, FR7)", () => {
   it("finds the seeded flight by destination", async () => {
     const client = await login("client@flightshare.test");
+    // Other test files add flights to Nice too: check the seeded one is there, not the total.
+    const seeded = await prisma.flight.findFirstOrThrow({ where: { departureCode: "LFPN", destinationCode: "LFMN" }, orderBy: { id: "asc" } });
     const res = await client.get("/api/flights?destination=LFMN").expect(200);
-    expect(res.body).toHaveLength(1);
-    expect(res.body[0]).toMatchObject({
+    expect(res.body.map((f: { id: number }) => f.id)).toContain(seeded.id);
+    expect(res.body.every((f: { destination: { code: string } }) => f.destination.code === "LFMN")).toBe(true);
+    expect(res.body.find((f: { id: number }) => f.id === seeded.id)).toMatchObject({
       departure: { code: "LFPN" },
       destination: { code: "LFMN" },
       seatsLeft: 3,

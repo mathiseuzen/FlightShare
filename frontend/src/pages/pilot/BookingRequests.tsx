@@ -13,6 +13,7 @@ import { REQUESTS_CHANGED } from "../../lib/nav";
 const TABS: { value: BookingStatus; label: string }[] = [
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
+  { value: "paid", label: "Paid" },
   { value: "rejected", label: "Rejected" },
   { value: "cancelled", label: "Cancelled" },
 ];

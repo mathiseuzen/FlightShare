@@ -4,11 +4,12 @@ import { requireRole } from "../auth";
 import { seatsTaken } from "../bookings";
 import { prisma } from "../db";
 import { HttpError, idParam, intField } from "../http";
+import { stripe } from "../stripe";
 
 // Mounted on /api: it serves /flights/:id/bookings, /bookings and /pilot/bookings.
 export const bookingsRouter = Router();
 
-// Request states: pending -> approved | rejected, and pending | approved -> cancelled (by the client).
+// Request states: pending -> approved -> paid (FR9), pending -> rejected, and pending | approved | paid -> cancelled (by the client).
 function toBookingDto(
   b: Booking & { client?: { name: string } },
   f: Pick<Flight, "id" | "departureCode" | "destinationCode" | "departureAt">,
@@ -21,6 +22,7 @@ function toBookingDto(
     price: { amount: b.priceCents, currency: b.currency }, // per passenger, fixed at request (FR15)
     total: { amount: b.priceCents * b.seats, currency: b.currency },
     status: b.status,
+    refundStatus: b.refundStatus,
     createdAt: b.createdAt.toISOString(),
   };
 }
@@ -62,17 +64,32 @@ bookingsRouter.get("/bookings", requireRole("client"), async (req, res) => {
   res.json(bookings.map((b) => toBookingDto(b, b.flight)));
 });
 
-// The client cancels their own pending or approved request before departure. Approved seats are freed.
+// The client cancels their own request before departure. Seats are freed. A paid request is refunded in full.
+// shortcut: full refund only; partial refunds wait for the rules in docs/ideas.md.
 bookingsRouter.post("/bookings/:id/cancel", requireRole("client"), async (req, res) => {
   const booking = await prisma.booking.findUnique({ where: { id: idParam(req.params.id) }, include: { flight: true } });
   if (!booking || booking.clientId !== req.user!.id) throw new HttpError(404, "NOT_FOUND", "Booking not found");
   if (booking.flight.departureAt <= new Date()) throw new HttpError(422, "FLIGHT_DEPARTED", "This flight has already left");
-  const { count } = await prisma.booking.updateMany({
-    where: { id: booking.id, status: { in: ["pending", "approved"] } },
-    data: { status: "cancelled" },
+  if (!["pending", "approved", "paid"].includes(booking.status)) {
+    throw new HttpError(409, "WRONG_STATUS", `This request is ${booking.status}`);
+  }
+
+  let refundStatus = booking.refundStatus;
+  if (booking.status === "paid") {
+    if (!booking.stripePaymentIntentId) throw new HttpError(500, "PAYMENT_MISSING", "No payment found for this request");
+    try {
+      await stripe().refunds.create({ payment_intent: booking.stripePaymentIntentId });
+      refundStatus = "refunded";
+    } catch {
+      await prisma.booking.update({ where: { id: booking.id }, data: { refundStatus: "failed" } });
+      throw new HttpError(502, "REFUND_FAILED", "The refund failed. The request stays paid, try again later.");
+    }
+  }
+  const updated = await prisma.booking.update({
+    where: { id: booking.id },
+    data: { status: "cancelled", refundStatus },
   });
-  if (!count) throw new HttpError(409, "WRONG_STATUS", `This request is ${booking.status}`);
-  res.json(toBookingDto({ ...booking, status: "cancelled" }, booking.flight));
+  res.json(toBookingDto({ ...updated, client: undefined }, booking.flight));
 });
 
 // Requests on the pilot's own flights, newest first. ?status=pending to filter.

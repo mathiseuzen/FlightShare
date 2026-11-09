@@ -80,9 +80,9 @@ export interface PublishRequest extends QuoteRequest {
   priceCents?: number;
 }
 
-export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type BookingStatus = "pending" | "approved" | "paid" | "rejected" | "cancelled";
 
-/** A seat request (FR5). Only approved requests take seats. `client` is only sent to the pilot. */
+/** A seat request (FR5). Approved and paid requests take seats. `client` is only sent to the pilot. */
 export interface Booking {
   id: number;
   flight: { id: number; departureCode: string; destinationCode: string; departureAt: string };
@@ -91,6 +91,7 @@ export interface Booking {
   price: Money;
   total: Money;
   status: BookingStatus;
+  refundStatus: "not_required" | "pending" | "refunded" | "failed";
   createdAt: string;
 }
 
