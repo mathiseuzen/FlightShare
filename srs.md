@@ -150,6 +150,7 @@ Stakeholder feedback is recorded in the change log (section 6) so every change t
 | 0.9 | Oct 28, 2026 | FR8: airports looked up by ICAO code with the airportdb.io API and cached in the database, because the SIA AIP has no usable API | Team |
 | 0.10 | Nov 2, 2026 | FR8: no airport API any more; French airports come from the OurAirports CSV file loaded into the database | Team |
 | 0.11 | Nov 9, 2026 | Teacher brief (Team 6): focus on flight discovery and request approval, payment can wait. FR5: seat request approved or rejected by the pilot, states pending / approved / rejected / cancelled, never approved beyond capacity. FR10: client cancels a pending or approved request. FR11 postponed; payment (FR9, FR12, FR13) and refunds (FR14) postponed. FR15: new request instead of new hold. NFR4: tested on approvals | Mathis |
+| 0.12 | Nov 9, 2026 | *Proposed, to confirm with the team:* payment after approval (option A). FR9: the client pays an approved request through Stripe Checkout (test mode). FR12: a signed Stripe webhook confirms payment, duplicates ignored. FR13: 3 payment attempts, each Checkout session counts. FR14: cancelling a paid request refunds it in full (partial rules open, see [ideas.md](docs/ideas.md)). New status `paid`; seats count approved and paid. FR11 (hold) not built under this option. The wording of FR9, FR12 and FR13 above still describes the hold flow; rewrite it once the team confirms | Mathis |
 
 ## 7. Prerequisites for Software Development
 

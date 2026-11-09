@@ -1,14 +1,14 @@
 # Status
 
-Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.11.
+Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.12.
 
 ## Where we are
 
 - Documents: SRS, project plan and README are done.
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
-- Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data).
-- Not built yet: settings, payments (postponed), pilot flight cancellation, payout, refund alerts.
+- Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Payment after approval through Stripe Checkout, test mode, proposed option (see Decided). Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data). Stripe setup: [backend/README.md](../backend/README.md#payment-stripe-test-mode).
+- Not built yet: settings, pilot flight cancellation, refunds on pilot cancellation, payout, refund alerts.
 - Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`, with navigation, pill buttons and the new font redone on 2026-11-09 ([frontend/README.md](../frontend/README.md#layout-and-components)). The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
@@ -27,15 +27,15 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Airport lookup | FR8 | done | yes | Search by code, name or city, ignoring case and accents, word-start matching, in the database loaded from the CSV. |
 | Nearest airport | FR3 | done | yes | From latitude and longitude, among all airports of the CSV. Position not stored. |
 | Flight search | FR3, FR7 | partial | yes | By destination, optional departure. Missing: "include nearby airports" option (radius). |
-| Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus approved seats. Pending requests take no seat. |
+| Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus approved and paid seats. Pending requests take no seat. |
 | Price quote | FR4 | done | yes | Distance, fuel cost split by seats + 1, range ±30%. Fuel price fixed by hand. |
 | Flight publication | FR2, FR4 | done | yes | Future date, price inside the range, no edit route. |
 | Seat request and approval | FR5, FR15 | done | yes | Client requests seats (`pending`), pilot approves or rejects, seats checked in the approval transaction. Price fixed at request. |
-| Client cancellation | FR10 | done | yes | Own `pending` or `approved` request, before departure. No refund: nothing is charged. |
-| Seat hold (15 minutes) | FR11 | postponed | no | Dropped with payment, 2026-11-09. Code and `holdExpiresAt` column removed. |
-| Payment and retries | FR9, FR13 | postponed | no | |
-| Stripe webhook, confirmation | FR12 | postponed | no | |
-| Refunds | FR14 | postponed | no | Needs payment. Refund rules still open ([ideas.md](ideas.md)). `refundStatus` stays in the database, not returned by the API. |
+| Client cancellation | FR10 | done | yes | Own `pending`, `approved` or `paid` request, before departure. A `paid` request is refunded in full (see Refunds). |
+| Seat hold (15 minutes) | FR11 | postponed | no | Dropped with payment, 2026-11-09. Code and `holdExpiresAt` column removed. Not needed under the payment-after-approval proposal. |
+| Payment and retries | FR9, FR13 | done (test mode) | yes | `POST /api/bookings/:id/payment` on an `approved` request returns the Stripe Checkout URL. Each Checkout session is an attempt; 3 max. Test keys only (`sk_test_`). Not yet tried by the team with `stripe listen`. |
+| Stripe webhook, confirmation | FR12 | done (test mode) | yes | `POST /api/webhooks/stripe`, signature checked. A paid `checkout.session.completed` moves `approved` to `paid`; a duplicate changes nothing. Event IDs are not stored (FR12 asks for it). |
+| Refunds | FR14 | partial | yes | Cancelling a `paid` request refunds it in full: `refundStatus` `refunded`. If Stripe refuses, `failed`, the request stays `paid`, `502 REFUND_FAILED`. Missing: partial refunds (rules open, [ideas.md](ideas.md)), `pending` status, idempotency key, admin alert (S31). |
 | Pilot cancellation | FR16 | todo | no | |
 | Payout, arrival check, end of flight | FR17 | todo | no | |
 | Currency setting | none | todo | no | |
@@ -43,7 +43,7 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Concurrency test (20 approvals, 5 seats) | NFR4 | done | yes | 20 simultaneous approvals of 1-seat requests on a 5-seat flight: exactly 5 approved. Needs a single SQLite connection (`src/db.ts`). |
 | Account deletion | NFR7 | todo | no | |
 
-Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 34 back-end tests pass (2026-11-09).
+Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 41 back-end tests pass (2026-11-09). Payment tests use a faked Stripe: no network.
 
 ## Decided
 
@@ -54,7 +54,8 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Back-end | Node.js, Express, TypeScript |
 | Database | SQLite through Prisma. Runs locally with no install. Seat approvals use transactions (NFR4). |
 | Maps | Leaflet with OpenStreetMap (no API key) |
-| Payments | Postponed (2026-11-09). When built: Stripe in test mode. |
+| Payments | Stripe Checkout in test mode, built 2026-11-09 for the payment-after-approval option (proposed, see below). Test keys only. |
+| Payment after approval (proposed) | Proposed 2026-11-09, **to confirm with the team**. Option A: the client pays an approved request, after the pilot approves. No seat hold. Why: a refused request is never charged, and the hold timer is not needed. Statuses `pending`, `approved`, `paid`, `rejected`, `cancelled`; seats count `approved` and `paid`. Cancelling a paid request refunds it in full (partial rules open, [ideas.md](ideas.md)). |
 | Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
 | Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
 | Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
@@ -62,7 +63,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
 | Price margin | Pilot can move the suggested price by ±30% (FR4) |
-| Scope: seat requests first | Decided 2026-11-09. Teacher brief (Team 6, 2026-11-09): focus on flight discovery and request approval; payment and complex scheduling can wait. A client requests seats, the pilot approves or rejects, the client can cancel. States `pending`, `approved`, `rejected`, `cancelled`. Only approved seats count; the seat check runs in the approval transaction. The 15-minute hold (FR11) and payment (FR9, FR12, FR13, FR14) are postponed. |
+| Scope: seat requests first | Decided 2026-11-09. Teacher brief (Team 6, 2026-11-09): focus on flight discovery and request approval; payment and complex scheduling can wait. A client requests seats, the pilot approves or rejects, the client can cancel. States `pending`, `approved`, `rejected`, `cancelled`. Only approved seats count; the seat check runs in the approval transaction. The 15-minute hold (FR11) and payment (FR9, FR12, FR13, FR14) were postponed on this date; payment was built again on 2026-11-09, see "Payment after approval" below. |
 | Commission | None (FR5) |
 | Currency | Chosen by the user in the settings. Default EUR. |
 | Aircraft | List entered by the pilot, with fuel consumption. Checked later. |
@@ -80,8 +81,10 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 
 ## Still open
 
-- **Payment after approval:** when payment comes back, whether the client pays after the pilot approves, and whether a hold (FR11) is still needed. Not decided.
-- **Refund rules:** under discussion. See [ideas.md](ideas.md).
+- **Payment after approval:** proposed (option A, see Decided), not confirmed by the team. Until it is, SRS FR9, FR12 and FR13 still describe the hold flow.
+- **Refund rules:** under discussion. See [ideas.md](ideas.md). Refunds on pilot cancellation (FR16) are not built.
+- **Refund behaviour vs SRS FR14:** the code keeps a request `paid` when a refund fails (FR14 says `cancelled`), sends no idempotency key, and never sets `pending`. Admin alert not built. To align or to change the SRS.
+- **Webhook events (FR12):** event IDs are not stored, so duplicates are only ignored by the status check. The team has not yet run `stripe listen` against a real test payment.
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
 - **Airport data:** the CSV is a snapshot of OurAirports (heliports, seaplane bases, closed fields and airports without a 4-letter ICAO code are left out). It is refreshed by hand, see `backend/README.md`.

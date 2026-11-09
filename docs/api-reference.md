@@ -1,6 +1,6 @@
 # API reference (routes built in `backend/`)
 
-Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (payments, flight cancel, arrival check, settings, refund alerts, webhook) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`.
+Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (flight cancel, arrival check, settings, refund alerts) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`.
 
 Update this file in the same pull request as any route change.
 
@@ -18,7 +18,7 @@ Update this file in the same pull request as any route change.
 |--------|------|------|
 | 400 | `INVALID_JSON` | Body is not valid JSON |
 | 400 | `INVALID_INPUT` | A field is missing, has the wrong type or is out of range (the message names the field) |
-| 401 | `NOT_LOGGED_IN` | No valid session cookie (every route except health, signup, login, logout) |
+| 401 | `NOT_LOGGED_IN` | No valid session cookie (every route except health, signup, login, logout and the Stripe webhook) |
 | 403 | `WRONG_ROLE` | Logged in, but the role is not allowed (message: `Only for: pilot`) |
 | 404 | `NOT_FOUND` | Unknown route, or a non-numeric / `< 1` `:id` |
 | 500 | `INTERNAL_ERROR` | Unexpected error |
@@ -51,6 +51,8 @@ The tables below list only the errors specific to each route.
 | 20 | GET | `/api/pilot/bookings` | pilot |
 | 21 | POST | `/api/bookings/:id/approve` | pilot |
 | 22 | POST | `/api/bookings/:id/reject` | pilot |
+| 23 | POST | `/api/bookings/:id/payment` | client |
+| 24 | POST | `/api/webhooks/stripe` | Stripe (signature) |
 
 ## Shared shapes
 
@@ -92,7 +94,7 @@ The tables below list only the errors specific to each route.
 }
 ```
 
-`status`: `published` | `cancelled` | `completed`. `seatsLeft` is `seats` minus the seats of `approved` bookings. Pending requests take no seat.
+`status`: `published` | `cancelled` | `completed`. `seatsLeft` is `seats` minus the seats of `approved` and `paid` bookings. Pending requests take no seat.
 
 ---
 
@@ -270,11 +272,12 @@ All admin routes: role `admin` only.
 
 ## Bookings (seat requests)
 
-A client requests seats, the pilot of the flight approves or rejects. Nothing is charged (payment postponed, see [status.md](status.md)). States:
+A client requests seats, the pilot of the flight approves or rejects, then the client pays an approved request through Stripe Checkout (test mode, proposed option, see [status.md](status.md#decided)). Nothing is charged before approval. States:
 
 ```
 pending -> approved | rejected      (pilot)
-pending | approved -> cancelled     (client, before departure)
+approved -> paid                    (Stripe webhook, after Checkout)
+pending | approved | paid -> cancelled   (client, before departure; a paid request is refunded in full)
 ```
 
 **Booking**
@@ -288,11 +291,12 @@ pending | approved -> cancelled     (client, before departure)
   "price": { "amount": 7947, "currency": "EUR" },
   "total": { "amount": 15894, "currency": "EUR" },
   "status": "pending",
+  "refundStatus": "not_required",
   "createdAt": "2026-11-09T03:00:00.000Z"
 }
 ```
 
-`status`: `pending` | `approved` | `rejected` | `cancelled`. `price` is per passenger, copied from the flight when the request is made (FR15). `client` is only in the pilot routes (20 to 22). The database still has a `refundStatus` column; the API does not return it.
+`status`: `pending` | `approved` | `paid` | `rejected` | `cancelled`. `refundStatus`: `not_required` | `refunded` | `failed` (`pending` exists in the database but is not set yet). `price` is per passenger, copied from the flight when the request is made (FR15). `client` is only in the pilot routes (20 to 22).
 
 ### 17. `POST /api/flights/:id/bookings`
 
@@ -308,15 +312,16 @@ pending | approved -> cancelled     (client, before departure)
 
 ### 19. `POST /api/bookings/:id/cancel`
 
-- Access: client, own request only. Requirement: FR10.
+- Access: client, own request only. Requirements: FR10, FR14.
 - Input: none.
-- `200`: Booking with `status: "cancelled"`. An approved request frees its seats.
-- Errors: `404 NOT_FOUND` (unknown, or another client's request), `409 WRONG_STATUS` (not `pending` or `approved`), `422 FLIGHT_DEPARTED`.
+- `200`: Booking with `status: "cancelled"`. An approved or paid request frees its seats. A paid request is refunded in full first: `refundStatus: "refunded"`.
+- Errors: `404 NOT_FOUND` (unknown, or another client's request), `409 WRONG_STATUS` (not `pending`, `approved` or `paid`), `422 FLIGHT_DEPARTED`, `502 REFUND_FAILED` (Stripe refused: the request stays `paid` with `refundStatus: "failed"`, call again later), `500 PAYMENT_MISSING` (paid without a payment reference; should not happen).
+- Partial refunds are not built (rules open, see [ideas.md](ideas.md)); the refund is always full.
 
 ### 20. `GET /api/pilot/bookings`
 
 - Access: pilot. Requirement: FR5.
-- Query: `status` (optional): `pending`, `approved`, `rejected` or `cancelled`. Not validated: any other value returns an empty array.
+- Query: `status` (optional): `pending`, `approved`, `paid`, `rejected` or `cancelled`. Not validated: any other value returns an empty array.
 - `200`: requests on the pilot's own flights, newest first, array of Booking with `client: { name }`.
 
 ### 21. `POST /api/bookings/:id/approve`
@@ -333,3 +338,18 @@ pending | approved -> cancelled     (client, before departure)
 - Input: none.
 - `200`: Booking with `status: "rejected"`.
 - Errors: `404 NOT_FOUND`, `409 WRONG_STATUS` (not `pending`).
+
+### 23. `POST /api/bookings/:id/payment`
+
+- Access: client, own request only. Requirements: FR9, FR13.
+- Input: none.
+- `201`: `{ "url": "https://checkout.stripe.com/..." }`. The front-end redirects the browser to this URL (Stripe Checkout, test mode). The amount is the price per passenger times the seats, in the booking currency.
+- Each call creates a new Checkout session and counts as one attempt (`paymentAttempts`). Stripe returns to `APP_URL/bookings?payment=success` or `?payment=cancelled`.
+- Errors: `404 NOT_FOUND`, `409 WRONG_STATUS` (not `approved`), `422 FLIGHT_DEPARTED`, `422 PAYMENT_ATTEMPTS_EXHAUSTED` (3 attempts already used). Missing or non-test Stripe key: `500 INTERNAL_ERROR`.
+
+### 24. `POST /api/webhooks/stripe`
+
+- Access: Stripe only, no login. Requirement: FR12. Not called by the front-end.
+- Body: the raw JSON sent by Stripe (read before the JSON parser). The header `Stripe-Signature` is checked with `STRIPE_WEBHOOK_SECRET`.
+- `200`: `{ "received": true }`. Only `checkout.session.completed` with `payment_status: "paid"` changes anything: the booking named in the session metadata moves from `approved` to `paid`. Other events, and duplicates, change nothing.
+- Errors: `400 BAD_SIGNATURE` (missing or wrong signature), `500 CONFIG` (`STRIPE_WEBHOOK_SECRET` not set).

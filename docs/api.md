@@ -78,20 +78,20 @@ Price formula (FR4): flight time = distance / cruise speed, fuel cost = time × 
 
 ## Seat requests
 
-Payment is postponed (decision 2026-11-09, [status.md](status.md#decided)): a client requests seats, the pilot approves or rejects.
+Payment after approval is proposed (2026-11-09, to confirm with the team, [status.md](status.md#decided)): a client requests seats, the pilot approves or rejects, the client pays an approved request through Stripe Checkout (test mode).
 
 | Method | Path | Role | Purpose | Req |
 |--------|------|------|---------|-----|
 | POST | `/api/flights/:id/bookings` ✅ | client | Request seats: `{ "seats": 2 }`. Returns `201` with a `pending` booking. `409 SEATS_UNAVAILABLE` if more than `seatsLeft`, `422 FLIGHT_NOT_BOOKABLE` if cancelled, completed or departed. | FR5, FR15 |
 | GET | `/api/bookings` ✅ | client | The client's own requests and their status | FR5 |
-| POST | `/api/bookings/:id/cancel` ✅ | client | Cancel an own `pending` or `approved` request before departure. No refund (nothing was charged). | FR10 |
+| POST | `/api/bookings/:id/cancel` ✅ | client | Cancel an own `pending`, `approved` or `paid` request before departure. A `paid` request is refunded in full through Stripe first (`502 REFUND_FAILED` if Stripe refuses). Partial refunds: open. | FR10, FR14 |
 | GET | `/api/pilot/bookings?status=` ✅ | pilot | Requests on the pilot's own flights, with `client: { name }` | FR5 |
 | POST | `/api/bookings/:id/approve` ✅ | pilot | Approve a `pending` request. Seats are checked in the same transaction: `409 SEATS_UNAVAILABLE` if too few are left. | FR5, NFR4 |
 | POST | `/api/bookings/:id/reject` ✅ | pilot | Reject a `pending` request | FR5 |
-| POST | `/api/bookings/:id/payment` | client | Postponed. Pay an approved booking with Stripe, up to 3 attempts. | FR9, FR13 |
-| POST | `/api/webhooks/stripe` | Stripe only | Postponed. Receives Stripe events. Not called by the front-end. Duplicates are ignored. | FR12 |
+| POST | `/api/bookings/:id/payment` ✅ | client | Pay an `approved` request. Returns `201` with `{ "url" }`, the Stripe Checkout page to redirect to (test mode). Each call is an attempt, 3 max (`422 PAYMENT_ATTEMPTS_EXHAUSTED`). | FR9, FR13 |
+| POST | `/api/webhooks/stripe` ✅ | Stripe only | Receives Stripe events, signature checked. A paid `checkout.session.completed` moves `approved` to `paid`. Duplicates change nothing. Not called by the front-end. | FR12 |
 
-Booking statuses: `pending`, `approved`, `rejected`, `cancelled`. Only `approved` seats count in `seatsLeft`. Shape and errors: [api-reference.md](api-reference.md#bookings-seat-requests).
+Booking statuses: `pending`, `approved`, `paid`, `rejected`, `cancelled`. `approved` and `paid` seats count in `seatsLeft`. Shape and errors: [api-reference.md](api-reference.md#bookings-seat-requests).
 
 ## Admin
 
