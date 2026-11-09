@@ -2,12 +2,13 @@ import { PrismaClient } from "@prisma/client";
 import { distanceKm, fuelPriceCentsPerLitre, suggestPriceCents } from "../src/pricing";
 
 // Adds simulated flights to the database for demos and load checks. It never deletes anything.
-// Run: npm run db:simulate -- 90      (default 90 flights). Uses the existing verified pilots and aircraft.
+// Run: npm run db:simulate -- 400     (default 90, max 500 per run). Uses the existing verified pilots and aircraft.
 // Flights depart between 1 and 90 days from now. Prices come from the normal formula (FR4).
 
 const COUNT = Math.max(1, Math.min(500, Number(process.argv[2] ?? 90)));
 
 // Small seeded random generator, so the same count always gives the same flights.
+// The seed depends on the flights already in the database, so each run adds new flights, not copies.
 let seed = 42;
 const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const pick = <T>(xs: T[]): T => xs[Math.floor(rand() * xs.length)];
@@ -17,6 +18,7 @@ const AIRPORT_CODES = ["LFPN", "LFMN", "LFLL", "LFRS", "LFBD", "LFML", "LFBO", "
 async function main() {
   const prisma = new PrismaClient();
   try {
+    seed += await prisma.flight.count();
     const airports = await prisma.airport.findMany({ where: { code: { in: AIRPORT_CODES } } });
     const aircraft = await prisma.aircraft.findMany({ where: { pilot: { licenceStatus: "verified" } } });
     if (airports.length < 2 || aircraft.length === 0) {
