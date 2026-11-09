@@ -16,7 +16,40 @@ npm run db:migrate     # creates prisma/dev.db and fills it with demo data
 npm run dev            # http://localhost:3000/api/health
 ```
 
-Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flightshare.test`, `admin@flightshare.test`. The seed also adds 15 French airports, one aircraft and one flight from Toussus-le-Noble (LFPN) to Nice (LFMN).
+## Demo data
+
+Password `password123` for every account.
+
+| Account | Role | Name |
+|---------|------|------|
+| `pilot@flightshare.test` | pilot, licence verified | Paul Pilot, Robin DR400 F-GDEM |
+| `pilot2@flightshare.test` | pilot, licence verified | Pia Pilot, Cessna 172 F-HBCD |
+| `client@flightshare.test` | client | Claire Client |
+| `client2@flightshare.test` | client | Carl Client |
+| `admin@flightshare.test` | admin | Ada Admin |
+
+The login page has one-click buttons for `client`, `pilot` and `admin` only; type the `2` accounts by hand.
+
+Seeded flights (dates counted from the day of the seed):
+
+| Flight | Pilot | Seats | Departure |
+|--------|-------|-------|-----------|
+| LFPN Toussus-le-Noble to LFMN Nice | Paul | 3 | in 7 days |
+| LFPN Toussus-le-Noble to LFLL Lyon | Paul | 2 | in 10 days |
+| LFRS Nantes to LFBD Bordeaux | Pia | 3 | in 5 days |
+
+Two `pending` requests of 2 seats each wait on the Nice flight (Claire and Carl): approving one leaves 1 seat, so the other cannot be approved.
+
+The seed creates flights and requests only when the database has no flight. To start again from this data: `npx prisma migrate reset` in `backend/` (deletes everything in `prisma/dev.db`).
+
+### Demo script (seat requests)
+
+1. Log in as `client@flightshare.test`, search flights to `LFMN`, open the Nice flight: 3 seats left.
+2. Request 1 seat ("Send request"). It shows as pending in My bookings.
+3. Log in as `pilot@flightshare.test`, open Requests: three pending requests on the Nice flight (2 + 2 + 1 seats).
+4. Approve one 2-seat request: 1 seat left.
+5. Approve the other 2-seat request: refused, only 1 seat left (`409 SEATS_UNAVAILABLE`). The flight is never overbooked.
+6. Optional: as the client, cancel the approved request in My bookings; its seats are free again.
 
 ## Scripts
 
@@ -35,7 +68,8 @@ Demo accounts (password `password123`): `pilot@flightshare.test`, `client@flight
 | Path | Content |
 |------|---------|
 | `src/app.ts` | Express app and route list |
-| `src/routes/` | One file per resource: `auth` (sign-up, login), `admin` (licence check), `airports`, `aircraft`, `flights` |
+| `src/routes/` | One file per resource: `auth` (sign-up, login), `admin` (licence check), `airports`, `aircraft`, `flights`, `bookings` (seat requests) |
+| `src/bookings.ts` | Seats taken per flight (approved requests only) |
 | `src/auth.ts` | Sessions and the role check (`requireRole`) |
 | `src/pricing.ts` | Distance, suggested price and ±30% range (FR4) |
 | `src/http.ts` | Error format and input checks |

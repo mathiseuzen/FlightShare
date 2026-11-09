@@ -2,7 +2,7 @@
 
 Owner: Antoine (design and front-end). Requirements: [srs.md](../srs.md), sections FR and NFR. Screens and wireframes: [docs/design/screens.md](../docs/design/screens.md) and [mockups.md](../docs/design/mockups.md). Stack: React 19, Vite, TypeScript, React Router, Leaflet, vite-plugin-pwa.
 
-**State: version 2.** The front-end uses **only the routes the back-end serves today** ([docs/api-reference.md](../docs/api-reference.md), 16 routes). There is no simulation and no screen for a route that does not exist. When the back-end builds a route, the screen is added back (see [Screens waiting for a route](#screens-waiting-for-a-route)).
+**State: version 2.** The front-end uses **only the routes the back-end serves today** ([docs/api-reference.md](../docs/api-reference.md), 22 routes). There is no simulation and no screen for a route that does not exist. When the back-end builds a route, the screen is added back (see [Screens waiting for a route](#screens-waiting-for-a-route)).
 
 ## First run
 
@@ -29,8 +29,8 @@ In development Vite forwards `/api` to `http://localhost:3000`, so there is no C
 | Role | Screens | Routes used |
 |------|---------|-------------|
 | Visitor | S01 landing, S02 sign up, S03 log in, S05 not available | `auth/signup`, `auth/login`, `auth/logout`, `auth/me` |
-| Client | S10 home and search, S11 results, S12 flight detail (no booking) | `airports`, `airports/nearest`, `airports/:code`, `flights`, `flights/:id` |
-| Pilot | S20 home (licence banner) with S21 my aircraft, S22 add aircraft, S23 publish a flight | `aircraft`, `flights/quote`, `flights` |
+| Client | S10 home and search, S11 results, S12 flight detail with "Request seats" card, S16 my bookings (`/bookings`, cancel with a confirm dialog) | `airports`, `airports/nearest`, `airports/:code`, `flights`, `flights/:id`, `flights/:id/bookings`, `bookings`, `bookings/:id/cancel` |
+| Pilot | S20 home (licence banner) with S21 my aircraft, S22 add aircraft, S23 publish a flight, S26 seat requests (`/pilot/requests`, tabs by status, Approve and Reject) | `aircraft`, `flights/quote`, `flights`, `pilot/bookings`, `bookings/:id/approve`, `bookings/:id/reject` |
 | Admin | S30 licence checks | `admin/pilots`, `admin/pilots/:id/licence` |
 
 A pilot can open the detail of a flight (S12), which is where the app goes after publishing.
@@ -41,7 +41,7 @@ These screens of [screens.md](../docs/design/screens.md) are not in the app beca
 
 | Screens | Missing route (docs/api.md) |
 |---------|------------------------------|
-| S12 "Book and pay", S13 payment, S14, S15, S16 my bookings, S17 cancel booking | `POST /api/flights/:id/bookings`, `POST /api/bookings/:id/payment`, `GET /api/bookings`, `POST /api/bookings/:id/cancel`, Stripe webhook |
+| S13 payment, S14, S15 (payment postponed, 2026-11-09) | `POST /api/bookings/:id/payment`, Stripe webhook |
 | S20 list of the pilot's flights, S24 cancel flight, S25 payout | A route listing the pilot's own flights (not in api.md yet), `POST /api/flights/:id/cancel`, `/end`, `/arrival-check` |
 | S04 settings (currency, delete account) | `PUT /api/me/settings`, account deletion (not in api.md yet) |
 | S31 refund alerts | `GET /api/admin/refund-alerts` |
@@ -76,7 +76,8 @@ These screens of [screens.md](../docs/design/screens.md) are not in the app beca
 | S11: arrival time on a card | `Flight` has no arrival time or cruise speed | Cards show the departure time and the distance |
 | S10: "include nearby airports" | No radius search (docs/status.md) | The front-end searches the flights to the destination from any airport, reads the position of each departure airport (`GET /api/airports/:code`) and keeps those within 100 km. Limited to the 50 flights the search returns |
 | S10, S11: date and passengers | `GET /api/flights` only takes `destination` and `departure` | Both are filtered in the browser |
-| S12: seats left | `seatsLeft` equals `seats` until bookings exist | Shown as is |
+| S12: seats left | `seatsLeft` counts approved requests only | Shown as is. The passenger select offers 1 to `seatsLeft` |
+| S16, S17: refund status and amount | No refund (nothing is charged); `refundStatus` not returned | Not shown. S17 is a confirm dialog on S16 |
 | S30: API result, rejection reason | The route takes only `decision` | Neither is shown or sent |
 | PWA install | Only an SVG icon | Add 192 and 512 px PNG icons to `public/` before the demo |
 

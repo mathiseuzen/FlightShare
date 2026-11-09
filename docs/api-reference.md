@@ -1,6 +1,6 @@
 # API reference (routes built in `backend/`)
 
-Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (bookings, payments, cancel, arrival check, settings, refund alerts, webhook) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`.
+Exhaustive list of the routes **currently served** by the back-end, written from the code in `backend/src/` (mounted in `app.ts`). Planned routes (payments, flight cancel, arrival check, settings, refund alerts, webhook) are in [api.md](api.md) and are not served yet: they answer `404 NOT_FOUND`.
 
 Update this file in the same pull request as any route change.
 
@@ -47,6 +47,10 @@ The tables below list only the errors specific to each route.
 | 16 | POST | `/api/admin/pilots/:id/licence` | admin |
 | 17 | POST | `/api/flights/:id/bookings` | client |
 | 18 | GET | `/api/bookings` | client |
+| 19 | POST | `/api/bookings/:id/cancel` | client |
+| 20 | GET | `/api/pilot/bookings` | pilot |
+| 21 | POST | `/api/bookings/:id/approve` | pilot |
+| 22 | POST | `/api/bookings/:id/reject` | pilot |
 
 ## Shared shapes
 
@@ -88,7 +92,7 @@ The tables below list only the errors specific to each route.
 }
 ```
 
-`status`: `published` | `cancelled` | `completed`. `seatsLeft` is `seats` minus the seats of bookings that are `held` (hold not expired) or `confirmed`.
+`status`: `published` | `cancelled` | `completed`. `seatsLeft` is `seats` minus the seats of `approved` bookings. Pending requests take no seat.
 
 ---
 
@@ -264,33 +268,68 @@ All admin routes: role `admin` only.
 - `200`: `{ "id": 2, "licenceStatus": "verified" }`.
 - Errors: `404 NOT_FOUND` (no pilot with this id).
 
-## Bookings
+## Bookings (seat requests)
 
-Role `client` only.
+A client requests seats, the pilot of the flight approves or rejects. Nothing is charged (payment postponed, see [status.md](status.md)). States:
 
-### 17. `POST /api/flights/:id/bookings`
+```
+pending -> approved | rejected      (pilot)
+pending | approved -> cancelled     (client, before departure)
+```
 
-- Requirements: FR5, FR11, FR15, NFR4.
-- Body: `{ "seats": 2 }` (whole number, 1 to 20).
-- `201`: Booking (below). The seats are held for 15 minutes. Nothing is charged. The price per passenger is copied from the flight and does not change afterwards.
-- Errors: `404 NOT_FOUND` (no such flight), `409 SEATS_UNAVAILABLE` (`Only N seats left`, nothing is held), `422 FLIGHT_NOT_BOOKABLE` (flight cancelled, completed or already departed).
+**Booking**
 
 ```json
 {
   "id": 1,
   "flight": { "id": 1, "departureCode": "LFPN", "destinationCode": "LFMN", "departureAt": "2026-12-02T09:30:00.000Z" },
+  "client": { "name": "Claire Client" },
   "seats": 2,
   "price": { "amount": 7947, "currency": "EUR" },
   "total": { "amount": 15894, "currency": "EUR" },
-  "status": "held",
-  "refundStatus": "not_required",
-  "holdExpiresAt": "2026-11-04T10:15:00.000Z"
+  "status": "pending",
+  "createdAt": "2026-11-09T03:00:00.000Z"
 }
 ```
 
-`status`: `held` | `confirmed` | `expired` | `cancelled`. `refundStatus`: `not_required` | `pending` | `refunded` | `failed`. `price` is per passenger. An expired hold becomes `expired` the next time seats are counted, and its seats are free again.
+`status`: `pending` | `approved` | `rejected` | `cancelled`. `price` is per passenger, copied from the flight when the request is made (FR15). `client` is only in the pilot routes (20 to 22). The database still has a `refundStatus` column; the API does not return it.
+
+### 17. `POST /api/flights/:id/bookings`
+
+- Access: client. Requirements: FR5, FR15.
+- Body: `{ "seats": 2 }` (whole number, 1 to 20).
+- `201`: Booking with `status: "pending"`. No seat is taken until the pilot approves.
+- Errors: `404 NOT_FOUND` (no such flight), `409 SEATS_UNAVAILABLE` (`Only N seats left`: more seats asked than `seatsLeft`; early refusal only, the binding check is at approval), `422 FLIGHT_NOT_BOOKABLE` (flight cancelled, completed or already departed).
 
 ### 18. `GET /api/bookings`
 
-- Requirement: FR5.
-- `200`: the client's own bookings, newest first, same shape as above.
+- Access: client. Requirement: FR5.
+- `200`: the client's own requests, newest first, array of Booking (no `client` field).
+
+### 19. `POST /api/bookings/:id/cancel`
+
+- Access: client, own request only. Requirement: FR10.
+- Input: none.
+- `200`: Booking with `status: "cancelled"`. An approved request frees its seats.
+- Errors: `404 NOT_FOUND` (unknown, or another client's request), `409 WRONG_STATUS` (not `pending` or `approved`), `422 FLIGHT_DEPARTED`.
+
+### 20. `GET /api/pilot/bookings`
+
+- Access: pilot. Requirement: FR5.
+- Query: `status` (optional): `pending`, `approved`, `rejected` or `cancelled`. Not validated: any other value returns an empty array.
+- `200`: requests on the pilot's own flights, newest first, array of Booking with `client: { name }`.
+
+### 21. `POST /api/bookings/:id/approve`
+
+- Access: pilot who owns the flight. Requirements: FR5, NFR4.
+- Input: none.
+- `200`: Booking with `status: "approved"`.
+- The seats left are counted in the same transaction as the approval (SQLite write lock taken first), so a flight is never overbooked.
+- Errors: `404 NOT_FOUND` (unknown, or a flight of another pilot), `409 WRONG_STATUS` (not `pending`), `409 SEATS_UNAVAILABLE` (`Only N seats left`), `422 FLIGHT_NOT_BOOKABLE` (flight cancelled, completed or departed).
+
+### 22. `POST /api/bookings/:id/reject`
+
+- Access: pilot who owns the flight. Requirement: FR5.
+- Input: none.
+- `200`: Booking with `status: "rejected"`.
+- Errors: `404 NOT_FOUND`, `409 WRONG_STATUS` (not `pending`).

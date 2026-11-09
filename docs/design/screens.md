@@ -17,7 +17,7 @@ One app shell for all roles: a top bar on desktop, the same links in a bottom ba
 |------|---------------|---------------------|-----------------------|
 | Logged out | Log in, Sign up | Sign up | Landing (S01) |
 | Client | Search, My bookings | Account menu | Home and search (S10) |
-| Pilot | My flights, My aircraft | **Publish a flight** | My flights (S20) |
+| Pilot | My flights, My aircraft, Requests | **Publish a flight** | My flights (S20) |
 | Admin | Licence checks, Refund alerts | Account menu | Licence checks (S30) |
 
 The account menu holds Settings (S04) and Log out.
@@ -42,12 +42,12 @@ Mockup links point to the wireframe in [mockups.md](mockups.md).
 |----|--------|--------------|--------------|-------|--------|
 | S10 | Home and search | FR3, FR8, NFR2 | Search bar (From, To, Date, Passengers), popular routes, option "include nearby airports" | Departure from location, or typed if location is refused. Airport suggestions come from the SIA AIP list (FR8). Date and Passengers are design additions to FR3, to confirm | [S10](mockups.md#s10-home-and-search) |
 | S11 | Flight results | FR3, FR7 | Flight cards: times, airports, aircraft, seats left, price per passenger. Sort and filters | Shows the departure airport on every card (needed with nearby airports). Only flights with enough seats for the passengers asked | [S11](mockups.md#s11-flight-results) |
-| S12 | Flight detail and booking | FR5, FR11, FR15 | Route, date, aircraft, pilot, seats selector, price per passenger, total, hold notice | Price shown is the one stored at booking. The 15-minute hold starts when the client presses "Book and pay" | [S12](mockups.md#s12-flight-detail-and-booking) |
-| S13 | Payment | FR9, FR12, FR13 | Hold timer, Stripe card form, retry message (3 tries) | Test mode banner. Card data never reaches our server (NFR3) | [S13](mockups.md#s13-payment) |
-| S14 | Hold expired or payment failed | FR11, FR13 | Reason, "you were not charged", back to search | Two variants: hold expired, all 3 payment tries failed | [S14](mockups.md#s14-hold-expired-or-payment-failed) |
-| S15 | Booking confirmed | FR12 | Summary, status, link to My bookings | | [S15](mockups.md#s15-booking-confirmed) |
-| S16 | My bookings | FR10, FR14, FR16 | Booking cards with booking status and refund status on separate lines | Status labels in section 3. A flight cancelled by the pilot is shown with its refund | [S16](mockups.md#s16-my-bookings) |
-| S17 | Cancel booking | FR10, FR14 | Confirmation step, refund amount, keep or cancel | Refund amount is a placeholder until the rule is decided ([ideas.md](../ideas.md)) | [S17](mockups.md#s17-cancel-booking) |
+| S12 | Flight detail and seat request | FR5, FR15 | Route, date, aircraft, pilot, "Request seats" card: passengers select, total, "Send request" | Since 2026-11-09: no payment, no hold. The request is pending until the pilot approves (S26) | [S12](mockups.md#s12-flight-detail-and-booking) |
+| S13 | Payment (postponed) | FR9, FR12, FR13 | Hold timer, Stripe card form, retry message (3 tries) | Test mode banner. Card data never reaches our server (NFR3) | [S13](mockups.md#s13-payment) |
+| S14 | Hold expired or payment failed (postponed) | FR11, FR13 | Reason, "you were not charged", back to search | Two variants: hold expired, all 3 payment tries failed | [S14](mockups.md#s14-hold-expired-or-payment-failed) |
+| S15 | Booking confirmed (postponed) | FR12 | Summary, status, link to My bookings | | [S15](mockups.md#s15-booking-confirmed) |
+| S16 | My bookings | FR5, FR10, FR14, FR16 | Request cards with their status, Cancel button | Status labels in section 3. Refund status hidden while payment is postponed | [S16](mockups.md#s16-my-bookings) |
+| S17 | Cancel booking | FR10, FR14 | Confirmation step, refund amount, keep or cancel | Built as a confirm dialog on S16, without refund amount (nothing is charged). Refund amount waits for the rules in [ideas.md](../ideas.md) | [S17](mockups.md#s17-cancel-booking) |
 
 ### Pilot
 
@@ -59,6 +59,7 @@ Mockup links point to the wireframe in [mockups.md](mockups.md).
 | S23 | Publish a flight | FR2, FR4 | Route, date, departure time, aircraft, seats, suggested price with its breakdown, price field limited to ±30% | Allowed range shown in text. A published flight cannot be edited | [S23](mockups.md#s23-publish-a-flight) |
 | S24 | Cancel flight | FR16 | Warning, number of clients refunded, confirm | All clients are refunded in full and the pilot receives nothing | [S24](mockups.md#s24-cancel-flight) |
 | S25 | Payout status | FR17 | Flight, arrival time, amount, payout status | Simulated in test mode | [S25](mockups.md#s25-payout-status) |
+| S26 | Seat requests | FR5, NFR4 | Requests on the pilot's flights, tabs by status, client name, seats, Approve and Reject | Added 2026-11-09. Approve is refused when too few seats are left | none yet |
 
 ### Admin
 
@@ -73,10 +74,10 @@ Every status is shown as **text with an icon**, never colour alone (NFR6). Booki
 
 | Field | Value | Label shown | Meaning |
 |-------|-------|-------------|---------|
-| Booking | held | Held (timer) | Seats reserved for 15 minutes, payment authorized, not captured |
-| Booking | confirmed | Confirmed | Payment captured, seats are the client's |
-| Booking | expired | Expired | Hold ran out or 3 payment tries failed. Nothing charged |
-| Booking | cancelled | Cancelled | Cancelled by the client or by the pilot. Never goes back to confirmed |
+| Booking | pending | Pending | Request sent, waiting for the pilot. Takes no seat |
+| Booking | approved | Approved | The pilot accepted, the seats are the client's |
+| Booking | rejected | Rejected | The pilot refused |
+| Booking | cancelled | Cancelled | Cancelled by the client (or later by the pilot). Final |
 | Refund | not required | Refund: not required | Nothing was captured, or booking not cancelled |
 | Refund | pending | Refund: pending | Refund requested, not finished |
 | Refund | refunded | Refund: refunded | Money returned |
@@ -88,7 +89,7 @@ Every status is shown as **text with an icon**, never colour alone (NFR6). Booki
 ## 4. Main user flows
 
 **Client books a seat**
-S03 Log in, S10 Search, S11 Results, S12 Detail, S13 Payment, then S15 Confirmed. Failure branches: hold timeout or 3 failed tries lead to S14. From S16 the client can open S17 and cancel.
+S03 Log in, S10 Search, S11 Results, S12 Detail, "Send request", then S16 My bookings (pending). The pilot approves or rejects in S26. From S16 the client can cancel (S17). Payment (S13, S14, S15) is postponed (2026-11-09).
 
 **Pilot publishes and completes a flight**
 S02 Sign up as pilot, S30 licence approved by an admin, S23 Publish, S20 My flights. On arrival (location) or with "End of flight" after departure time, the payout shows in S25. Before departure, S24 cancels the flight and refunds every client.
@@ -106,7 +107,7 @@ Each requirement has at least one screen, or a reason why not.
 | FR2 | S20, S21, S22, S23 |
 | FR3 | S10, S11 |
 | FR4 | S23 |
-| FR5 | S12, S13 |
+| FR5 | S12, S16, S26 |
 | FR6 | S01, S03, S05, shell navigation |
 | FR7 | S11, S12 |
 | FR8 | No screen of its own: feeds the airport suggestions in S10 and S23 |

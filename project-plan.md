@@ -36,7 +36,7 @@ The feasibility study is in [srs.md](srs.md), section 2.
 | Legal rules for sharing private flights block the model | High | Check the regulation before the design is frozen (M4) | Anaïs |
 | French public API does not return pilot licences | Medium | Manual check as fallback | Anaïs |
 | No reliable fuel price source | Medium | Fuel price entered by hand in the first version | Fleur |
-| Payments: double charge, overbooking or failed refund | High | Seats held before payment, event IDs, tests with simultaneous requests | Mathis |
+| Payments: double charge, overbooking or failed refund | High | Seats checked in the approval transaction, tests with simultaneous approvals; event IDs when payment comes back | Mathis |
 | Scope grows beyond the list in the SRS | High | Check every new feature against the scope | Fleur |
 | Team member absent near the deadline | High | Clear task split, weekly check-in | Fleur |
 | Too much work on the back-end (Mathis) | Medium | Front-end to Antoine, testing to Anaïs and Fleur | Fleur |

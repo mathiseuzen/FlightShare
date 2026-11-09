@@ -1,16 +1,15 @@
 # Status
 
-Last update: Nov 4, 2026. Milestone M2 (planning) in progress. Requirements: [srs.md](../srs.md) version 0.7.
+Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.11.
 
 ## Where we are
 
 - Documents: SRS, project plan and README are done.
 - Back-end: see the table below. Route details: [api-reference.md](api-reference.md) (built routes) and [api.md](api.md) (contract, including routes to come).
-- Airports: looked up by ICAO code on airportdb.io (token `AIRPORTDB_API_TOKEN` in `backend/.env`) and cached in the database. The SIA has no usable API.
-- Not built yet: settings, payments, cancellation, payout, refund alerts.
 - Airports: no external API. The seed loads the French airports with a 4-letter ICAO code from `backend/prisma/airports-fr.csv` (OurAirports data, 428 airports).
-- Not built yet: settings, bookings, payments, cancellation, payout, refund alerts.
-- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the 16 routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`. The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
+- Built since 2026-11-09: seat requests (client requests, pilot approves or rejects, client cancels). Demo accounts, seeded flights and the demo script: [backend/README.md](../backend/README.md#demo-data).
+- Not built yet: settings, payments (postponed), pilot flight cancellation, payout, refund alerts.
+- Front-end: version 2 is in `frontend/` (React, Vite, TypeScript, PWA). It uses only the routes the back-end serves ([api-reference.md](api-reference.md)). Screens waiting for a route are listed in [frontend/README.md](../frontend/README.md#screens-waiting-for-a-route). Blue design of `frontend/src/styles.css`. The complete first draft, with every screen S01 to S31, is on branch `feature/frontend-antoine`, not merged yet. Double-click `start.bat` at the repo root: it starts the back-end and the front-end (`npm install` first in each folder if needed), each in a separate window, and opens http://localhost:5173.
 - Next milestone: M3, requirements approved by Nov 4.
 - Implementation: Nov 12 to 25. Testing: Nov 18 to 25. Demo: Dec 2.
 
@@ -28,22 +27,23 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Airport lookup | FR8 | done | yes | Search by code, name or city, ignoring case and accents, word-start matching, in the database loaded from the CSV. |
 | Nearest airport | FR3 | done | yes | From latitude and longitude, among all airports of the CSV. Position not stored. |
 | Flight search | FR3, FR7 | partial | yes | By destination, optional departure. Missing: "include nearby airports" option (radius). |
-| Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus held and confirmed seats. |
+| Flight display: seats left | FR7 | done | yes | `seatsLeft` = seats minus approved seats. Pending requests take no seat. |
 | Price quote | FR4 | done | yes | Distance, fuel cost split by seats + 1, range ±30%. Fuel price fixed by hand. |
 | Flight publication | FR2, FR4 | done | yes | Future date, price inside the range, no edit route. |
-| Booking and seat hold | FR5, FR11, FR15 | done | yes | A client holds seats for 15 minutes in one transaction. Price fixed at booking. Expired holds free their seats. No payment yet, so no way to reach `confirmed`. |
-| Payment and retries | FR9, FR13 | todo | no | |
-| Stripe webhook, confirmation | FR12 | todo | no | |
-| Client cancellation, refunds | FR10, FR14 | todo | no | Refund rules still open ([ideas.md](ideas.md)). |
+| Seat request and approval | FR5, FR15 | done | yes | Client requests seats (`pending`), pilot approves or rejects, seats checked in the approval transaction. Price fixed at request. |
+| Client cancellation | FR10 | done | yes | Own `pending` or `approved` request, before departure. No refund: nothing is charged. |
+| Seat hold (15 minutes) | FR11 | postponed | no | Dropped with payment, 2026-11-09. Code and `holdExpiresAt` column removed. |
+| Payment and retries | FR9, FR13 | postponed | no | |
+| Stripe webhook, confirmation | FR12 | postponed | no | |
+| Refunds | FR14 | postponed | no | Needs payment. Refund rules still open ([ideas.md](ideas.md)). `refundStatus` stays in the database, not returned by the API. |
 | Pilot cancellation | FR16 | todo | no | |
 | Payout, arrival check, end of flight | FR17 | todo | no | |
 | Currency setting | none | todo | no | |
 | Refund alerts for admins | FR14 | todo | no | |
-| Concurrency test (20 requests, 5 seats) | NFR4 | done | yes | On the seat hold. Needs a single SQLite connection (`src/db.ts`). |
+| Concurrency test (20 approvals, 5 seats) | NFR4 | done | yes | 20 simultaneous approvals of 1-seat requests on a 5-seat flight: exactly 5 approved. Needs a single SQLite connection (`src/db.ts`). |
 | Account deletion | NFR7 | todo | no | |
 
-Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/health`.
-Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `GET /api/health`.
+Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 34 back-end tests pass (2026-11-09).
 
 ## Decided
 
@@ -52,9 +52,9 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Type of app | Responsive web app, installable as PWA. No native app (Flutter rejected: it would change the scope). |
 | Front-end | React, Vite, TypeScript, React Router, vite-plugin-pwa |
 | Back-end | Node.js, Express, TypeScript |
-| Database | SQLite through Prisma. Runs locally with no install. Seat holds use transactions (FR11, NFR4). |
+| Database | SQLite through Prisma. Runs locally with no install. Seat approvals use transactions (NFR4). |
 | Maps | Leaflet with OpenStreetMap (no API key) |
-| Payments | Stripe in test mode: authorization at hold, capture at confirmation |
+| Payments | Postponed (2026-11-09). When built: Stripe in test mode. |
 | Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
 | Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
 | Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
@@ -62,7 +62,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
 | Price margin | Pilot can move the suggested price by ±30% (FR4) |
-| Hold | 15 minutes (FR11) |
+| Scope: seat requests first | Decided 2026-11-09. Teacher brief (Team 6, 2026-11-09): focus on flight discovery and request approval; payment and complex scheduling can wait. A client requests seats, the pilot approves or rejects, the client can cancel. States `pending`, `approved`, `rejected`, `cancelled`. Only approved seats count; the seat check runs in the approval transaction. The 15-minute hold (FR11) and payment (FR9, FR12, FR13, FR14) are postponed. |
 | Commission | None (FR5) |
 | Currency | Chosen by the user in the settings. Default EUR. |
 | Aircraft | List entered by the pilot, with fuel consumption. Checked later. |
@@ -78,6 +78,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/flights/:id`, `
 
 ## Still open
 
+- **Payment after approval:** when payment comes back, whether the client pays after the pilot approves, and whether a hold (FR11) is still needed. Not decided.
 - **Refund rules:** under discussion. See [ideas.md](ideas.md).
 - **Aircraft consumption check:** the pilot enters it. The control (range limits, comparison with a reference table, manual review by an admin) is still to define.
 - **Admin accounts:** how they are created in the app is still to define in design.
