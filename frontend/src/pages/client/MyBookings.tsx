@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
-import type { Booking } from "../../api/types";
+import type { Booking, BookingStatus } from "../../api/types";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Flash } from "../../components/Flash";
 import { BookingBadge } from "../../components/StatusBadge";
@@ -10,9 +10,18 @@ import { Banner, EmptyState, ErrorState, Icon, ListSkeleton, Notice, PageHeader 
 import { formatDateLong, formatMoney, formatTime, seatsLabel } from "../../lib/format";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
 
+// Tabs like the pilot's Seat requests page: cancelled and rejected requests leave the active list.
+const TABS: { value: "active" | "rejected" | "cancelled"; label: string; statuses: BookingStatus[] }[] = [
+  { value: "active", label: "Active", statuses: ["pending", "approved", "paid"] },
+  { value: "rejected", label: "Rejected", statuses: ["rejected"] },
+  { value: "cancelled", label: "Cancelled", statuses: ["cancelled"] },
+];
+
 /** S16: the client's seat requests, payment (FR9) and cancellation (FR10). */
 export function MyBookings() {
-  const { data, error, loading, reload } = useAsync(() => api.myBookings(), []);
+  const { data: all, error, loading, reload } = useAsync(() => api.myBookings(), []);
+  const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("active");
+  const data = all?.filter((b) => TABS.find((t) => t.value === tab)!.statuses.includes(b.status));
   const [cancelling, setCancelling] = useState<Booking | null>(null);
   const [busy, setBusy] = useState(false);
   const [paying, setPaying] = useState<number | null>(null);
@@ -88,6 +97,14 @@ export function MyBookings() {
       />
       {returned === "cancelled" && !notice && <Notice>Payment cancelled. Your request is still approved: you can pay again.</Notice>}
       {notice ? <Notice>{notice}</Notice> : <Flash />}
+      <div className="segmented" role="group" aria-label="Show bookings">
+        {TABS.map((t) => (
+          <button key={t.value} type="button" className="seg" aria-pressed={tab === t.value} onClick={() => { setTab(t.value); setNotice(null); }}>
+            {t.label}
+            {all && <span className="num"> ({all.filter((b) => t.statuses.includes(b.status)).length})</span>}
+          </button>
+        ))}
+      </div>
       {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
 
       {loading && !data ? (
@@ -95,8 +112,8 @@ export function MyBookings() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data?.length ? (
-        <EmptyState icon="ticket" title="No booking yet" action={<Link to="/search" className="btn btn-primary">Search a flight</Link>}>
-          You have not requested any seat yet.
+        <EmptyState icon="ticket" title={tab === "active" ? "No booking yet" : `No ${tab} request`} action={tab === "active" ? <Link to="/search" className="btn btn-primary">Search a flight</Link> : undefined}>
+          {tab === "active" ? "You have not requested any seat yet." : "Nothing in this list."}
         </EmptyState>
       ) : (
         <div className="stack">
