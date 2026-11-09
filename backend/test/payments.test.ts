@@ -6,7 +6,7 @@ import { prisma } from "../src/db";
 
 // Stripe is faked: no network call. The webhook "signature" is valid only when the header says so.
 const stripeMock = vi.hoisted(() => ({
-  checkout: { sessions: { create: vi.fn() } },
+  checkout: { sessions: { create: vi.fn(), retrieve: vi.fn() } },
   refunds: { create: vi.fn() },
   webhooks: {
     constructEvent: vi.fn((body: Buffer, sig: string) => {
@@ -114,6 +114,33 @@ describe("payment after approval (FR9, FR12, FR13)", () => {
     await request(app).post("/api/webhooks/stripe").set("stripe-signature", "valid").set("Content-Type", "application/json")
       .send(JSON.stringify(paidEvent(booking.id, "cs_1"))).expect(200);
     expect((await client.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(2);
+  });
+});
+
+describe("confirming the payment with Stripe directly (no webhook needed)", () => {
+  it("marks the request paid when Stripe says the session is paid", async () => {
+    const { booking, client } = await approvedBooking(1);
+    await client.post(`/api/bookings/${booking.id}/payment`).expect(201);
+    stripeMock.checkout.sessions.retrieve.mockResolvedValueOnce({
+      id: "cs_1", payment_status: "paid", payment_intent: "pi_9", metadata: { bookingId: String(booking.id) },
+    });
+    const res = await client.post(`/api/bookings/${booking.id}/payment/sync`).expect(200);
+    expect(res.body.status).toBe("paid");
+    expect(stripeMock.checkout.sessions.retrieve).toHaveBeenCalledWith("cs_1");
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } })).stripePaymentIntentId).toBe("pi_9");
+  });
+
+  it("leaves the request approved when Stripe has not received the payment", async () => {
+    const { booking, client } = await approvedBooking(1);
+    await client.post(`/api/bookings/${booking.id}/payment`).expect(201);
+    stripeMock.checkout.sessions.retrieve.mockResolvedValueOnce({ id: "cs_1", payment_status: "unpaid", metadata: { bookingId: String(booking.id) } });
+    const res = await client.post(`/api/bookings/${booking.id}/payment/sync`).expect(200);
+    expect(res.body.status).toBe("approved");
+  });
+
+  it("refuses a request of another client", async () => {
+    const { booking } = await approvedBooking(1);
+    await (await login("client2@flightshare.test")).post(`/api/bookings/${booking.id}/payment/sync`).expect(404);
   });
 });
 

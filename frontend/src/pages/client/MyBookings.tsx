@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
@@ -21,6 +21,23 @@ export function MyBookings() {
   // Stripe sends the client back here with ?payment=success or ?payment=cancelled.
   const [params, setParams] = useSearchParams();
   const returned = params.get("payment");
+  const returnedBooking = Number(params.get("booking"));
+
+  // Back from Stripe: ask Stripe directly whether the payment went through, then refresh the list.
+  useEffect(() => {
+    if (returned !== "success" || !Number.isInteger(returnedBooking)) return;
+    api
+      .syncPayment(returnedBooking)
+      .then((b) => {
+        if (b.status === "paid") setNotice("Payment received. Your seats are confirmed.");
+      })
+      .catch(() => setProblem("We could not confirm the payment yet. Refresh the page in a moment."))
+      .finally(() => {
+        setParams({});
+        reload();
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returned, returnedBooking]);
 
   useDocumentTitle("My bookings");
 
@@ -69,12 +86,6 @@ export function MyBookings() {
           </Link>
         }
       />
-      {returned === "success" && !notice && (
-        <Notice>
-          Payment received. The booking shows as paid once Stripe confirms it: refresh if it still says to pay.
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setParams({}); reload(); }}>Refresh</button>
-        </Notice>
-      )}
       {returned === "cancelled" && !notice && <Notice>Payment cancelled. Your request is still approved: you can pay again.</Notice>}
       {notice ? <Notice>{notice}</Notice> : <Flash />}
       {problem && <Banner tone="danger" role="alert">{problem}</Banner>}

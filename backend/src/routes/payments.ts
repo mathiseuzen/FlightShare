@@ -34,7 +34,7 @@ paymentsRouter.post("/bookings/:id/payment", requireRole("client"), async (req, 
         },
       },
     ],
-    success_url: `${appUrl()}/bookings?payment=success`,
+    success_url: `${appUrl()}/bookings?payment=success&booking=${booking.id}`,
     cancel_url: `${appUrl()}/bookings?payment=cancelled`,
   });
 
@@ -43,6 +43,27 @@ paymentsRouter.post("/bookings/:id/payment", requireRole("client"), async (req, 
     data: { stripeSessionId: session.id, paymentAttempts: { increment: 1 } },
   });
   res.status(201).json({ url: session.url });
+});
+
+// Checked directly with Stripe when the client comes back from the payment page. Works without the webhook.
+// Only moves an approved request to paid, and only if Stripe says the session is paid.
+paymentsRouter.post("/bookings/:id/payment/sync", requireRole("client"), async (req, res) => {
+  const booking = await prisma.booking.findUnique({ where: { id: idParam(req.params.id) } });
+  if (!booking || booking.clientId !== req.user!.id) throw new HttpError(404, "NOT_FOUND", "Booking not found");
+  if (booking.status === "approved" && booking.stripeSessionId) {
+    const session = await stripe().checkout.sessions.retrieve(booking.stripeSessionId);
+    if (session.payment_status === "paid" && session.metadata?.bookingId === String(booking.id)) {
+      await prisma.booking.updateMany({
+        where: { id: booking.id, status: "approved" },
+        data: {
+          status: "paid",
+          stripePaymentIntentId: typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id,
+        },
+      });
+    }
+  }
+  const current = await prisma.booking.findUniqueOrThrow({ where: { id: booking.id } });
+  res.json({ id: current.id, status: current.status, refundStatus: current.refundStatus });
 });
 
 // Stripe webhook (FR12). Mounted before express.json() in app.ts: the signature needs the raw body.
