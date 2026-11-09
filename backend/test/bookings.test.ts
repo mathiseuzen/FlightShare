@@ -21,38 +21,32 @@ async function newFlight(seats: number) {
 beforeAll(() => seed(prisma));
 afterAll(() => prisma.$disconnect());
 
-describe("seat hold (FR5, FR11, FR15)", () => {
-  it("holds seats, fixes the price and lowers seatsLeft", async () => {
+async function request_(seats: number, flightId: number, email = "client@flightshare.test") {
+  const client = await login(email);
+  return (await client.post(`/api/flights/${flightId}/bookings`).send({ seats }).expect(201)).body;
+}
+
+describe("seat requests (FR5, FR15)", () => {
+  it("creates a pending request with a fixed price, without taking seats", async () => {
     const flight = await newFlight(4);
     const client = await login("client@flightshare.test");
     const res = await client.post(`/api/flights/${flight.id}/bookings`).send({ seats: 3 }).expect(201);
     expect(res.body).toMatchObject({
       seats: 3,
-      status: "held",
-      refundStatus: "not_required",
+      status: "pending",
       price: { amount: flight.priceCents, currency: "EUR" },
       total: { amount: flight.priceCents * 3 },
     });
-    expect((await client.get(`/api/flights/${flight.id}`).expect(200)).body.seatsLeft).toBe(1);
+    expect((await client.get(`/api/flights/${flight.id}`).expect(200)).body.seatsLeft).toBe(4);
     expect((await client.get("/api/bookings").expect(200)).body.map((b: { id: number }) => b.id)).toContain(res.body.id);
   });
 
-  it("refuses when not enough seats are left and holds nothing", async () => {
+  it("refuses a request bigger than the seats left", async () => {
     const flight = await newFlight(2);
     const client = await login("client@flightshare.test");
     const res = await client.post(`/api/flights/${flight.id}/bookings`).send({ seats: 3 }).expect(409);
     expect(res.body.error.code).toBe("SEATS_UNAVAILABLE");
     expect(await prisma.booking.count({ where: { flightId: flight.id } })).toBe(0);
-  });
-
-  it("releases the seats of an expired hold", async () => {
-    const flight = await newFlight(2);
-    const client = await login("client@flightshare.test");
-    const { body } = await client.post(`/api/flights/${flight.id}/bookings`).send({ seats: 2 }).expect(201);
-    await prisma.booking.update({ where: { id: body.id }, data: { holdExpiresAt: new Date(Date.now() - 1000) } });
-    expect((await client.get(`/api/flights/${flight.id}`).expect(200)).body.seatsLeft).toBe(2);
-    await client.post(`/api/flights/${flight.id}/bookings`).send({ seats: 2 }).expect(201);
-    expect((await prisma.booking.findUniqueOrThrow({ where: { id: body.id } })).status).toBe("expired");
   });
 
   it("refuses bad input, unknown and past flights, and other roles", async () => {
@@ -66,15 +60,55 @@ describe("seat hold (FR5, FR11, FR15)", () => {
     await pilot.post(`/api/flights/${flight.id}/bookings`).send({ seats: 1 }).expect(403);
     await request(app).get("/api/bookings").expect(401);
   });
+});
 
-  it("never sells more than 5 seats to 20 simultaneous requests (NFR4)", async () => {
-    const flight = await newFlight(5);
+describe("pilot decision and client cancellation", () => {
+  it("approves a request, then refuses an extra one beyond capacity", async () => {
+    const flight = await newFlight(3);
+    const first = await request_(2, flight.id);
+    const second = await request_(2, flight.id, "client2@flightshare.test");
+    const pilot = await login("pilot@flightshare.test");
+
+    const pending = (await pilot.get("/api/pilot/bookings?status=pending").expect(200)).body.map((b: { id: number }) => b.id);
+    expect(pending).toEqual(expect.arrayContaining([first.id, second.id]));
+
+    expect((await pilot.post(`/api/bookings/${first.id}/approve`).expect(200)).body.status).toBe("approved");
+    const res = await pilot.post(`/api/bookings/${second.id}/approve`).expect(409);
+    expect(res.body.error.code).toBe("SEATS_UNAVAILABLE");
+    expect((await prisma.booking.findUniqueOrThrow({ where: { id: second.id } })).status).toBe("pending");
+    expect((await pilot.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(1);
+
+    expect((await pilot.post(`/api/bookings/${second.id}/reject`).expect(200)).body.status).toBe("rejected");
+    await pilot.post(`/api/bookings/${second.id}/approve`).expect(409);
+  });
+
+  it("frees approved seats when the client cancels", async () => {
+    const flight = await newFlight(2);
+    const booking = await request_(2, flight.id);
+    const pilot = await login("pilot@flightshare.test");
+    await pilot.post(`/api/bookings/${booking.id}/approve`).expect(200);
     const client = await login("client@flightshare.test");
-    const results = await Promise.all(
-      Array.from({ length: 20 }, () => client.post(`/api/flights/${flight.id}/bookings`).send({ seats: 1 })),
-    );
-    expect(results.filter((r) => r.status === 201)).toHaveLength(5);
+    expect((await client.post(`/api/bookings/${booking.id}/cancel`).expect(200)).body.status).toBe("cancelled");
+    expect((await client.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(2);
+    await client.post(`/api/bookings/${booking.id}/cancel`).expect(409);
+  });
+
+  it("only lets the owner act", async () => {
+    const flight = await newFlight(2);
+    const booking = await request_(1, flight.id);
+    await (await login("pilot2@flightshare.test")).post(`/api/bookings/${booking.id}/approve`).expect(404);
+    await (await login("client2@flightshare.test")).post(`/api/bookings/${booking.id}/cancel`).expect(404);
+    await (await login("client@flightshare.test")).post(`/api/bookings/${booking.id}/approve`).expect(403);
+  });
+
+  it("never approves more than 5 seats out of 20 simultaneous approvals (NFR4)", async () => {
+    const flight = await newFlight(5);
+    const ids: number[] = [];
+    for (let i = 0; i < 20; i++) ids.push((await request_(1, flight.id)).id);
+    const pilot = await login("pilot@flightshare.test");
+    const results = await Promise.all(ids.map((id) => pilot.post(`/api/bookings/${id}/approve`)));
+    expect(results.filter((r) => r.status === 200)).toHaveLength(5);
     expect(results.filter((r) => r.status === 409)).toHaveLength(15);
-    expect((await client.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(0);
+    expect((await pilot.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(0);
   });
 });

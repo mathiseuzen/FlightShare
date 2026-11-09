@@ -80,6 +80,20 @@ export interface PublishRequest extends QuoteRequest {
   priceCents?: number;
 }
 
+export type BookingStatus = "pending" | "approved" | "rejected" | "cancelled";
+
+/** A seat request (FR5). Only approved requests take seats. `client` is only sent to the pilot. */
+export interface Booking {
+  id: number;
+  flight: { id: number; departureCode: string; destinationCode: string; departureAt: string };
+  client?: { name: string };
+  seats: number;
+  price: Money;
+  total: Money;
+  status: BookingStatus;
+  createdAt: string;
+}
+
 export interface AdminPilot {
   id: number;
   email: string;

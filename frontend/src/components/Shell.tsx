@@ -15,9 +15,15 @@ interface NavItem {
 function linksFor(user: SessionUser | null | undefined): NavItem[] {
   switch (user?.role) {
     case "client":
-      return [{ to: "/search", label: "Search", icon: "search" }];
+      return [
+        { to: "/search", label: "Search", icon: "search" },
+        { to: "/bookings", label: "My bookings", icon: "list" },
+      ];
     case "pilot":
-      return [{ to: "/pilot/aircraft", label: "My aircraft", icon: "seat" }];
+      return [
+        { to: "/pilot/aircraft", label: "My aircraft", icon: "seat" },
+        { to: "/pilot/requests", label: "Requests", icon: "list" },
+      ];
     case "admin":
       return [{ to: "/admin/licences", label: "Licence checks", icon: "shield" }];
     default:

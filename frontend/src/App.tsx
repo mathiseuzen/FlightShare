@@ -4,12 +4,14 @@ import { Shell } from "./components/Shell";
 import { AdminLicences } from "./pages/admin/AdminLicences";
 import { FlightDetail } from "./pages/client/FlightDetail";
 import { Home } from "./pages/client/Home";
+import { MyBookings } from "./pages/client/MyBookings";
 import { Results } from "./pages/client/Results";
 import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
 import { Signup } from "./pages/Signup";
 import { AircraftForm } from "./pages/pilot/AircraftForm";
+import { BookingRequests } from "./pages/pilot/BookingRequests";
 import { MyAircraft } from "./pages/pilot/MyAircraft";
 import { PublishFlight } from "./pages/pilot/PublishFlight";
 
@@ -28,6 +30,7 @@ export function App() {
         <Route element={<RequireRole roles={["client"]} />}>
           <Route path="search" element={<Home />} />
           <Route path="search/results" element={<Results />} />
+          <Route path="bookings" element={<MyBookings />} />
         </Route>
 
         <Route element={<RequireRole roles={["client", "pilot"]} />}>
@@ -38,6 +41,7 @@ export function App() {
           <Route path="pilot/aircraft" element={<MyAircraft />} />
           <Route path="pilot/aircraft/new" element={<AircraftForm />} />
           <Route path="pilot/publish" element={<PublishFlight />} />
+          <Route path="pilot/requests" element={<BookingRequests />} />
         </Route>
 
         <Route element={<RequireRole roles={["admin"]} />}>

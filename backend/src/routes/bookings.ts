@@ -1,70 +1,116 @@
 import type { Booking, Flight } from "@prisma/client";
 import { Router } from "express";
 import { requireRole } from "../auth";
-import { expireHolds, HOLD_MINUTES } from "../bookings";
+import { seatsTaken } from "../bookings";
 import { prisma } from "../db";
 import { HttpError, idParam, intField } from "../http";
 
-// Mounted on /api: it serves /flights/:id/bookings and /bookings.
+// Mounted on /api: it serves /flights/:id/bookings, /bookings and /pilot/bookings.
 export const bookingsRouter = Router();
 
-function toBookingDto(b: Booking, f: Pick<Flight, "id" | "departureCode" | "destinationCode" | "departureAt">) {
+// Request states: pending -> approved | rejected, and pending | approved -> cancelled (by the client).
+function toBookingDto(
+  b: Booking & { client?: { name: string } },
+  f: Pick<Flight, "id" | "departureCode" | "destinationCode" | "departureAt">,
+) {
   return {
     id: b.id,
     flight: { id: f.id, departureCode: f.departureCode, destinationCode: f.destinationCode, departureAt: f.departureAt.toISOString() },
+    ...(b.client && { client: { name: b.client.name } }),
     seats: b.seats,
-    price: { amount: b.priceCents, currency: b.currency }, // per passenger, fixed at booking (FR15)
+    price: { amount: b.priceCents, currency: b.currency }, // per passenger, fixed at request (FR15)
     total: { amount: b.priceCents * b.seats, currency: b.currency },
     status: b.status,
-    refundStatus: b.refundStatus,
-    holdExpiresAt: b.holdExpiresAt.toISOString(),
+    createdAt: b.createdAt.toISOString(),
   };
 }
 
-// FR5, FR11: hold seats for 15 minutes. Nothing is charged here.
+function seatsLeftOrThrow(flight: Flight, taken: number, seats: number) {
+  const left = flight.seats - taken;
+  if (seats > left) throw new HttpError(409, "SEATS_UNAVAILABLE", `Only ${left} seats left`);
+}
+
+function assertUpcoming(flight: Flight) {
+  if (flight.status !== "published" || flight.departureAt <= new Date()) {
+    throw new HttpError(422, "FLIGHT_NOT_BOOKABLE", "This flight cannot be booked");
+  }
+}
+
+// FR5: a client requests seats. Nothing is reserved until the pilot approves.
 bookingsRouter.post("/flights/:id/bookings", requireRole("client"), async (req, res) => {
   const flightId = idParam(req.params.id);
   const seats = intField(req.body, "seats", 1, 20);
+  const flight = await prisma.flight.findUnique({ where: { id: flightId } });
+  if (!flight) throw new HttpError(404, "NOT_FOUND", "Flight not found");
+  assertUpcoming(flight);
+  // Early refusal only; the binding check is at approval.
+  seatsLeftOrThrow(flight, (await seatsTaken([flightId])).get(flightId) ?? 0, seats);
 
-  const { booking, flight } = await prisma.$transaction(async (tx) => {
-    // Take SQLite's write lock first, so two requests cannot both count the same free seats (NFR4).
-    await tx.$executeRaw`UPDATE "Flight" SET "seats" = "seats" WHERE "id" = ${flightId}`;
-    const flight = await tx.flight.findUnique({ where: { id: flightId } });
-    if (!flight) throw new HttpError(404, "NOT_FOUND", "Flight not found");
-    if (flight.status !== "published" || flight.departureAt <= new Date()) {
-      throw new HttpError(422, "FLIGHT_NOT_BOOKABLE", "This flight cannot be booked");
-    }
-
-    await expireHolds(tx);
-    const taken = await tx.booking.aggregate({
-      where: { flightId, status: { in: ["held", "confirmed"] } },
-      _sum: { seats: true },
-    });
-    const left = flight.seats - (taken._sum.seats ?? 0);
-    if (seats > left) throw new HttpError(409, "SEATS_UNAVAILABLE", `Only ${left} seats left`);
-
-    const booking = await tx.booking.create({
-      data: {
-        flightId,
-        clientId: req.user!.id,
-        seats,
-        priceCents: flight.priceCents,
-        currency: flight.currency,
-        holdExpiresAt: new Date(Date.now() + HOLD_MINUTES * 60_000),
-      },
-    });
-    return { booking, flight };
+  const booking = await prisma.booking.create({
+    data: { flightId, clientId: req.user!.id, seats, priceCents: flight.priceCents, currency: flight.currency },
   });
   res.status(201).json(toBookingDto(booking, flight));
 });
 
-// FR5: the client's own bookings, newest first.
+// FR5: the client's own requests, newest first.
 bookingsRouter.get("/bookings", requireRole("client"), async (req, res) => {
-  await expireHolds();
   const bookings = await prisma.booking.findMany({
     where: { clientId: req.user!.id },
     include: { flight: true },
     orderBy: { createdAt: "desc" },
   });
   res.json(bookings.map((b) => toBookingDto(b, b.flight)));
+});
+
+// The client cancels their own pending or approved request before departure. Approved seats are freed.
+bookingsRouter.post("/bookings/:id/cancel", requireRole("client"), async (req, res) => {
+  const booking = await prisma.booking.findUnique({ where: { id: idParam(req.params.id) }, include: { flight: true } });
+  if (!booking || booking.clientId !== req.user!.id) throw new HttpError(404, "NOT_FOUND", "Booking not found");
+  if (booking.flight.departureAt <= new Date()) throw new HttpError(422, "FLIGHT_DEPARTED", "This flight has already left");
+  const { count } = await prisma.booking.updateMany({
+    where: { id: booking.id, status: { in: ["pending", "approved"] } },
+    data: { status: "cancelled" },
+  });
+  if (!count) throw new HttpError(409, "WRONG_STATUS", `This request is ${booking.status}`);
+  res.json(toBookingDto({ ...booking, status: "cancelled" }, booking.flight));
+});
+
+// Requests on the pilot's own flights, newest first. ?status=pending to filter.
+bookingsRouter.get("/pilot/bookings", requireRole("pilot"), async (req, res) => {
+  const status = typeof req.query.status === "string" ? req.query.status : undefined;
+  const bookings = await prisma.booking.findMany({
+    where: { flight: { pilotId: req.user!.id }, status },
+    include: { flight: true, client: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  res.json(bookings.map((b) => toBookingDto(b, b.flight)));
+});
+
+// The pilot decides on a pending request of one of their flights.
+async function decide(bookingId: number, pilotId: number, decision: "approved" | "rejected") {
+  return prisma.$transaction(async (tx) => {
+    // Take SQLite's write lock first, so two approvals cannot both count the same free seats (NFR4).
+    await tx.$executeRaw`UPDATE "Booking" SET "status" = "status" WHERE "id" = ${bookingId}`;
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId },
+      include: { flight: true, client: { select: { name: true } } },
+    });
+    if (!booking || booking.flight.pilotId !== pilotId) throw new HttpError(404, "NOT_FOUND", "Booking not found");
+    if (booking.status !== "pending") throw new HttpError(409, "WRONG_STATUS", `This request is already ${booking.status}`);
+    if (decision === "approved") {
+      assertUpcoming(booking.flight);
+      // Seats are counted in the same transaction as the approval, so the flight is never overbooked.
+      seatsLeftOrThrow(booking.flight, (await seatsTaken([booking.flightId], tx)).get(booking.flightId) ?? 0, booking.seats);
+    }
+    const updated = await tx.booking.update({ where: { id: bookingId }, data: { status: decision } });
+    return toBookingDto({ ...updated, client: booking.client }, booking.flight);
+  });
+}
+
+bookingsRouter.post("/bookings/:id/approve", requireRole("pilot"), async (req, res) => {
+  res.json(await decide(idParam(req.params.id), req.user!.id, "approved"));
+});
+
+bookingsRouter.post("/bookings/:id/reject", requireRole("pilot"), async (req, res) => {
+  res.json(await decide(idParam(req.params.id), req.user!.id, "rejected"));
 });

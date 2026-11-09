@@ -73,7 +73,7 @@ model Flight {
   @@index([destinationCode, departureAt])
 }
 
-// FR5, FR11, FR15: seats a client holds (15 minutes) then confirms after payment.
+// FR5, FR15: a client requests seats, the pilot approves or rejects. Only approved seats count against capacity.
 model Booking {
   id            Int      @id @default(autoincrement())
   flight        Flight   @relation(fields: [flightId], references: [id])
@@ -83,9 +83,8 @@ model Booking {
   seats         Int
   priceCents    Int // per passenger, fixed at booking (FR15)
   currency      String
-  status        String   @default("held") // held | confirmed | expired | cancelled
+  status        String   @default("pending") // pending | approved | rejected | cancelled
   refundStatus  String   @default("not_required") // not_required | pending | refunded | failed (FR14)
-  holdExpiresAt DateTime
   createdAt     DateTime @default(now())
 
   @@index([flightId, status])

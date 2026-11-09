@@ -1,4 +1,4 @@
-import type { LicenceStatus } from "../api/types";
+import type { BookingStatus, LicenceStatus } from "../api/types";
 import type { FlightState } from "../lib/format";
 import { Icon, type IconName, type Tone } from "./ui";
 
@@ -38,4 +38,15 @@ const FLIGHT: Record<FlightState, BadgeProps> = {
 
 export function FlightBadge({ state }: { state: FlightState }) {
   return <Badge {...FLIGHT[state]} />;
+}
+
+const BOOKING: Record<BookingStatus, BadgeProps> = {
+  pending: { tone: "warning", icon: "clock", children: "Waiting for the pilot" },
+  approved: { tone: "success", icon: "check", children: "Approved" },
+  rejected: { tone: "danger", icon: "x", children: "Rejected" },
+  cancelled: { tone: "neutral", icon: "x", children: "Cancelled" },
+};
+
+export function BookingBadge({ status }: { status: BookingStatus }) {
+  return <Badge {...BOOKING[status]} />;
 }

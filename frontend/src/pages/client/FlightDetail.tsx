@@ -1,21 +1,42 @@
-import { Suspense, lazy } from "react";
-import { useParams } from "react-router-dom";
+import { Suspense, lazy, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
 import { homeFor, useAuth } from "../../auth/AuthContext";
 import { Flash } from "../../components/Flash";
+import { SelectField } from "../../components/forms";
 import { PriceBlock } from "../../components/PriceBlock";
 import { FlightBadge } from "../../components/StatusBadge";
-import { BackLink, ErrorState, ListSkeleton, Spinner } from "../../components/ui";
+import { Banner, BackLink, ErrorState, ListSkeleton, Spinner } from "../../components/ui";
 import { flightState, formatDateLong, formatTime, seatsLabel, shortName } from "../../lib/format";
 import { useAsync, useDocumentTitle } from "../../lib/hooks";
 
 const RouteMap = lazy(() => import("../../components/RouteMap"));
 
-/** S12: flight detail (FR7): route, date, aircraft, pilot, seats left and price per passenger. */
+/** S12: flight detail (FR7) and seat request (FR5): the client asks, the pilot approves later. */
 export function FlightDetail() {
   const id = Number(useParams().id);
   const { user } = useAuth();
   const { data: flight, error, loading, reload } = useAsync(() => api.flight(id), [id]);
+  const navigate = useNavigate();
+  const [seats, setSeats] = useState("1");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  async function requestSeats() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await api.requestSeats(id, Number(seats));
+      navigate("/bookings", { state: { flash: "Request sent. The pilot will approve or reject it." } });
+    } catch (e) {
+      const err = toApiError(e);
+      setProblem(err.status === 0 ? "Cannot reach the server. Try again." : err.message);
+      if (err.code === "SEATS_UNAVAILABLE") reload();
+    } finally {
+      setBusy(false);
+    }
+  }
   // Airport positions for the map. The map is a bonus: if they cannot be loaded, it is left out.
   const { data: points } = useAsync(
     async () => {
@@ -105,6 +126,32 @@ export function FlightDetail() {
         <PriceBlock pricePerPassenger={flight.price} />
         <p className="muted">The price is the cost of the flight split between the passengers and the pilot.</p>
       </section>
+      {user?.role === "client" && state === "upcoming" && (
+        <section className="card stack" aria-labelledby="request-h">
+          <h2 id="request-h">Request seats</h2>
+          {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
+          {flight.seatsLeft > 0 ? (
+            <>
+              <SelectField
+                id="seats"
+                label="Passengers"
+                value={seats}
+                onChange={setSeats}
+                options={Array.from({ length: flight.seatsLeft }, (_, i) => ({ value: String(i + 1), label: seatsLabel(i + 1) }))}
+              />
+              <PriceBlock pricePerPassenger={flight.price} seats={Number(seats)} />
+              <p className="muted">Nothing is charged. Your seats are kept only once the pilot approves.</p>
+              <div className="card-actions">
+                <button type="button" className="btn btn-primary" disabled={busy} onClick={requestSeats}>
+                  {busy ? "Sending…" : "Send request"}
+                </button>
+              </div>
+            </>
+          ) : (
+            <p>This flight is full.</p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

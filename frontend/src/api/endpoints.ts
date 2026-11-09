@@ -1,11 +1,13 @@
 // Every call the front-end makes, in one place. Only the routes the back-end serves today
-// (docs/api-reference.md, 16 routes). A feature whose route does not exist yet has no screen.
+// (docs/api-reference.md). A feature whose route does not exist yet has no screen.
 
 import { query, request } from "./client";
 import type {
   AdminPilot,
   Aircraft,
   Airport,
+  Booking,
+  BookingStatus,
   Flight,
   LicenceStatus,
   NearestAirport,
@@ -50,6 +52,13 @@ export const api = {
   flight: (id: number) => request<Flight>("GET", `/api/flights/${id}`),
   quote: (body: QuoteRequest) => request<Quote>("POST", "/api/flights/quote", body),
   publishFlight: (body: PublishRequest) => request<Flight>("POST", "/api/flights", body),
+
+  // ---- Seat requests ----
+  requestSeats: (flightId: number, seats: number) => request<Booking>("POST", `/api/flights/${flightId}/bookings`, { seats }),
+  myBookings: () => request<Booking[]>("GET", "/api/bookings"),
+  cancelBooking: (id: number) => request<Booking>("POST", `/api/bookings/${id}/cancel`),
+  pilotBookings: (status?: BookingStatus) => request<Booking[]>("GET", `/api/pilot/bookings${query({ status })}`),
+  decideBooking: (id: number, decision: "approve" | "reject") => request<Booking>("POST", `/api/bookings/${id}/${decision}`),
 
   // ---- Admin ----
   adminPilots: (status?: LicenceStatus) => request<AdminPilot[]>("GET", `/api/admin/pilots${query({ status })}`),
