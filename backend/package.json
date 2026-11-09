@@ -11,6 +11,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
+    "db:simulate": "tsx prisma/simulate-flights.ts",
     "test": "vitest run"
   },
   "prisma": {
