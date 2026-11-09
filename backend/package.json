@@ -13,6 +13,7 @@
     "db:studio": "prisma studio",
     "db:simulate": "tsx prisma/simulate-flights.ts",
     "db:fill": "tsx prisma/fill-flights.ts",
+    "db:spread": "tsx prisma/spread-simulation.ts",
     "test": "vitest run"
   },
   "prisma": {
