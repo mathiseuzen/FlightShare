@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { Router } from "express";
 import { requireRole, requireVerifiedLicence } from "../auth";
-import { seatsTaken } from "../bookings";
+import { seatsTaken, takenSeatNumbers } from "../bookings";
 import { prisma } from "../db";
 import { airportCodeField, dateField, HttpError, idParam, intField } from "../http";
 import { distanceKm, fuelPriceCentsPerLitre, priceRange, suggestPriceCents } from "../pricing";
@@ -81,10 +81,12 @@ flightsRouter.get("/", async (req, res) => {
   res.json(flights.map((f) => toFlightDto(f, taken.get(f.id))));
 });
 
+// takenSeats: seat numbers already taken on the plan, for the seat map.
 flightsRouter.get("/:id", requireRole(), async (req, res) => {
   const flight = await prisma.flight.findUnique({ where: { id: idParam(req.params.id) }, include: flightInclude });
   if (!flight) throw new HttpError(404, "NOT_FOUND", "Flight not found");
-  res.json(toFlightDto(flight, (await seatsTaken([flight.id])).get(flight.id)));
+  const takenSeats = [...(await takenSeatNumbers(flight.id))].sort((a, b) => a - b);
+  res.json({ ...toFlightDto(flight, (await seatsTaken([flight.id])).get(flight.id)), takenSeats });
 });
 
 // FR4: the publishing form shows the suggested price and the allowed range before the pilot submits.

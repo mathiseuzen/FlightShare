@@ -12,3 +12,16 @@ export async function seatsTaken(flightIds: number[], db: Db = prisma): Promise<
   });
   return new Map(rows.map((r) => [r.flightId, r._sum.seats ?? 0]));
 }
+
+// Seat numbers taken on the plan by approved and paid requests (FR5). Legacy requests without numbers take no number.
+export async function takenSeatNumbers(flightId: number, db: Db = prisma): Promise<Set<number>> {
+  const rows = await db.booking.findMany({
+    where: { flightId, status: { in: ["approved", "paid"] }, seatNumbers: { not: null } },
+    select: { seatNumbers: true },
+  });
+  return new Set(rows.flatMap((r) => parseSeatNumbers(r.seatNumbers)));
+}
+
+export function parseSeatNumbers(value: string | null): number[] {
+  return value ? value.split(",").map(Number) : [];
+}

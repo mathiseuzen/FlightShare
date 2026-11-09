@@ -87,6 +87,7 @@ model Booking {
   stripeSessionId       String? // Checkout session of the last payment attempt
   stripePaymentIntentId String? // set when the payment succeeds, needed for a refund
   paymentAttempts       Int     @default(0) // FR13: at most 3 attempts
+  seatNumbers          String? // seats chosen on the plan, e.g. "2,3" (FR5). Null for requests made before the seat plan.
   refundStatus  String   @default("not_required") // not_required | pending | refunded | failed (FR14)
   createdAt     DateTime @default(now())
 

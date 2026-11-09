@@ -112,3 +112,43 @@ describe("pilot decision and client cancellation", () => {
     expect((await pilot.get(`/api/flights/${flight.id}`)).body.seatsLeft).toBe(0);
   });
 });
+
+describe("seat plan (FR5)", () => {
+  it("keeps the seats the client picked and shows them as taken once approved", async () => {
+    const flight = await newFlight(4);
+    const client = await login("client@flightshare.test");
+    const res = await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [3, 1] }).expect(201);
+    expect(res.body.seatNumbers).toEqual([1, 3]);
+    expect(res.body.seats).toBe(2);
+    const pilot = await login("pilot@flightshare.test");
+    await pilot.post(`/api/bookings/${res.body.id}/approve`).expect(200);
+    expect((await client.get(`/api/flights/${flight.id}`)).body.takenSeats).toEqual([1, 3]);
+  });
+
+  it("refuses a seat that is already taken, out of range, or chosen twice", async () => {
+    const flight = await newFlight(3);
+    const client = await login("client@flightshare.test");
+    const first = await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [1] }).expect(201);
+    await (await login("pilot@flightshare.test")).post(`/api/bookings/${first.body.id}/approve`).expect(200);
+    const taken = await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [1, 2] }).expect(409);
+    expect(taken.body.error.code).toBe("SEAT_TAKEN");
+    await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [9] }).expect(400);
+    await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [2, 2] }).expect(400);
+  });
+
+  it("never approves two requests for the same seat", async () => {
+    const flight = await newFlight(3);
+    const a = await request_(1, flight.id);
+    const b = await request_(1, flight.id, "client2@flightshare.test");
+    const client = await login("client@flightshare.test");
+    const pickA = await client.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [2] }).expect(201);
+    const clientTwo = await login("client2@flightshare.test");
+    const pickB = await clientTwo.post(`/api/flights/${flight.id}/bookings`).send({ seatNumbers: [2] }).expect(201);
+    const pilot = await login("pilot@flightshare.test");
+    await pilot.post(`/api/bookings/${pickA.body.id}/approve`).expect(200);
+    const second = await pilot.post(`/api/bookings/${pickB.body.id}/approve`).expect(409);
+    expect(second.body.error.code).toBe("SEAT_TAKEN");
+    expect(a.id).toBeDefined();
+    expect(b.id).toBeDefined();
+  });
+});
