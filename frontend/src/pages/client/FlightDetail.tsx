@@ -1,11 +1,11 @@
 import { Suspense, lazy, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { toApiError } from "../../api/client";
 import { api } from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
 import { Flash } from "../../components/Flash";
-import { SelectField } from "../../components/forms";
 import { PriceBlock } from "../../components/PriceBlock";
+import { SeatPlan } from "../../components/SeatPlan";
 import { FlightBadge } from "../../components/StatusBadge";
 import { BackButton, Banner, ErrorState, Icon, ListSkeleton, Spinner } from "../../components/ui";
 import { flightState, formatDateLong, formatTime, seatsLabel, shortName } from "../../lib/format";
@@ -19,22 +19,23 @@ export function FlightDetail() {
   const { user } = useAuth();
   const { data: flight, error, loading, reload } = useAsync(() => api.flight(id), [id]);
   const navigate = useNavigate();
-  // The passengers asked in the search come with the link (FlightCard).
-  const asked = Number(useSearchParams()[0].get("passengers") ?? "1");
-  const [seats, setSeats] = useState(String(Number.isInteger(asked) && asked > 1 ? asked : 1));
+  const [selected, setSelected] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  async function requestSeats(n: number) {
+  async function requestSeats(seatNumbers: number[]) {
     setBusy(true);
     setProblem(null);
     try {
-      await api.requestSeats(id, n);
+      await api.requestSeats(id, seatNumbers);
       navigate("/bookings", { state: { flash: "Request sent. The pilot will approve or reject it." } });
     } catch (e) {
       const err = toApiError(e);
       setProblem(err.status === 0 ? "Cannot reach the server. Try again." : err.message);
-      if (err.code === "SEATS_UNAVAILABLE") reload();
+      if (err.code === "SEATS_UNAVAILABLE" || err.code === "SEAT_TAKEN") {
+        setSelected([]);
+        reload();
+      }
     } finally {
       setBusy(false);
     }
@@ -61,7 +62,7 @@ export function FlightDetail() {
   const state = flightState(flight);
 
   const place = (a: typeof flight.departure) => `${a.name}${a.city !== a.name ? `, ${a.city}` : ""}`;
-  const seatsValue = Math.min(Number(seats), flight.seatsLeft) || 1;
+  const toggle = (n: number) => setSelected((s) => (s.includes(n) ? s.filter((x) => x !== n) : s.length < flight.seatsLeft ? [...s, n] : s));
 
   return (
     <div className="page">
@@ -147,15 +148,9 @@ export function FlightDetail() {
               {problem && <Banner tone="danger" role="alert">{problem}</Banner>}
               {flight.seatsLeft > 0 ? (
                 <>
-                  <SelectField
-                    id="seats"
-                    label="Passengers"
-                    value={String(seatsValue)}
-                    onChange={setSeats}
-                    options={Array.from({ length: flight.seatsLeft }, (_, i) => ({ value: String(i + 1), label: seatsLabel(i + 1) }))}
-                  />
-                  <PriceBlock pricePerPassenger={flight.price} seats={seatsValue} />
-                  <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy} aria-busy={busy} onClick={() => requestSeats(seatsValue)}>
+                  <SeatPlan capacity={flight.seats} taken={flight.takenSeats ?? []} selected={selected} onToggle={toggle} onSelect={setSelected} maxSelectable={flight.seatsLeft} />
+                  <PriceBlock pricePerPassenger={flight.price} seats={selected.length || 1} />
+                  <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy || selected.length === 0} aria-busy={busy} onClick={() => requestSeats(selected)}>
                     {busy && <Spinner label="Sending" />} Send request
                   </button>
                   <p className="hint">Nothing is charged. Your seats are kept only once the pilot approves.</p>

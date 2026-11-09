@@ -107,7 +107,7 @@ export function BookingRequests() {
                   <dt>
                     <Icon name="users" size={16} /> Seats
                   </dt>
-                  <dd className="num">{seatsLabel(b.seats)}</dd>
+                  <dd className="num">{b.seatNumbers.length > 0 ? `Seats ${b.seatNumbers.join(", ")}` : seatsLabel(b.seats)}</dd>
                 </div>
                 <div>
                   <dt>Total</dt>

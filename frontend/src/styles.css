@@ -2529,3 +2529,42 @@ details > summary {
     background: Highlight;
   }
 }
+
+/* Seat plan (S12): cinema-style map, rows of 4 with an aisle after seat 2. */
+.seatplan { display: grid; gap: 12px; }
+.seatplan-frame {
+  overflow-x: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.seatplan-nose {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin: 0 0 12px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-strong);
+  color: var(--text-muted); font-size: 0.8125rem;
+}
+.seatplan-rows { display: grid; gap: 8px; justify-content: center; width: max-content; min-width: 100%; justify-items: center; }
+.seat-row { display: flex; gap: 8px; }
+.seat-aisle { width: 24px; flex: none; }
+.seat {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; min-height: 44px; padding: 0;
+  font: inherit; font-weight: 600; font-size: 0.875rem; color: var(--text);
+  background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-field);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.seat-free:hover:not(:disabled) { border-color: var(--primary); background: var(--info-bg); }
+.seat-selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+.seat-selected:hover { background: var(--primary-dark); }
+.seat-taken { background: var(--neutral-bg); border-color: var(--border); color: var(--text-muted); cursor: not-allowed; }
+.seat-limit { opacity: 0.5; cursor: not-allowed; }
+.seat-key { min-width: 28px; min-height: 28px; cursor: default; }
+.seat-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+.seat-legend li { display: flex; align-items: center; gap: 6px; }
+.seatplan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.seatplan-bar p { margin: 0; }
+.seatplan-actions { display: flex; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .seat { transition: none; } }

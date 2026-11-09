@@ -56,6 +56,8 @@ export interface Flight {
   pilot: { name: string };
   seats: number;
   seatsLeft: number;
+  /** Only on the detail: seat numbers already taken. */
+  takenSeats?: number[];
   distanceKm: number;
   price: Money;
   status: FlightStatus;
@@ -88,6 +90,7 @@ export interface Booking {
   flight: { id: number; departureCode: string; destinationCode: string; departureAt: string };
   client?: { name: string };
   seats: number;
+  seatNumbers: number[];
   price: Money;
   total: Money;
   status: BookingStatus;

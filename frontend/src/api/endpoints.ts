@@ -54,7 +54,7 @@ export const api = {
   publishFlight: (body: PublishRequest) => request<Flight>("POST", "/api/flights", body),
 
   // ---- Seat requests ----
-  requestSeats: (flightId: number, seats: number) => request<Booking>("POST", `/api/flights/${flightId}/bookings`, { seats }),
+  requestSeats: (flightId: number, seatNumbers: number[]) => request<Booking>("POST", `/api/flights/${flightId}/bookings`, { seatNumbers }),
   myBookings: () => request<Booking[]>("GET", "/api/bookings"),
   cancelBooking: (id: number) => request<Booking>("POST", `/api/bookings/${id}/cancel`),
   startPayment: (id: number) => request<{ url: string }>("POST", `/api/bookings/${id}/payment`),
