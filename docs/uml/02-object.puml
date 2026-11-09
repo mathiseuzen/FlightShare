@@ -1,5 +1,5 @@
 @startuml 02-object
-title FlightShare - Object diagram (snapshot: 12 Nov 2026, 10:05 UTC)
+title FlightShare - Object diagram (snapshot)
 skinparam shadowing false
 
 object "pilot1 : Pilot" as pilot1 {

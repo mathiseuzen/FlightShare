@@ -32,7 +32,7 @@ Design decisions:
 
 ![Object diagram](02-object.png)
 
-A snapshot on 12 November 2026 at 10:05: pilot Paul flies his Robin DR400 F-GDEM from Toussus-le-Noble (LFPN) to Nice (LFMN), and Claire holds 2 of the 3 seats. The values come from the seed data (689 km, 7947 cents per passenger). Each object is an instance of a class of diagram 1. The two held seats explain `seatsLeft() = 1`, and the payment is authorized but not captured, because the booking is still *held* (diagram 8).
+A snapshot: pilot Paul flies his Robin DR400 F-GDEM from Toussus-le-Noble (LFPN) to Nice (LFMN), and Claire holds 2 of the 3 seats. The values come from the seed data (689 km, 7947 cents per passenger). Each object is an instance of a class of diagram 1. The two held seats explain `seatsLeft() = 1`, and the payment is authorized but not captured, because the booking is still *held* (diagram 8).
 
 ## 3. Component diagram
 
