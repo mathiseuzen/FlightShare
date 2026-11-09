@@ -72,7 +72,7 @@ export function Login() {
           {busy && <Spinner label="Logging in" />} Log in
         </button>
         <p className="auth-switch">
-          New to FlightShare? <Link to="/signup">Create an account</Link>
+          New to FlightShare? <Link to="/signup" state={state.from ? { from: state.from } : undefined}>Create an account</Link>
         </p>
 
         {import.meta.env.DEV && (

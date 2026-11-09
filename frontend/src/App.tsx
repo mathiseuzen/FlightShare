@@ -28,8 +28,10 @@ export function App() {
         <Route path="signup" element={<Signup />} />
 
         {/* Searching is public (airports and flights lists need no login). Booking is not. */}
-        <Route path="search" element={<Home />} />
-        <Route path="search/results" element={<Results />} />
+        <Route element={<RequireRole roles={["client"]} />}>
+          <Route path="search" element={<Home />} />
+          <Route path="search/results" element={<Results />} />
+        </Route>
 
         <Route element={<RequireRole roles={["client"]} />}>
           <Route path="bookings" element={<MyBookings />} />

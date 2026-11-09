@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import type { SignupBody } from "../api/endpoints";
 import { homeFor, useAuth } from "../auth/AuthContext";
@@ -18,6 +18,8 @@ export function Signup() {
   const { user, signup } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  // Where to go after signing up as a client: the page the visitor was sent from (e.g. a search).
+  const returnTo = (useLocation().state as { from?: string } | null)?.from;
   const [role, setRole] = useState<Role>(params.get("role") === "pilot" ? "pilot" : "client");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -68,7 +70,7 @@ export function Signup() {
     setBusy(true);
     try {
       const u = await signup(body);
-      navigate(homeFor(u.role), { replace: true, state: { flash: role === "pilot" ? "Account created. Your licence is pending until it is verified." : "Account created. Welcome!" } });
+      navigate(returnTo && u.role === "client" ? returnTo : homeFor(u.role), { replace: true, state: { flash: role === "pilot" ? "Account created. Your licence is pending until it is verified." : "Account created. Welcome!" } });
     } catch (err) {
       const apiErr = err as ApiError;
       let issue: FormIssue;
