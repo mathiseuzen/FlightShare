@@ -12,7 +12,8 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, 
 // FR8: search airports by code, name or city, as the user types. Each word must start a word of the airport.
 // Exact city or code first, then names starting with the query.
 // shortcut: all airports are read and filtered in memory, fine for about 500 rows, add an indexed search column above a few thousand.
-airportsRouter.get("/", requireRole(), async (req, res) => {
+// FR3, FR8: public, so a visitor can search before logging in.
+airportsRouter.get("/", async (req, res) => {
   const airports = await prisma.airport.findMany({ orderBy: { name: "asc" } });
   const q = typeof req.query.q === "string" ? fold(req.query.q) : "";
   if (!q) return res.json(airports.slice(0, 20));

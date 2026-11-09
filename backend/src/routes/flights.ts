@@ -67,7 +67,8 @@ async function quote(pilotId: number, body: unknown) {
 }
 
 // FR3: search by destination, optionally from a departure airport. Only future, published flights.
-flightsRouter.get("/", requireRole(), async (req, res) => {
+// FR3: public, so a visitor sees the results before logging in. Booking still needs a login.
+flightsRouter.get("/", async (req, res) => {
   const destinationCode = airportCodeField(req.query, "destination");
   const departureCode = req.query.departure === undefined ? undefined : airportCodeField(req.query, "departure");
   const flights = await prisma.flight.findMany({

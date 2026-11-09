@@ -16,9 +16,10 @@ beforeAll(() => seed(prisma));
 afterAll(() => prisma.$disconnect());
 
 describe("login and roles (FR6)", () => {
-  it("refuses a request without login", async () => {
-    const res = await request(app).get("/api/flights?destination=LFMN").expect(401);
-    expect(res.body.error.code).toBe("NOT_LOGGED_IN");
+  it("lets a visitor search without login (FR3), but not book or publish", async () => {
+    await request(app).get("/api/flights?destination=LFMN").expect(200);
+    await request(app).get("/api/airports?q=Paris").expect(200);
+    await request(app).post("/api/flights").send({}).expect(401);
   });
 
   it("refuses a wrong password", async () => {
