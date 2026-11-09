@@ -45,6 +45,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Page scrollbar hidden on purpose; scrolling still works. Inner scroll areas keep theirs. */
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -1207,6 +1213,110 @@ select:disabled {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+}
+.landing {
+  max-width: var(--content-max);
+  gap: 40px;
+}
+.hero-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: center;
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hero-art {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  justify-self: center;
+}
+@media (min-width: 800px) {
+  .hero-top {
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 32px;
+  }
+  .hero h1 {
+    font-size: 48px;
+  }
+  .hero-art {
+    max-width: 420px;
+  }
+}
+.benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.benefit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.strip-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px 0 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  color: var(--primary);
+}
+.strip-item span:last-child {
+  color: var(--text);
+}
+.strip-n {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+}
+.pilot-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  background: var(--promo-bg);
+  color: var(--promo);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.pilot-cta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 56ch;
+}
+.end-cta {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
 }
 .step {
   display: flex;
