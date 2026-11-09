@@ -79,17 +79,11 @@ export function Landing() {
       <SearchDock
         hint={
           <p className="hint">
-            You will be asked to log in to see the flights. New here? <Link to="/signup">Create an account</Link>.
+            Search is open to everyone. You log in when you want to request seats. New here? <Link to="/signup">Create an account</Link>.
           </p>
         }
       >
-        <SearchBar
-          loggedIn={false}
-          onSubmit={(v) => {
-            // Every feature needs a login (FR6): the search waits for the login, then continues.
-            navigate("/login", { state: { from: `/search/results?${searchToParams(v).toString()}`, reason: "search" } });
-          }}
-        />
+        <SearchBar loggedIn={false} onSubmit={(v) => navigate(`/search/results?${searchToParams(v).toString()}`)} />
       </SearchDock>
 
       <section aria-label="Why FlightShare">
@@ -109,7 +103,7 @@ export function Landing() {
       <section className="section" aria-labelledby="routes-h">
         <div className="section-head">
           <h2 id="routes-h">Popular destinations</h2>
-          <p className="muted">Routes to explore. These are not live flights: you see the flights on offer after you log in.</p>
+          <p className="muted">Routes to explore. Pick one to see the flights on offer.</p>
         </div>
         <ul className="dest-grid">
           {ROUTES.map(({ from, to, scene }) => {
@@ -122,8 +116,7 @@ export function Landing() {
                   scene={scene}
                   title={`${from.city} to ${to.city}`}
                   detail={`${from.code} to ${to.code}, ${km} km direct`}
-                  to="/login"
-                  state={{ from: `/search/results?${params.toString()}`, reason: "search" }}
+                  to={`/search/results?${params.toString()}`}
                 />
               </li>
             );

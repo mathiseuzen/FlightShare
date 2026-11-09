@@ -4,6 +4,7 @@ import { api } from "../api/endpoints";
 import { LocationError, getPosition, locationWasDenied } from "../lib/geo";
 import { todayInput } from "../lib/format";
 import { AirportField, airportFromAirport, airportFromCode, emptyAirport, type AirportValue } from "./AirportField";
+import { DatePicker } from "./DatePicker";
 import { ErrorSummary, TextField, type FormIssue } from "./forms";
 import { Icon } from "./ui";
 
@@ -42,7 +43,7 @@ export function paramsToSearch(p: URLSearchParams): SearchValues {
 interface SearchBarProps {
   initial?: SearchValues;
   onSubmit: (v: SearchValues) => void;
-  /** Logged-out visitors (S01) can fill the bar, but suggestions and location need a login. */
+  /** Everyone can search; "Use my location" needs a login (nearest airport route). */
   loggedIn: boolean;
   /** Show the "include nearby airports" option (S10). */
   showNearby?: boolean;
@@ -118,9 +119,7 @@ export function SearchBar({ initial = emptySearch, onSubmit, loggedIn, showNearb
           label="From"
           value={values.from}
           onChange={(v) => set("from", v)}
-          suggest={loggedIn}
           error={issueFor("search-from")}
-          placeholder={loggedIn ? "Airport, city or code" : "Code, for example LFPG"}
         >
           {loggedIn && !denied && (
             <button type="button" className="btn btn-link" onClick={useMyLocation} disabled={locating}>
@@ -138,14 +137,11 @@ export function SearchBar({ initial = emptySearch, onSubmit, loggedIn, showNearb
           label="To"
           value={values.to}
           onChange={(v) => set("to", v)}
-          suggest={loggedIn}
           error={issueFor("search-to")}
-          placeholder={loggedIn ? "Airport, city or code" : "Code, for example LFMN"}
         />
-        <TextField
+        <DatePicker
           id="search-date"
           label="Date (optional)"
-          type="date"
           value={values.date}
           onChange={(v) => set("date", v)}
           min={todayInput()}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 import { airportFromCode } from "../../components/AirportField";
 import { Flash } from "../../components/Flash";
 import { SearchBar, emptySearch, paramsToSearch, searchToParams, type SearchValues } from "../../components/SearchBar";
@@ -17,6 +18,7 @@ const POPULAR = [
 /** S10: home of a client. The search bar is the main element. */
 export function Home() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [params] = useSearchParams();
   const [fill, setFill] = useState<SearchValues | null>(null);
   useDocumentTitle("Search flights");
@@ -29,7 +31,7 @@ export function Home() {
       <section className="hero" aria-labelledby="hero-h">
         <h1 id="hero-h">Where do you want to fly?</h1>
         <SearchBar
-          loggedIn
+          loggedIn={Boolean(user)}
           showNearby
           initial={initial}
           fillSignal={fill}

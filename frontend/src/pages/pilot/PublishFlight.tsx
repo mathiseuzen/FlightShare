@@ -5,6 +5,7 @@ import { api } from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
 import { AirportField, emptyAirport, type AirportValue } from "../../components/AirportField";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
+import { DatePicker } from "../../components/DatePicker";
 import { ErrorSummary, SelectField, TextField, type FormIssue } from "../../components/forms";
 import { Banner, ErrorState, Icon, ListSkeleton, PageHeader, Spinner } from "../../components/ui";
 import { centsToInput, formatDate, formatMoney, formatTime, parseAmountToCents, priceRangeError, todayInput } from "../../lib/format";
@@ -152,7 +153,7 @@ export function PublishFlight() {
         <AirportField id="pf-to" label="To" value={to} onChange={setTo} error={issueFor("pf-to")} />
 
         <div className="grid-2">
-          <TextField id="pf-date" label="Date" type="date" value={date} onChange={setDate} min={todayInput()} error={issueFor("pf-date")} />
+          <DatePicker id="pf-date" label="Date" value={date} onChange={setDate} min={todayInput()} error={issueFor("pf-date")} />
           <TextField id="pf-time" label="Departure time" type="time" value={time} onChange={setTime} error={issueFor("pf-time")} />
         </div>
 

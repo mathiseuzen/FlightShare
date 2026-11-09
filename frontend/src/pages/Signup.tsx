@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import type { SignupBody } from "../api/endpoints";
 import { homeFor, useAuth } from "../auth/AuthContext";
+import { DatePicker } from "../components/DatePicker";
 import { ErrorSummary, SelectField, TextField, type FormIssue } from "../components/forms";
 import { Banner, Icon, Spinner } from "../components/ui";
 import { todayInput } from "../lib/format";
@@ -146,10 +147,9 @@ export function Signup() {
               maxLength={30}
             />
             <SelectField id="su-type" label="Licence type" value={licenceType} onChange={setLicenceType} options={LICENCE_TYPES} />
-            <TextField
+            <DatePicker
               id="su-expiry"
               label="Licence expiry date"
-              type="date"
               value={licenceExpiresAt}
               onChange={setLicenceExpiresAt}
               min={todayInput()}

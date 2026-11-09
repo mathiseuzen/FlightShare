@@ -62,10 +62,11 @@ export function SearchDock({ children, hint }: { children: ReactNode; hint?: Rea
   useEffect(() => {
     if (!docked || !open) return;
     const onDown = (e: PointerEvent) => {
-      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+      // The date picker lives in a portal outside the dock: a click in it is not a click away.
+      if (!wrap.current?.contains(e.target as Node) && !(e.target as Element).closest?.(".dp-layer")) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector(".dp-layer")) {
         setOpen(false);
         pill.current?.focus();
       }

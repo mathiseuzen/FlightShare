@@ -4,6 +4,7 @@ import type { Airport } from "../api/types";
 import { useDebounced } from "../lib/hooks";
 import { isIcaoCode } from "../lib/format";
 import { FieldShell } from "./forms";
+import { Icon } from "./ui";
 
 export interface AirportValue {
   /** ICAO code once known, otherwise an empty string. */
@@ -16,19 +17,20 @@ export const emptyAirport: AirportValue = { code: "", text: "" };
 
 export const airportFromCode = (code: string): AirportValue => (code ? { code: code.toUpperCase(), text: code.toUpperCase() } : emptyAirport);
 
-export const airportFromAirport = (a: Pick<Airport, "code" | "name">): AirportValue => ({
+/** "Paris - Toussus-le-Noble (LFPN)": city first, then the airport and its code. */
+export const airportFromAirport = (a: Pick<Airport, "code" | "name" | "city">): AirportValue => ({
   code: a.code,
-  text: `${a.code} - ${a.name}`,
+  text: `${a.city && a.city !== a.name ? `${a.city} - ` : ""}${a.name} (${a.code})`,
 });
 
-const isChosenText = (v: AirportValue) => v.code !== "" && v.text.startsWith(v.code + " - ");
+const isChosenText = (v: AirportValue) => v.code !== "" && v.text.endsWith(`(${v.code})`);
 
 interface AirportFieldProps {
   id: string;
   label: string;
   value: AirportValue;
   onChange: (v: AirportValue) => void;
-  /** Suggestions need a login (the airports route is for logged-in users). Without them, type a 4-letter code. */
+  /** Suggestions come from the public airports route. Set false to only accept a typed 4-letter code. */
   suggest?: boolean;
   error?: string | null;
   hint?: ReactNode;
@@ -68,6 +70,11 @@ export function AirportField({ id, label, value, onChange, suggest = true, error
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, suggest]);
+
+  // Keep the option moved to by the arrow keys in view.
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${id}-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, id]);
 
   function choose(a: Airport) {
     onChange(airportFromAirport(a));
@@ -145,8 +152,14 @@ export function AirportField({ id, label, value, onChange, suggest = true, error
                       choose(o);
                     }}
                   >
-                    <strong>{o.code}</strong> {o.name}
-                    {o.city && o.city !== o.name ? <span className="muted"> · {o.city}</span> : null}
+                    <span className="opt-icon" aria-hidden="true">
+                      <Icon name="pin" size={16} />
+                    </span>
+                    <span className="opt-text">
+                      <span className="opt-city">{o.city && o.city !== o.name ? o.city : o.name}</span>
+                      {o.city && o.city !== o.name ? <span className="opt-name">{o.name}</span> : null}
+                    </span>
+                    <span className="opt-code">{o.code}</span>
                   </li>
                 ))}
               </ul>

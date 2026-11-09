@@ -8,7 +8,6 @@ import { useDocumentTitle } from "../lib/hooks";
 
 interface LocationState {
   from?: string;
-  reason?: string;
 }
 
 const DEMO = [
@@ -65,7 +64,7 @@ export function Login() {
           <p className="muted">Welcome back. One login for clients, pilots and admins.</p>
         </div>
         {sessionExpired && <Banner tone="warning" role="alert">Your session ended. Log in again to continue.</Banner>}
-        {state.reason === "search" && <Banner tone="info">Log in to see the flights for your search.</Banner>}
+        {state.from && <Banner tone="info">Log in to continue. You will come back to the page you were on.</Banner>}
         <ErrorSummary issues={issues} signal={signal} />
         <TextField id="login-email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
         <TextField id="login-password" label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />

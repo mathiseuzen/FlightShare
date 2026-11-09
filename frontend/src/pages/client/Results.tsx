@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../api/endpoints";
+import { useAuth } from "../../auth/AuthContext";
 import type { Flight } from "../../api/types";
 import { FlightCard } from "../../components/FlightCard";
 import { SelectField, TextField } from "../../components/forms";
@@ -51,6 +52,7 @@ async function loadItems(to: string, from: string, nearby: boolean): Promise<Ite
 /** S11: flight results as cards, with sort and filters (FR3, FR7). */
 export function Results() {
   const [params] = useSearchParams();
+  const { user } = useAuth();
   const to = (params.get("to") ?? "").toUpperCase();
   const from = (params.get("from") ?? "").toUpperCase();
   const date = params.get("date") ?? "";
@@ -176,6 +178,11 @@ export function Results() {
             <FlightCard key={i.flight.id} flight={i.flight} passengers={passengers} nearbyKm={i.nearbyKm} />
           ))}
         </div>
+      )}
+      {!user && !loading && shown.length > 0 && (
+        <p className="hint">
+          <Link to="/login" state={{ from: `/search/results?${params.toString()}` }}>Log in</Link> or <Link to="/signup">create an account</Link> to request seats.
+        </p>
       )}
     </div>
   );
