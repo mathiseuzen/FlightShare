@@ -24,6 +24,25 @@ Every diagram is about FlightShare. The explanations and the link between diagra
 | 8 | State machine | `08-state-machine` | Booking: held → confirmed / expired / cancelled, with events (payment, timeout, cancellation). Refund status separate (FR14) | done (draft) |
 | 9 | Sequence | `09-sequence` | Messages in order, for example client → front-end → API → database → Stripe for a booking | done (draft) |
 
+## Outdated against the code (2026-12-06)
+
+The `.puml` files and PNGs above were drawn for the first design: a 15-minute seat hold, then payment, with a `held` booking. The code no longer does this (payment after approval, no hold, see [status.md](../status.md#decided)). **Do not use these files for the booking flow.** They are not redrawn here.
+
+| # | Diagram | Against the code |
+|---|---------|------------------|
+| 01 | Class | Outdated: `held`, `holdExpiresAt`, `Payment`, `Payout`, `StripeEvent` are not in the schema |
+| 02 | Object | Outdated: the example booking is `held`, with an authorized payment |
+| 03 | Component | Outdated: bookings router, Stripe webhook and the booking and payment services are marked «planned» but are built |
+| 06 | Use case | Partly outdated: "Book and pay seats (FR5, FR11 to FR13)" and its include "Pay by card" |
+| 07 | Activity | Outdated: hold, authorization, capture and expiry |
+| 08 | State machine | Outdated: `held`, `confirmed`, `expired` |
+| 09 | Sequence | Outdated: hold, authorization, capture |
+| 04, 05 | Deployment, profile | Mostly valid (see the report) |
+
+Also outdated: `report.md` (the text base of the PDF report) still describes the hold flow.
+
+The up-to-date versions are redrawn in TikZ in `report/report.tex`: architecture, booking states, sequence and data model in the body, deployment and use case in Appendix A. Table `tab:uml` there gives the same status per diagram.
+
 ## Consistency check before submission
 
 - **Structural:** classes (1), objects (2), components (3) and deployment nodes (4) describe the same system. Every object in 2 is an instance of a class in 1.

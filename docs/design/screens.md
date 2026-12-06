@@ -16,7 +16,7 @@ One app shell for all roles: a top bar on desktop, the same links in a bottom ta
 | Role | Top bar links | Button on the right | After login, lands on |
 |------|---------------|---------------------|-----------------------|
 | Logged out | Log in, Sign up | Sign up | Landing (S01) |
-| Client | Search, My bookings | Account menu | Home and search (S10) |
+| Client | Search (`/`, S01), My bookings | Account menu | Search (S01, `/`) |
 | Pilot | My flights, My aircraft, Requests | **Publish a flight** | My flights (S20) |
 | Admin | Licence checks, Refund alerts | Account menu | Licence checks (S30) |
 
@@ -30,7 +30,7 @@ Mockup links point to the wireframe in [mockups.md](mockups.md).
 
 | ID | Screen | Who | Requirements | Main content | Notes | Mockup |
 |----|--------|-----|--------------|--------------|-------|--------|
-| S01 | Landing | Logged out | FR1, FR6, NFR1 | Hero "Share a private flight. Split the cost." with the search bar and a route illustration, three benefits (licensed pilots, cost shared with no commission, pay after approval), four-step strip (search, request seats, pay once approved, fly), pilot call to action, "Create an account" and "Log in" buttons | Proposal: the search bar is active, but submitting sends the visitor to log in (S03), then to the results, so FR6 ("every feature requires a login") still holds. A logged-in user is sent to their home page. No statistics shown. To confirm | [S01](mockups.md#s01-landing) |
+| S01 | Landing and search | Visitor, client | FR1, FR3, FR6, FR8, NFR1, NFR2 | Hero "Share a private flight. Split the cost." with the search bar (From, To, Date, Passengers) and a route illustration, three benefits, four-step strip, "Create an account" and "Log in" buttons. Visitors also get the pilot call to action and the login links. Clients get the location options (departure from location, or typed if refused). The search is the home page `/` for visitors and clients | Since 2026-12-06 this page is the only search page: `/search` redirects to `/` (query string kept), S10 merged here. Results (S11) are public. Login is asked only when a visitor opens a flight (S12), then they return to it. Built 2026-12-06. Proposal, to confirm at the walkthrough. No statistics shown | [S01](mockups.md#s01-landing) |
 | S02 | Sign up | Client, pilot | FR1, NFR3, NFR7 | Role choice, name, email, password, licence number for pilots | Licence field only for pilots. Pilot account starts as "licence pending" until the check passes (S30) | [S02](mockups.md#s02-sign-up) |
 | S03 | Log in | Client, pilot, admin | FR1, FR6, NFR3 | Email, password, error message | One page for all roles. The error does not say which field is wrong | [S03](mockups.md#s03-log-in) |
 | S04 | Account settings | Client, pilot | NFR7, currency (status.md) | Currency (default EUR), name and email, delete account | Delete needs a confirmation step and the password | [S04](mockups.md#s04-account-settings) |
@@ -40,13 +40,13 @@ Mockup links point to the wireframe in [mockups.md](mockups.md).
 
 | ID | Screen | Requirements | Main content | Notes | Mockup |
 |----|--------|--------------|--------------|-------|--------|
-| S10 | Home and search | FR3, FR8, NFR2 | Search bar (From, To, Date, Passengers), popular routes, option "include nearby airports" | Departure from location, or typed if location is refused. Airport suggestions come from the SIA AIP list (FR8). Date and Passengers are design additions to FR3, to confirm | [S10](mockups.md#s10-home-and-search) |
-| S11 | Flight results | FR3, FR7 | Flight cards: times, airports, aircraft, seats left, price per passenger. Sort and filters | Shows the departure airport on every card (needed with nearby airports). Only flights with enough seats for the passengers asked | [S11](mockups.md#s11-flight-results) |
-| S12 | Flight detail and seat request | FR5, FR15 | Route, date, aircraft, pilot, "Request seats" card: passengers select, total, "Send request" | Since 2026-11-09: no payment, no hold. The request is pending until the pilot approves (S26) | [S12](mockups.md#s12-flight-detail-and-booking) |
-| S13 | Payment (postponed) | FR9, FR12, FR13 | Hold timer, Stripe card form, retry message (3 tries) | Test mode banner. Card data never reaches our server (NFR3) | [S13](mockups.md#s13-payment) |
+| S10 | Home and search | merged into S01 (2026-12-06) | | | | |
+| S11 | Flight results | FR3, FR7 | Public, at `/search/results`. Flight cards: times, airports, aircraft, seats left, price per passenger. Sort and filters | Shows the departure airport on every card (needed with nearby airports). Only flights with enough seats for the passengers asked. "Include nearby airports" not built yet | [S11](mockups.md#s11-flight-results) |
+| S12 | Flight detail and seat request | FR5, FR15 | Route, date, aircraft, pilot, "Request seats" card: passengers select, total, "Send request" | Since 2026-11-09: no payment, no hold. The request is pending until the pilot approves (S26). A visitor who opens a flight is asked to log in, then returns to it. Backend `GET /api/flights/:id` still requires login, so the detail cannot be shown to a visitor before login | [S12](mockups.md#s12-flight-detail-and-booking) |
+| S13 | Payment | FR9, FR12, FR13 | Pay button on an approved request (S16), then Stripe Checkout (hosted page, test mode), back on S16 with the payment checked. Up to 3 attempts. No hold timer | Built 2026-11-09 with payment after approval (proposal, to confirm, [status.md](../status.md#decided)). Card data never reaches our server (NFR3). The mockup's test mode banner is not in the code: the footer says it instead (`frontend/src/components/Shell.tsx`) | [S13](mockups.md#s13-payment) |
 | S14 | Hold expired or payment failed (postponed) | FR11, FR13 | Reason, "you were not charged", back to search | Two variants: hold expired, all 3 payment tries failed | [S14](mockups.md#s14-hold-expired-or-payment-failed) |
 | S15 | Booking confirmed (postponed) | FR12 | Summary, status, link to My bookings | | [S15](mockups.md#s15-booking-confirmed) |
-| S16 | My bookings | FR5, FR10, FR14, FR16 | Request cards with their status, Cancel button | Status labels in section 3. Refund status hidden while payment is postponed | [S16](mockups.md#s16-my-bookings) |
+| S16 | My bookings | FR5, FR10, FR14, FR16 | Request cards with their status, Cancel button | Status labels in section 3. Refund status is not shown as a label yet (the cancel message only says "refunded in full") | [S16](mockups.md#s16-my-bookings) |
 | S17 | Cancel booking | FR10, FR14 | Confirmation step, refund amount, keep or cancel | Built as a confirm dialog on S16, without refund amount (nothing is charged). Refund amount waits for the rules in [ideas.md](../ideas.md) | [S17](mockups.md#s17-cancel-booking) |
 
 ### Pilot
@@ -89,7 +89,7 @@ Every status is shown as **text with an icon**, never colour alone (NFR6). Booki
 ## 4. Main user flows
 
 **Client books a seat**
-S03 Log in, S10 Search, S11 Results, S12 Detail, "Send request", then S16 My bookings (pending). The pilot approves or rejects in S26. From S16 the client can cancel (S17). Payment (S13, S14, S15) is postponed (2026-11-09).
+S01 Search at `/`, S11 Results (public), S12 Detail: the visitor logs in here (S03) and returns to the flight, "Send request", then S16 My bookings (pending). The pilot approves or rejects in S26. From S16 the client can cancel (S17). Payment is built (S13, 2026-11-09): the client pays the approved request from S16. S14 and S15 stay postponed as separate screens.
 
 **Pilot publishes and completes a flight**
 S02 Sign up as pilot, S30 licence approved by an admin, S23 Publish, S20 My flights. On arrival (location) or with "End of flight" after departure time, the payout shows in S25. Before departure, S24 cancels the flight and refunds every client.
@@ -105,12 +105,12 @@ Each requirement has at least one screen, or a reason why not.
 |-------------|---------|
 | FR1 | S01, S02, S03, S20, S30 |
 | FR2 | S20, S21, S22, S23 |
-| FR3 | S10, S11 |
+| FR3 | S01, S11 |
 | FR4 | S23 |
 | FR5 | S12, S16, S26 |
-| FR6 | S01, S03, S05, shell navigation |
+| FR6 | S01, S03, S05, S12, shell navigation |
 | FR7 | S11, S12 |
-| FR8 | No screen of its own: feeds the airport suggestions in S10 and S23 |
+| FR8 | No screen of its own: feeds the airport suggestions in S01 and S23 |
 | FR9 | S13 |
 | FR10 | S16, S17 |
 | FR11 | S12, S13, S14 |
@@ -121,10 +121,10 @@ Each requirement has at least one screen, or a reason why not.
 | FR16 | S16, S20, S24 |
 | FR17 | S20, S25 |
 | NFR1 | All screens (responsive, installable PWA) |
-| NFR2 | S10, S11 (loading state if the search is slow) |
+| NFR2 | S01, S11 (loading state if the search is slow) |
 | NFR3 | S02, S03, S13 |
 | NFR6 | All screens, rules in [mockups.md](mockups.md#accessibility-rules) |
-| NFR7 | S02, S04, location prompt in S10 and S20 |
+| NFR7 | S02, S04, location prompt in S01 and S20 |
 
 NFR4, NFR5 and NFR8 concern the back end and data model, so they have no screen.
 
@@ -132,7 +132,7 @@ NFR4, NFR5 and NFR8 concern the back end and data model, so they have no screen.
 
 | # | Point | Proposal | Who decides |
 |---|-------|----------|-------------|
-| 1 | Search before login (FR6 says every feature needs a login) | Landing shows the search bar, submit asks to log in | Team, at the SRS walkthrough |
+| 1 | Search before login (FR6 says every feature needs a login) | Built 2026-12-06: search and results are public, login is asked when a visitor opens a flight. Backend still needs login for `GET /api/flights/:id`, so the detail is not visible to visitors yet | Team, at the SRS walkthrough |
 | 2 | Nearby airports radius | 100 km | Team |
 | 3 | Date and Passengers in the search bar (not in FR3) | Keep both: Passengers hides flights without enough seats | Team |
 | 4 | Admin account creation | Seeded by the team, no sign-up screen | Team |

@@ -193,7 +193,7 @@ Requirements: FR1, FR6, NFR3.
 
 Notes:
 - The error does not say which field is wrong.
-- One page for all roles. After login the app opens the role's home page (client: S10, pilot: S20, admin: S30).
+- One page for all roles. After login the app opens the role's home page (client: S01 at `/`, pilot: S20, admin: S30).
 
 ### S04 Account settings
 

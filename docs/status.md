@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-11-09. Requirements: [srs.md](../srs.md) version 0.12.
+Last update: 2026-12-06. Requirements: [srs.md](../srs.md) version 0.12.
 
 ## Where we are
 
@@ -44,7 +44,7 @@ State: **done**, **partial**, **todo**. "Test" means an automated test exists in
 | Concurrency test (20 approvals, 5 seats) | NFR4 | done | yes | 20 simultaneous approvals of 1-seat requests on a 5-seat flight: exactly 5 approved. Needs a single SQLite connection (`src/db.ts`). |
 | Account deletion | NFR7 | todo | no | |
 
-Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 44 back-end tests pass (2026-11-09). Payment tests use a faked Stripe: no network.
+Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`, `GET /api/flights/:id`, `GET /api/health`. 47 back-end tests and 7 front-end tests (`frontend/src/lib/format.test.ts`) pass (run of 2026-12-06). Payment tests use a faked Stripe: no network.
 
 ## Decided
 
@@ -60,7 +60,7 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Tests | Vitest 3 and Supertest (back-end), Playwright (end to end), axe (accessibility, NFR6) |
 | Responsive | 100% responsive, from 320 px phones to desktops (NFR1). Front-end responsibility. |
 | Price formula | Fuel cost split by seats + 1: the pilot pays their own share. To confirm with the team. |
-| Login | Email and password, hashed with bcrypt, session cookie |
+| Login | Email and password, hashed with scrypt (Node `crypto`, random salt, `backend/src/password.ts`), session cookie. The docs said bcrypt until 2026-12-06; the team to confirm, see Still open. |
 | Hosting | None. The app runs locally for the course. |
 | Legal | Accepted: the app is a course project and is not in production. |
 | Price margin | Pilot can move the suggested price by ±30% (FR4) |
@@ -78,6 +78,9 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 | Visual direction | Blue style of the last front-end, tokens in [mockups.md](design/mockups.md#design-tokens), inspired by SNCF and BlaBlaCar. Logo decided (paper plane mark, one colour, "FlightShare" wordmark), not drawn yet. Existing screens change only when Antoine asks, one at a time. Decided 2026-11-04 (Antoine, with the `ui-designer` agent, `.claude/agents/ui-designer.md`). Replaces the 2026-11-02 Uber-like direction. |
 | Navigation and buttons | Decided 2026-11-09. Desktop: sticky header with one link per section of the role, pilot's pending counter, Publish button, account menu. Phone: compact top bar with a real back button on sub pages, bottom tab bar when the role has 2 or more sections. Buttons are pill-shaped. Why: a phone needs a real back button on sub pages, and the section links stay visible. Routes and roles unchanged. |
 | Font | Decided 2026-11-09. Plus Jakarta Sans, self-hosted (`@fontsource-variable`), so the app looks the same offline. Latin subsets precached. Why: no request to an external font server at run time, and the look holds offline. |
+| Team and course | Decided 2026-12-06. Team 6: Mathis, Fleur, Anaïs, Antoine. Course Software Engineering for Robotics (SwE4R), Prof. Essaid Meryam. Presentation Monday 2026-12-07 (second session, Teams 5 to 8), deadline 2026-12-14. Source: the Final Project Submission Guidelines HTML at the repo root (untracked). Why: the guidelines fix the dates and file names. |
+| Course report and slides | Decided 2026-12-06. The `report-writer` agent (`.claude/agents/report-writer.md`, model sonnet) writes the report in LaTeX ([`report/report.tex`](../report/report.tex)), compiles it with latexmk (MiKTeX) to `report/Team06_FinalProject_Report.pdf` (16 pages, 12 of body). Slides: `report/slides.pptx` and `report/Team06_FinalProject_Presentation.pdf` (10 slides, FlightShare look, icons, fade transitions, built by the scripts in `report/build/`). Oral script (about 9 min, 10 min limit): PDFs `report/oral-script.pdf` (all four parts) and `report/oral-script-<Name>.pdf` (Mathis, Fleur, Anaïs, Antoine), sources in `report/oral/` (text in `gen.py`). Notes and Q&A: [`report/oral-script.md`](../report/oral-script.md). Folder: [report/](../report/). Only `report/` is touched. Why: keeps the report and slides out of the code and docs, and rebuildable on request. |
+| Demo data | Decided 2026-12-06. One pilot only in the demo database: `pilot@flightshare.test` (Paul, Robin DR400). All flights, simulated ones included, belong to this pilot. Why: the demo must show search results from a single pilot, so `db:spread` and `spread-simulation.ts` were removed. Search coverage: `npm run db:simulate -- wide` adds 3 free flights on every pair of 36 major French airports (see [backend/README.md](../backend/README.md#scripts)). Why: a client must find flights to almost any destination, with all seats free. |
 | Language | Docs in English. Discussion with the team in French, or English when the user asks to practise. |
 
 ## Still open
@@ -94,6 +97,9 @@ Not covered by an automated test yet: aircraft routes, `GET /api/airports/:code`
 - **Visual check:** the redesign, landing page included, is not yet checked in a real browser at 320 px and on desktop.
 - **Hidden page scrollbar (2026-11-09):** the scrollbar of html and body is hidden, scrolling still works. No reason is recorded and it is not checked for accessibility (NFR6). To confirm with Antoine.
 - **Design docs behind the redesign (Antoine):** `mockups.md` design tokens do not list `--border-strong`, `--danger-dark`, `--radius-pill` or the layout sizes; its Components table does not list `BackButton` or `LogoMark`; its responsive table and "Bottom bar" rule say 640 px, the code uses 768 px.
+- **Course submission (deadline 2026-12-14):** done in `submission/`, three files named as the guidelines say: `Team06_FinalProject_Report.pdf`, `Team06_FinalProject_Presentation.pdf`, `Team06_FinalProject_Code.zip` (folder `Team06_FinalProject_Code/`). The code zip now also contains a Windows `start.bat` (first run: `npm ci`, prisma generate, migrate, seed, `db:simulate wide`, then the servers and the browser). Both zips were checked from a clean unzip: 47/47 back-end and 7/7 front-end tests, health and flights OK. Not tested: Stripe payment, a real double-click on `start.bat`. `.env` must be copied to `src/backend/.env`. Extra bundle at the repo root: `Team06_FinalProject_All.zip` (the three official files, slides, oral PDFs, report sources, agents, status/api/srs docs, README, `start.bat`). The repo has no root `.gitignore`, so this zip is not ignored and shows as untracked; it is not committed. `report/build/icons` and `report/build/png` are gitignored (generated by the slide scripts). Why: the course needs exactly these file names.
+- **Password hash:** SRS NFR3 names no algorithm, the docs said bcrypt, the code uses scrypt. The team to confirm; then align the docs (the report already says scrypt).
+- **UML (`docs/uml/`):** outdated against the code, listed in [uml/README.md](uml/README.md). Not redrawn. The redrawn versions are in `report/report.tex`.
 - **Sample values:** NFR8 target (300 users, 300 flights) is a default, to confirm.
 
 ## Next steps

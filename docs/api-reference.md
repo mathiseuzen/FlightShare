@@ -18,7 +18,7 @@ Update this file in the same pull request as any route change.
 |--------|------|------|
 | 400 | `INVALID_JSON` | Body is not valid JSON |
 | 400 | `INVALID_INPUT` | A field is missing, has the wrong type or is out of range (the message names the field) |
-| 401 | `NOT_LOGGED_IN` | No valid session cookie (every route except health, signup, login, logout and the Stripe webhook) |
+| 401 | `NOT_LOGGED_IN` | No valid session cookie (every route except health, signup, login, logout, the Stripe webhook, `GET /api/airports` and `GET /api/flights`) |
 | 403 | `WRONG_ROLE` | Logged in, but the role is not allowed (message: `Only for: pilot`) |
 | 404 | `NOT_FOUND` | Unknown route, or a non-numeric / `< 1` `:id` |
 | 500 | `INTERNAL_ERROR` | Unexpected error |
@@ -34,12 +34,12 @@ The tables below list only the errors specific to each route.
 | 3 | POST | `/api/auth/login` | public |
 | 4 | POST | `/api/auth/logout` | public |
 | 5 | GET | `/api/auth/me` | any |
-| 6 | GET | `/api/airports` | any |
+| 6 | GET | `/api/airports` | public |
 | 7 | GET | `/api/airports/nearest` | any |
 | 8 | GET | `/api/airports/:code` | any |
 | 9 | GET | `/api/aircraft` | pilot |
 | 10 | POST | `/api/aircraft` | pilot |
-| 11 | GET | `/api/flights` | any |
+| 11 | GET | `/api/flights` | public |
 | 12 | GET | `/api/flights/:id` | any |
 | 13 | POST | `/api/flights/quote` | pilot |
 | 14 | POST | `/api/flights` | pilot (licence verified) |
@@ -152,7 +152,7 @@ Airports come from our database, filled by the seed from `backend/prisma/airport
 
 ### 6. `GET /api/airports`
 
-- Access: any. Requirement: FR8.
+- Access: public (no login, so visitors can search). Requirement: FR8.
 - Query: `q` (optional text). Empty or missing: the first 20 airports by name.
   - Case, accents and punctuation are ignored: `compiegne` finds Compiègne, `saint aubin` finds Saint-Aubin.
   - Each typed word must start a word of the `code`, `name` or `city`: `par` and `lfp` work as the user types.
@@ -199,7 +199,7 @@ Airports come from our database, filled by the seed from `backend/prisma/airport
 
 ### 11. `GET /api/flights`
 
-- Access: any. Requirements: FR3, FR7.
+- Access: public (no login, so visitors can search). Requirements: FR3, FR7.
 - Query: `destination` (required, ICAO code), `departure` (optional, ICAO code).
 - `200`: array of Flight, only `published` flights with a future `departureAt`, soonest first, at most 50.
 - Note: codes are matched as stored; this route does not fetch unknown airports.
