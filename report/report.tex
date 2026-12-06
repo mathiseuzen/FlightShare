@@ -32,7 +32,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \title{\textbf{FlightShare}\\[2pt]\large Cost-sharing for private flights: final project report}
-\author{Team 6\\[4pt] Mathis, Fleur, Anaïs, Antoine}
+\author{Team 6\\[4pt] Mathis Euzen (7702914), Fleur Messiez Petit (7702906),\\ Anaïs Madrazo (7702869), Antoine Brunat (7702870)}
 \date{Software Engineering for Robotics (SwE4R), Fall 2026\\Keimyung University\\Prof.\ Essaid Meryam\\[2pt]
 Report written on 6 December 2026, from the repository state of that date}
 
@@ -44,6 +44,7 @@ Report written on 6 December 2026, from the repository state of that date}
 FlightShare is a web application where licensed private pilots publish flights and clients request seats on them, so that the fuel cost is shared. This report describes the system as it is built at the time of writing: a React front-end, an Express/TypeScript/Prisma/SQLite back-end, one public search page, seat requests approved by the pilot, and payment through Stripe Checkout in \emph{test mode}. The app runs locally only: there is no hosting, no real money, and payouts to pilots are not built. We compare each requirement of the SRS with what was implemented, changed or deferred, link the key rules to the code that enforces them, and report 47 back-end tests (all passing on the day of writing), including a concurrency test for the double-booking rule.
 \end{abstract}
 
+\newpage
 \tableofcontents
 \newpage
 
