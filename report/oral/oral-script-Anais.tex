@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{graphicx,xcolor,enumitem,booktabs,array,needspace,hyperref}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../build/png/}}
+\definecolor{brand}{HTML}{1F3A5F}\definecolor{cue}{HTML}{B3261E}\definecolor{startc}{HTML}{1B6B3A}
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\pagestyle{plain}
+\setlist{nosep,leftmargin=*}
+\newcommand{\cuebox}[1]{\begin{tcolorbox}[colback=cue!8,colframe=cue,boxrule=1.2pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\textbf{\color{cue}#1}\end{tcolorbox}}
+\newcommand{\startbox}[1]{\begin{tcolorbox}[colback=startc!8,colframe=startc,boxrule=0.8pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\notebox}[1]{\begin{tcolorbox}[colback=black!4,colframe=black!40,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+
+\begin{document}
+{\Large\bfseries\color{brand} oral-script-Anais: your part}\\[2pt]
+{\small Team 6, FlightShare, SwE4R Fall 2026. Slides: \texttt{report/slides.pptx}. Read the text as written, at a calm pace (about 130 words per minute). Red box = press next now. Green box = your cue to start.}\par
+\textbf{Anaïs: 131 s in total} (slide 3, slide 8, slide 9). Your blocks, in speaking order.
+
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s3.png}\\[2pt]
+{\small \textbf{Slide 3}: Scope: built, changed, deferred\\ \textbf{Speaker: Anaïs}\\ 105 words, speech 48 s\\ \textbf{Estimated 48 s} (ends at 1:45)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Fleur finishes:} ``Anaïs will now show what we built, what we changed, and what we left for later.''}
+{\large Our requirements document has seventeen functional and eight non-functional requirements. We built accounts and roles, the price from the fuel cost, seat requests with a seat plan, and Stripe payment in test mode. We changed four things. After the teacher's brief on the ninth of November, the pilot approves a request first, and the client pays only after approval, so a refused request is never charged. The fifteen-minute seat hold was dropped, and an admin checks the pilot licence by hand. We deferred four things: pilot cancellation of a flight, payout, refund alerts, and account settings.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 4}
+{\large \textbf{[Handover]} Mathis will now explain how the system is built.}
+
+
+\notebox{\textbf{Next: Mathis} starts with ``This is the architecture.''}
+\end{minipage}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 4: the failure case (409)\\ \textbf{Speaker: Anaïs}\\ 58 words, speech 27 s, clicks 6 s\\ \textbf{Estimated 33 s} (ends at 7:30)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Mathis finishes:} ``Anaïs, now the failure case.''}
+{\large Here is the failure case. Carl asked for three seats, but only two are left. When the pilot tries to approve, the system refuses: the API answers four hundred and nine, seats unavailable. Carl's request stays pending, nothing changed in the database, and the flight can never be overbooked.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 9}
+{\large That is the rule working. Now, the test results.}
+
+
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Pilot window, tab Pending: Carl's request for 3 seats is still there.
+\item Click Approve on Carl's request, confirm. The approval is refused: 409 SEATS\_UNAVAILABLE, Only 2 seats left.
+\item Optional, if time: click Reject, and the request moves to Rejected.
+\item Database view: Carl's row is still pending, nothing changed.
+\item At the cue, Mathis returns to the slideshow (Alt+Tab) and presses next to slide 9.
+\end{enumerate}\notebox{\textbf{State to show.} FAILURE: the approval is refused, the row is unchanged, 2 seats left.}\notebox{\textbf{If it breaks, say:} The refusal is covered by our concurrency test: twenty approvals at once on a five-seat flight, five succeed and fifteen get a 409. (Show it in the terminal output.)}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s9.png}\\[2pt]
+{\small \textbf{Slide 9}: Tests\\ \textbf{Speaker: Anaïs}\\ 109 words, speech 50 s\\ \textbf{Estimated 50 s} (ends at 8:20)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large We have 47 back-end tests and 7 front-end unit tests, and all of them pass. The back-end tests run on the real Express app and a separate SQLite file. Stripe is faked in the payment tests, so they prove our logic, not the Stripe service. They cover the normal flow: request, approve, pay, cancel and refund. They also cover failures: overbooking, paying too early, a fourth payment attempt, a forged webhook, and a refused refund. We did not run a manual test with the Stripe test card in the written results, and we did not run the 320-pixel browser check.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 10}
+{\large \textbf{[Handover]} Fleur will close with the limits and next steps.}
+
+
+\notebox{\textbf{Next: Fleur} starts with ``Let me finish with the limits.''}
+\end{minipage}
+
+\end{document}

@@ -1,0 +1,321 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{graphicx,xcolor,enumitem,booktabs,array,needspace,hyperref}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../build/png/}}
+\definecolor{brand}{HTML}{1F3A5F}\definecolor{cue}{HTML}{B3261E}\definecolor{startc}{HTML}{1B6B3A}
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\pagestyle{plain}
+\setlist{nosep,leftmargin=*}
+\newcommand{\cuebox}[1]{\begin{tcolorbox}[colback=cue!8,colframe=cue,boxrule=1.2pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\textbf{\color{cue}#1}\end{tcolorbox}}
+\newcommand{\startbox}[1]{\begin{tcolorbox}[colback=startc!8,colframe=startc,boxrule=0.8pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\notebox}[1]{\begin{tcolorbox}[colback=black!4,colframe=black!40,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+
+\begin{document}
+{\Large\bfseries\color{brand} oral-script: FlightShare, four speakers}\\[2pt]
+{\small Team 6, FlightShare, SwE4R Fall 2026. Slides: \texttt{report/slides.pptx}. Read the text as written, at a calm pace (about 130 words per minute). Red box = press next now. Green box = your cue to start.}\par
+\section*{Timeline}\begin{tabular}{@{}rllrr@{}}\toprule Slide & Content & Speaker & Seconds & Cumulative \\ \midrule 1 & FlightShare (title) & Fleur & 18 & 0:18 \\
+2 & Problem and users & Fleur & 39 & 0:57 \\
+3 & Scope: built, changed, deferred & Anaïs & 48 & 1:45 \\
+4 & Architecture & Mathis & 53 & 2:38 \\
+5 & Technologies & Antoine & 30 & 3:08 \\
+6 & Flow: search to payment & Antoine & 36 & 3:44 \\
+7 & Key rule: no seat sold twice & Mathis & 43 & 4:27 \\
+8 & Live demo, step 1: search and login & Mathis & 41 & 5:08 \\
+8 & Live demo, step 2: seat plan and request & Antoine & 43 & 5:51 \\
+8 & Live demo, step 3: approval and payment & Mathis & 66 & 6:57 \\
+8 & Live demo, step 4: the failure case (409) & Anaïs & 33 & 7:30 \\
+9 & Tests & Anaïs & 50 & 8:20 \\
+10 & Limits and next steps & Fleur & 45 & 9:05 \\\midrule & \textbf{Total} & & \textbf{545} & \textbf{9:05} \\ \bottomrule\end{tabular}
+
+Speech only (1055 words at 130 wpm): 8:07. The rest are click and page-load pauses in the demo. Budget: 10 min including the demo, so about 55 s of buffer. Time per speaker: Mathis 203 s, Fleur 102 s, Anaïs 131 s, Antoine 109 s. Q\&A (5 min) follows.
+Slide 8 (live demo) stays on screen for four blocks. Mathis keeps the laptop and the clicker for the whole demo.
+\section*{Preparation checklist (before the talk)}\begin{enumerate}
+\item Start the app with start.bat at the repo root (API on port 3000, front-end on port 5173). Check http://localhost:3000/api/health answers ok. The Stripe test key is in backend/.env (never show that file on screen).
+\item Use two browser windows, because the session cookie is shared: a normal window for the visitor then client, and a private window for the pilot (log in with the Pilot button of the demo accounts, open Requests, tab Pending).
+\item Open the database view with npm run db:studio in backend/ and keep the Booking table ready.
+\item Keep a terminal with the last npm test output visible (47 passed in backend/, 7 passed in frontend/, rerun on 6 December 2026).
+\item Check the demo flight exists: LFPG to LFMN, 11 December 2026, 4 seats, no booking. On the team's local database it is the flight with id 2961; the database file is local and ignored by Git, so on another machine search again and pick any free flight with at least 4 seats, then adapt the date in the text.
+\item Prepare Carl's request BEFORE the talk: log in as client2@flightshare.test (type it by hand: the demo buttons only cover client, pilot and admin; the demo password is in backend/README.md), open the demo flight, pick seats 2, 3 and 4, click Send request. It stays pending.
+\item Do a full rehearsal once. A request that was approved, paid or rejected cannot be replayed: for a second run, use another flight, or reset with npx prisma migrate reset in backend/ (this deletes the whole local database, then run npm run db:simulate -- wide again to refill the search flights).
+\item Check the departure date of the demo flight is still in the future; payment and cancellation are refused for a flight that has left.
+\end{enumerate}\newpage\section*{Script, in speaking order}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s1.png}\\[2pt]
+{\small \textbf{Slide 1}: FlightShare (title)\\ \textbf{Speaker: Fleur}\\ 38 words, speech 18 s\\ \textbf{Estimated 18 s} (ends at 0:18)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START} the talk (the laptop shows slide 1).}
+{\large Hello Professor Essaid, hello everyone. We are Team 6: Fleur, Anaïs, Antoine and Mathis. Our project is FlightShare: share a private flight, and split the cost. Everything you see today runs in test mode only.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 2}
+{\large First, the problem.}
+
+
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s2.png}\\[2pt]
+{\small \textbf{Slide 2}: Problem and users\\ \textbf{Speaker: Fleur}\\ 84 words, speech 39 s\\ \textbf{Estimated 39 s} (ends at 0:57)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large A private flight is expensive for one traveller, and the other seats often stay empty. FlightShare lets a licensed pilot publish a flight, and clients request seats on it, so the fuel cost is shared. There are three roles. Clients search and request seats, pilots publish flights and approve requests, and admins check the pilot licences by hand. One requirement matters most: never sell the same seat twice.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 3}
+{\large \textbf{[Handover]} Anaïs will now show what we built, what we changed, and what we left for later.}
+
+
+\notebox{\textbf{Next: Anaïs} starts with ``Our requirements document has seventeen functional and eight non-functional requirements.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s3.png}\\[2pt]
+{\small \textbf{Slide 3}: Scope: built, changed, deferred\\ \textbf{Speaker: Anaïs}\\ 105 words, speech 48 s\\ \textbf{Estimated 48 s} (ends at 1:45)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Fleur finishes:} ``Anaïs will now show what we built, what we changed, and what we left for later.''}
+{\large Our requirements document has seventeen functional and eight non-functional requirements. We built accounts and roles, the price from the fuel cost, seat requests with a seat plan, and Stripe payment in test mode. We changed four things. After the teacher's brief on the ninth of November, the pilot approves a request first, and the client pays only after approval, so a refused request is never charged. The fifteen-minute seat hold was dropped, and an admin checks the pilot licence by hand. We deferred four things: pilot cancellation of a flight, payout, refund alerts, and account settings.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 4}
+{\large \textbf{[Handover]} Mathis will now explain how the system is built.}
+
+
+\notebox{\textbf{Next: Mathis} starts with ``This is the architecture.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s4.png}\\[2pt]
+{\small \textbf{Slide 4}: Architecture\\ \textbf{Speaker: Mathis}\\ 115 words, speech 53 s\\ \textbf{Estimated 53 s} (ends at 2:38)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Anaïs finishes:} ``Mathis will now explain how the system is built.''}
+{\large This is the architecture. The browser runs a React app, installable as a PWA. It talks only to our Express API, through a JSON interface under slash api. On every request, the API checks the input and the role of the user, and applies the business rules in shared modules: access, price, and seat counting. The data goes through Prisma into one SQLite file. For payment, the browser is sent to a page hosted by Stripe, so card data never reaches our server. When the client comes back, our API asks Stripe if the payment went through. A signed webhook is only a backup.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 5}
+{\large \textbf{[Handover]} Antoine will now go through the technologies and the user flow.}
+
+
+\notebox{\textbf{Next: Antoine} starts with ``Here are the technologies.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s5.png}\\[2pt]
+{\small \textbf{Slide 5}: Technologies\\ \textbf{Speaker: Antoine}\\ 66 words, speech 30 s\\ \textbf{Estimated 30 s} (ends at 3:08)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Mathis finishes:} ``Antoine will now go through the technologies and the user flow.''}
+{\large Here are the technologies. The back-end is Express and TypeScript, and the database is SQLite through Prisma, which needs no installation. Payment is Stripe Checkout, in test mode. I built the front-end with React and Vite, as a PWA, and the map uses Leaflet with OpenStreetMap, so no API key is needed. Tests use Vitest and Supertest.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 6}
+{\large Now, the main flow, as a user lives it.}
+
+
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s6.png}\\[2pt]
+{\small \textbf{Slide 6}: Flow: search to payment\\ \textbf{Speaker: Antoine}\\ 79 words, speech 36 s\\ \textbf{Estimated 36 s} (ends at 3:44)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large Search is one page, open to everybody, visitors included. The login is asked only when you open a flight. There, the client picks seats on a cinema-style plan and sends a request. Nothing is charged, and a pending request takes no seat. The pilot then approves or rejects. Only after approval does the client pay, on the Stripe page, with a test card. A rejected request is never charged.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 7}
+{\large \textbf{[Handover]} Mathis will now explain the rule that protects the seats.}
+
+
+\notebox{\textbf{Next: Mathis} starts with ``Our key rule: no seat is sold twice.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s7.png}\\[2pt]
+{\small \textbf{Slide 7}: Key rule: no seat sold twice\\ \textbf{Speaker: Mathis}\\ 93 words, speech 43 s\\ \textbf{Estimated 43 s} (ends at 4:27)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Antoine finishes:} ``Mathis will now explain the rule that protects the seats.''}
+{\large Our key rule: no seat is sold twice. Seats are counted, not stored: the seats left are computed from the approved and paid requests, so no counter can drift. The pilot's approval runs in one database transaction, whose first step is a write that only takes the write lock of SQLite before the seats are counted. This works because the app uses one database connection. Our test sends twenty approvals at the same time on a flight with five seats. Exactly five succeed, and fifteen are refused.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 8}
+{\large Now let me show it live.}
+
+
+\end{minipage}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 1: search and login\\ \textbf{Speaker: Mathis}\\ 62 words, speech 29 s, clicks 12 s\\ \textbf{Estimated 41 s} (ends at 5:08)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large We start as a visitor, with no account. Search is public, so I look for a flight from Paris to Nice and see the results. The login is asked only now, when I open the flight. I log in as our demo client, Claire, and the app brings me back. The flight has four seats left.}
+
+{\large \textbf{[Handover]} Antoine, the seat plan is yours.}
+
+
+\notebox{\textbf{Next: Antoine} starts with ``This is the seat plan I built, like in a cinema: free seats, my seats, and seats taken by others.''}
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Open http://localhost:5173 as a visitor: the search page (/).
+\item In From type LFPG and pick Paris Charles de Gaulle in the list, in To type LFMN and pick Nice, set Passengers to 2, click Search.
+\item On the results, point at the flight of 11 December (4 seats, free). Click it.
+\item The app asks for a login. In the Demo accounts (development only) section click Client: it only fills the form (client@flightshare.test, password123). Then click Log in. You come back to the flight.
+\end{enumerate}\notebox{\textbf{State to show.} BEFORE: the flight card says 4 seats left. In the database view (Prisma Studio, table Booking) there is one row for this flight: Carl's request, prepared before the talk, status pending, 3 seats. A pending request takes no seat.}\notebox{\textbf{If it breaks, say:} The local server does not answer, so let me show you the same thing another way. (Switch to the terminal with the last npm test output: 47 passed. Do not debug live for more than ten seconds.)}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 2: seat plan and request\\ \textbf{Speaker: Antoine}\\ 71 words, speech 33 s, clicks 10 s\\ \textbf{Estimated 43 s} (ends at 5:51)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Mathis finishes:} ``Antoine, the seat plan is yours.''}
+{\large This is the seat plan I built, like in a cinema: free seats, my seats, and seats taken by others. I choose seats one and two, and the price is shown before I send anything. The app says that nothing is charged. In My bookings the request is pending, and the database has one new row, status pending, with seats one and two.}
+
+{\large \textbf{[Handover]} Mathis, over to you for the pilot side.}
+
+
+\notebox{\textbf{Next: Mathis} starts with ``Now I am the pilot, in another window.''}
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item On the flight page, point at the seat plan and its key: Free, Your seats, Taken.
+\item Click seats 1 and 2. The price block shows the total for 2 seats.
+\item Click Send request. Read the hint under the button: Nothing is charged.
+\item In My bookings, tab Active: the request shows as pending.
+\item Switch to the database view and refresh the Booking table: a new row, 2 seats, seat numbers 1,2, status pending.
+\end{enumerate}\notebox{\textbf{State to show.} AFTER: a new pending row in Booking (2 seats, seat numbers 1,2). Seats left on the flight: still 4.}\notebox{\textbf{If it breaks, say:} The request does not go through, so I will show the rule in the tests instead. (Switch to the terminal and the test names: approves a request, then refuses an extra one beyond capacity.)}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 3: approval and payment\\ \textbf{Speaker: Mathis}\\ 78 words, speech 36 s, clicks 30 s\\ \textbf{Estimated 66 s} (ends at 6:57)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Antoine finishes:} ``Mathis, over to you for the pilot side.''}
+{\large Now I am the pilot, in another window. Two requests are pending: Claire wants two seats and Carl wants three. I approve Claire's request, and the flight has two seats left. Back as the client, a Pay button has appeared, because payment is only possible after approval. Stripe's page opens, in test mode, and I enter the Stripe test card. Back in the app, our API asked Stripe, and the request is paid.}
+
+{\large \textbf{[Handover]} Anaïs, now the failure case.}
+
+
+\notebox{\textbf{Next: Anaïs} starts with ``Here is the failure case.''}
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Switch to the pilot window (private window, already logged in as pilot@flightshare.test). Requests, tab Pending: two requests, Claire with 2 seats and Carl with 3 seats.
+\item On Claire's request click Approve, then Approve in the dialog. The request leaves the Pending tab.
+\item Show the flight: 2 seats left.
+\item Back in the client window, My bookings: the request is approved and a Pay button appears (with the amount). Click it.
+\item On the Stripe test page enter 4242 4242 4242 4242, any future date, any CVC, and pay.
+\item You return to My bookings: the request is paid. Database view, refresh: status paid.
+\end{enumerate}\notebox{\textbf{State to show.} BEFORE and AFTER: pending to approved (2 seats left), then approved to paid. A paid request still counts as taken seats.}\notebox{\textbf{If it breaks, say:} Payment runs in Stripe test mode and needs the network, and it is not answering now. Payment works the same way every time, and it is covered by our automated tests with Stripe faked, so I will go straight to the failure case. (If you are more than 20 seconds late at the Pay button, say this and skip. Never claim a payment worked if it did not.)}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 4: the failure case (409)\\ \textbf{Speaker: Anaïs}\\ 58 words, speech 27 s, clicks 6 s\\ \textbf{Estimated 33 s} (ends at 7:30)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Mathis finishes:} ``Anaïs, now the failure case.''}
+{\large Here is the failure case. Carl asked for three seats, but only two are left. When the pilot tries to approve, the system refuses: the API answers four hundred and nine, seats unavailable. Carl's request stays pending, nothing changed in the database, and the flight can never be overbooked.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 9}
+{\large That is the rule working. Now, the test results.}
+
+
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Pilot window, tab Pending: Carl's request for 3 seats is still there.
+\item Click Approve on Carl's request, confirm. The approval is refused: 409 SEATS\_UNAVAILABLE, Only 2 seats left.
+\item Optional, if time: click Reject, and the request moves to Rejected.
+\item Database view: Carl's row is still pending, nothing changed.
+\item At the cue, Mathis returns to the slideshow (Alt+Tab) and presses next to slide 9.
+\end{enumerate}\notebox{\textbf{State to show.} FAILURE: the approval is refused, the row is unchanged, 2 seats left.}\notebox{\textbf{If it breaks, say:} The refusal is covered by our concurrency test: twenty approvals at once on a five-seat flight, five succeed and fifteen get a 409. (Show it in the terminal output.)}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s9.png}\\[2pt]
+{\small \textbf{Slide 9}: Tests\\ \textbf{Speaker: Anaïs}\\ 109 words, speech 50 s\\ \textbf{Estimated 50 s} (ends at 8:20)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large We have 47 back-end tests and 7 front-end unit tests, and all of them pass. The back-end tests run on the real Express app and a separate SQLite file. Stripe is faked in the payment tests, so they prove our logic, not the Stripe service. They cover the normal flow: request, approve, pay, cancel and refund. They also cover failures: overbooking, paying too early, a fourth payment attempt, a forged webhook, and a refused refund. We did not run a manual test with the Stripe test card in the written results, and we did not run the 320-pixel browser check.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 10}
+{\large \textbf{[Handover]} Fleur will close with the limits and next steps.}
+
+
+\notebox{\textbf{Next: Fleur} starts with ``Let me finish with the limits.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s10.png}\\[2pt]
+{\small \textbf{Slide 10}: Limits and next steps\\ \textbf{Speaker: Fleur}\\ 97 words, speech 45 s\\ \textbf{Estimated 45 s} (ends at 9:05)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Anaïs finishes:} ``Fleur will close with the limits and next steps.''}
+{\large Let me finish with the limits. This is a course project in test mode only: Stripe test keys, no hosting, and no real money. Sessions are kept in memory, so a restart logs everyone out. Not built yet: pilot cancellation with refunds, payout to the pilot, refund alerts, and settings. The licence check is manual, and the fuel consumption of an aircraft is entered by the pilot and not checked. We have no browser or accessibility test. Our next step is an automated end-to-end test of the main flow. Thank you. We are ready for your questions.}
+
+
+\notebox{End of the talk. Q\&A (5 min) follows.}
+\end{minipage}
+\newpage\section*{If something breaks}\begin{itemize}
+\item \textbf{The app or the API does not answer.} Say: ``The local server does not answer, let me show you the same thing another way.'' Do not debug live for more than ten seconds. Switch to the terminal with npm test output, and to the database view. Point at the two tests that carry the demo: approves a request, then refuses an extra one beyond capacity; and never approves more than 5 seats out of 20 simultaneous approvals.
+\item \textbf{Login does not work.} Use the Demo accounts buttons on the login page (Client, Pilot, Admin): they only fill the form, then click Log in. Carl has no button: type client2@flightshare.test by hand.
+\item \textbf{The Stripe page does not open or the payment is not confirmed.} Say it plainly: payment runs in Stripe test mode and needs the network. Skip to the failure case. Then say that payment is covered by ten automated tests with Stripe faked, so they prove our logic and not the Stripe service. Do not claim a real payment worked if it did not.
+\item \textbf{The demo flight is gone or full.} Go back to the search, pick another free flight with enough seats, and repeat the same steps. The flow does not depend on this particular flight. Adapt the numbers when you speak (seats and the failure case: ask for more seats than are left).
+\item \textbf{Time is running out (you are more than 20 seconds late when you reach the Pay button).} Skip the payment (step 3, from the Pay button) and go straight to the failure case. Say: ``Payment works the same way, and it is covered by our tests.''
+\item \textbf{Nothing works at all.} No backup video exists in the repository, so do not promise one. Use the report (Section 5, test tables N1, F1, F2) and the terminal test output as evidence.
+\end{itemize}\newpage\section*{Q\&A cheat sheet}Say ``I do not know'' rather than invent. The suggested speaker answers; the others can add.
+
+Say \texttt{`I do not know'' rather than invent. When the honest answer is }\texttt{not built'' or }`not tested'', say so: the report says it too. The suggested speaker answers; the others can add.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Why SQLite?} \hfill {\small best answer: Mathis}\par
+It needs no installation and the whole database is one file, so the project runs locally with Prisma and nothing else. SQLite has a single writer, and we use that on purpose for the double-booking rule. The cost is that it fits one server process. With another database, the lock would become a row lock or a unique constraint on the seat.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: How do you prevent double booking?} \hfill {\small best answer: Mathis}\par
+Seats are counted from the approved and paid requests, not stored in a counter. The pilot's approval runs in one transaction. Its first statement is a write that changes nothing, only to take SQLite's write lock before the seats are counted, so two approvals cannot count the same free seats. The app uses one database connection for this to work. A seat request takes the same kind of lock on the flight. A chosen seat number is checked again at approval. The test sends 20 approvals at once on a 5-seat flight: 5 succeed, 15 are refused with 409.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: scrypt or bcrypt?} \hfill {\small best answer: Mathis}\par
+The code uses scrypt, from Node's built-in crypto module, with a random salt, so no external library is needed. The requirements document (NFR3) only says the passwords are hashed. Some of our documents said bcrypt until 6 December, which was wrong. The team still has to confirm the choice and align the documents.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What is simulated or limited?} \hfill {\small best answer: Mathis}\par
+Stripe runs in test mode with test keys only: the code refuses any key that does not start with sk\_test\_. No real payment was ever made. The payout to the pilot is not built at all, so there is nothing to simulate yet. The app is not hosted: it runs on localhost, over plain HTTP, with sessions kept in memory.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Why does the client pay after the pilot approves?} \hfill {\small best answer: Anaïs}\par
+A refused request is never charged, and we need no 15-minute hold timer or authorization and capture pair. The cost is that a client may wait for the pilot before paying. This is the option we proposed on 9 November. It is still to be confirmed by the whole team, so the wording of three requirements in the SRS still describes the old hold flow.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: How is the payment confirmed?} \hfill {\small best answer: Mathis}\par
+When the client comes back from the Stripe page, the API asks Stripe if the session is paid, and moves the request from approved to paid. A signed webhook does the same as a backup, for a client who pays and never comes back. Both use a conditional update, so repeating them changes nothing. We did not run the webhook against a real test payment with the Stripe command line tool.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What if the refund fails?} \hfill {\small best answer: Anaïs}\par
+The request stays paid, the refund status becomes failed, and the API answers 502. This differs from the SRS, which says the booking becomes cancelled. It is in our list of points to align. A paid request cancelled by the client is refunded in full. Partial refund rules are still open.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: How many payment attempts?} \hfill {\small best answer: Mathis}\par
+At most 3 per request. Each Stripe Checkout session counts as an attempt. A fourth attempt gets 422 PAYMENT\_ATTEMPTS\_EXHAUSTED.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: How is the price computed?} \hfill {\small best answer: Mathis}\par
+From the distance between the two airports (great-circle), the cruise speed, the fuel burn per hour and the fuel price, divided by the seats plus one, so the pilot pays their own share. The pilot may move the price by 30 percent up or down, otherwise the API answers 422. The fuel price is a fixed value set by hand, and the split by seats plus one is a team proposal still to confirm.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: How is the pilot licence checked?} \hfill {\small best answer: Anaïs}\par
+By hand, by an admin, for the demo. The French public API is not used. A pilot cannot publish a flight until an admin verifies the licence (403 LICENCE\_NOT\_VERIFIED).
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Why is the flight detail not public if search is?} \hfill {\small best answer: Antoine}\par
+The search and the results are public, but GET /api/flights/:id still requires a login on the server. So a visitor sees the results, and is asked to log in when opening a flight, then returns to it. It is a known limit.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Where do the airports come from?} \hfill {\small best answer: Mathis}\par
+From a CSV snapshot of OurAirports, loaded by the seed: 428 French airports with a 4-letter ICAO code. The airport API we planned first was dropped. The snapshot is refreshed by hand.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What did you not test?} \hfill {\small best answer: Anaïs}\par
+No automated browser, responsive (320 px) or accessibility test, and no performance measure. The aircraft routes and the health route have no test. The webhook was tested with a faked Stripe, not the real service. We say this in the report.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Do the UML diagrams match the code?} \hfill {\small best answer: Anaïs}\par
+The nine diagrams of 7 November were drawn before we changed direction and still show the 15-minute hold. We did not edit them because PlantUML is not installed on the report machine. We redrew the architecture, the booking states, the sequence and the data model in the report, from the current code, and listed in Appendix A which source files are outdated.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Why did you drop the 15-minute seat hold?} \hfill {\small best answer: Fleur}\par
+After the teacher's brief on 9 November (focus on flight discovery and request approval), the booking became a request approved by the pilot. With payment after approval, no hold is needed, so the code and the column were removed.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What is in the seat plan, and is it in the SRS?} \hfill {\small best answer: Antoine}\par
+The client picks seat numbers on a cinema-style plan, and taken seats are shown on the flight. It is an addition, not in the SRS. Seat numbers are checked again at approval, and a request made without numbers gets the first free seats at approval.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What is the front-end made of, does it work on a phone?} \hfill {\small best answer: Antoine}\par
+React, Vite and TypeScript, as an installable PWA. The layout is built for 320 px up to desktop, but we have not yet checked it in a real browser at 320 px, so we do not claim it.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: Who did what?} \hfill {\small best answer: Fleur}\par
+From the project plan: Mathis the back-end, Antoine the design and the front-end, Anaïs the analysis, requirements and testing, Fleur the project management, configuration and documentation.
+
+\Needspace{6\baselineskip}\textbf{\color{brand}Q: What would you do next?} \hfill {\small best answer: Fleur}\par
+An automated end-to-end browser test of the main flow with the Stripe test card, with an accessibility check. Then the missing payment lifecycle: pilot cancellation with refunds, payout, refund alerts.
+
+\end{document}

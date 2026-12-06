@@ -1,0 +1,545 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{img/}}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,positioning,shapes.geometric,fit,calc}
+\usepackage{float}
+\usepackage[font=small]{caption}
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.7}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.9}\setcounter{topnumber}{3}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{codebg}{gray}{0.95}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{black!20},breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=2pt,xrightmargin=2pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\_}{\textunderscore\allowbreak{}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\textbf{FlightShare}\\[2pt]\large Cost-sharing for private flights: final project report}
+\author{Team 6\\[4pt] Mathis, Fleur, Anaïs, Antoine}
+\date{Software Engineering for Robotics (SwE4R), Fall 2026\\Keimyung University\\Prof.\ Essaid Meryam\\[2pt]
+Report written on 6 December 2026, from the repository state of that date}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}\noindent
+FlightShare is a web application where licensed private pilots publish flights and clients request seats on them, so that the fuel cost is shared. This report describes the system as it is built at the time of writing: a React front-end, an Express/TypeScript/Prisma/SQLite back-end, one public search page, seat requests approved by the pilot, and payment through Stripe Checkout in \emph{test mode}. The app runs locally only: there is no hosting, no real money, and payouts to pilots are not built. We compare each requirement of the SRS with what was implemented, changed or deferred, link the key rules to the code that enforces them, and report 47 back-end tests (all passing on the day of writing), including a concurrency test for the double-booking rule.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%------------------------------------------------------------------
+\section{Introduction}
+\subsection{Problem and users}
+A private flight is expensive for one traveller, while the other seats of the aircraft often stay empty. There is no simple way to share the cost with other travellers. FlightShare lets a pilot offer a flight and lets clients join it, with a price calculated from the real fuel cost and split between the people on board.
+
+There are three roles. \textbf{Clients} search flights and request seats. \textbf{Pilots} register a licence, declare aircraft, publish flights and approve or reject seat requests. \textbf{Administrators} (accounts created by the team, used for the demo) check pilot licences by hand.
+
+\subsection{Objectives}
+\begin{itemize}
+  \item Let passengers share the cost of a flight with a fair, objective price (FR4).
+  \item Never sell the same seat twice, even with simultaneous actions (NFR4).
+  \item Keep every action behind a login and a role (FR6).
+  \item Deliver a working, locally runnable first version, with automated tests for the booking and payment flow.
+\end{itemize}
+
+\subsection{Scope of the final version}
+\textbf{Included:} sign-up and login for clients and pilots, manual licence check by an admin, aircraft, flight publication with a computed price, search by destination on one page shared by visitors and clients (results are public, login is asked when a flight is opened), seat requests with a seat plan, approval or rejection by the pilot, cancellation by the client, payment after approval through Stripe Checkout in test mode, and full refund of a paid request that is cancelled.
+
+\textbf{Not included, by decision or not yet built:} native apps, real-money payments, hosting, chat, flight tracking, insurance, countries other than France. Not yet built: pilot cancellation of a flight with refunds (FR16), payout and end of flight (FR17), account settings and deletion, refund alerts for admins. Details are in Section~\ref{sec:req}.
+
+\paragraph{Test mode only.} Stripe runs with test keys (the code refuses any key that does not start with \code{sk\_test\_}), payouts to pilots are not built, and nothing is hosted. No real payment was ever made.
+
+\paragraph{State of the application.} The team was still updating the app when this report was written. The facts below come from the code and the project documents of 6 December 2026; Section~\ref{sec:state} lists what may change.
+
+%------------------------------------------------------------------
+\section{Requirements}\label{sec:req}
+The requirements are in the SRS (version 0.12): 17 functional requirements (FR1--FR17) and 8 non-functional ones (NFR1--NFR8). Three changes of direction shaped the final system.
+\begin{enumerate}
+  \item \textbf{9 November 2026, teacher brief:} focus on flight discovery and request approval; payment and complex scheduling can wait. The booking became a \emph{request} approved by the pilot (FR5), and the 15-minute seat hold (FR11) was dropped.
+  \item \textbf{Same day, payment brought back as ``payment after approval'':} the client pays only once the pilot has approved. A rejected request is never charged and no hold timer is needed. This option is \emph{proposed} in the SRS (v0.12) and not yet confirmed by the whole team, so the wording of FR9, FR12 and FR13 in the SRS still describes the old hold flow.
+  \item \textbf{Seat plan (not in the SRS):} the client picks seat numbers on a cinema-style plan; taken seats are shown on the flight.
+\end{enumerate}
+
+\subsection{Functional requirements: implemented, changed, deferred}
+Table~\ref{tab:fr} gives the state of each requirement and the code that enforces it. Paths are relative to \code{backend/\allowbreak{}src/}.
+
+{\small
+\begin{longtable}{@{}p{0.9cm}p{2.0cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
+\caption{Functional requirements against the final system.}\label{tab:fr}\\
+\toprule
+\textbf{ID} & \textbf{State} & \textbf{What exists, and what differs from the SRS} & \textbf{Enforced by} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID} & \textbf{State} & \textbf{What exists} & \textbf{Enforced by} \\ \midrule
+\endhead
+FR1 & Implemented, changed & Sign-up and login for client and pilot; pilot gives licence number, type and expiry. The check is \emph{manual by an admin}; the French public API is not used. Admin role cannot be requested at sign-up. & \code{routes/\allowbreak{}auth.\allowbreak{}ts} (validation); \code{auth.\allowbreak{}ts:\allowbreak{}requireVerifiedLicence}; \code{routes/\allowbreak{}admin.\allowbreak{}ts} \\
+FR2 & Implemented & Aircraft list with speed and consumption; flight with route, date and time, aircraft, seats. No route edits a published flight. & \code{routes/\allowbreak{}flights.\allowbreak{}ts} (\code{POST /}); \code{routes/\allowbreak{}aircraft.\allowbreak{}ts} \\
+FR3 & Partly & Search by destination, optional departure, one page for visitors and clients; nearest airport from a position (not stored). \textbf{Missing:} the ``include nearby airports'' radius option. & \code{routes/\allowbreak{}flights.\allowbreak{}ts} (\code{GET /}); \code{routes/\allowbreak{}airports.\allowbreak{}ts} \\
+FR4 & Implemented & Suggested price from distance, cruise speed, consumption, fuel price and seats; pilot may move it by $\pm30\%$. Fuel price is a fixed value. & \code{pricing.\allowbreak{}ts}; \code{routes/\allowbreak{}flights.\allowbreak{}ts} (\code{PRICE\_OUT\_OF\_RANGE}) \\
+FR5 & Implemented, changed & Request, then approve or reject by the pilot. Seat numbers chosen on a plan (addition). No commission. & \code{routes/\allowbreak{}bookings.\allowbreak{}ts}; \code{bookings.\allowbreak{}ts} \\
+FR6 & Implemented, changed & Role check on every route (401, 403). Exception: flight and airport \emph{search} is public (one search page \code{/}, results at \code{/search/results}); login is asked when a visitor opens a flight. & \code{auth.\allowbreak{}ts:\allowbreak{}requireRole} \\
+FR7 & Implemented & Flight shows departure, destination, date, aircraft, pilot, seats left, price. & \code{routes/\allowbreak{}flights.\allowbreak{}ts:\allowbreak{}toFlightDto} \\
+FR8 & Implemented & 428 French airports with a 4-letter ICAO code, loaded from an OurAirports CSV by the seed. No airport API is called. & \code{prisma/\allowbreak{}seed.\allowbreak{}ts}; \code{routes/\allowbreak{}airports.\allowbreak{}ts} \\
+FR9 & Implemented (test), changed & Client pays an \emph{approved} request through Stripe Checkout; the result is recorded before the request is marked \code{paid}. & \code{routes/\allowbreak{}payments.\allowbreak{}ts}; \code{stripe.\allowbreak{}ts} \\
+FR10 & Partly & Client cancels a \code{pending}, \code{approved} or \code{paid} request before departure; seats are freed. \textbf{Missing:} refund amount depending on timing (rules still open); a paid request is refunded in full. & \code{routes/\allowbreak{}bookings.\allowbreak{}ts} (\code{/\allowbreak{}cancel}) \\
+FR11 & Deferred (dropped) & Seat hold of 15 minutes is not built and its column was removed. Not needed with payment after approval. & -- \\
+FR12 & Partly, changed & Signed webhook moves \code{approved} to \code{paid}; the return from Checkout asks Stripe directly (\code{payment/\allowbreak{}sync}), so the webhook is only a backup. \textbf{Missing:} event IDs are not stored; duplicates are ignored by the status check only. & \code{routes/\allowbreak{}payments.\allowbreak{}ts} \\
+FR13 & Implemented, changed & At most 3 payment attempts per request, each Checkout session counts. No hold to expire. & \code{routes/\allowbreak{}payments.\allowbreak{}ts:\allowbreak{}MAX\_PAYMENT\_ATTEMPTS} \\
+FR14 & Partly & Full refund when a \code{paid} request is cancelled (\code{refundStatus} \code{refunded}). If Stripe refuses, the request stays \code{paid}, status \code{failed}, HTTP 502 (the SRS says \code{cancelled}). \textbf{Missing:} \code{pending} refund status, idempotency key, admin alert, partial refunds. & \code{routes/\allowbreak{}bookings.\allowbreak{}ts} (\code{/\allowbreak{}cancel}) \\
+FR15 & Implemented & Price per passenger copied from the flight into the request at creation. & \code{routes/\allowbreak{}bookings.\allowbreak{}ts} (\code{priceCents}) \\
+FR16 & Deferred & Pilot cancellation of a flight with refunds: not built. & -- \\
+FR17 & Deferred & Payout, arrival check, ``end of flight'' button: not built. & -- \\
+\bottomrule
+\end{longtable}}
+
+\subsection{Non-functional requirements}
+{\small
+\begin{longtable}{@{}p{1.2cm}p{2.3cm}p{10.4cm}@{}}
+\caption{Non-functional requirements against the final system.}\label{tab:nfr}\\
+\toprule \textbf{ID} & \textbf{State} & \textbf{Evidence or gap} \\ \midrule
+\endfirsthead
+\toprule \textbf{ID} & \textbf{State} & \textbf{Evidence or gap} \\ \midrule
+\endhead
+NFR1 & Not verified & The layout is built for 320\,px to desktop and a PWA is configured, but the team has not yet checked it in a real browser at 320\,px (project status, 6 Dec.). \\
+NFR2 & Not measured & No timing of the search was made. The airport search reads all 428 airports in memory (marked as a shortcut in the code). \\
+NFR3 & Partly & Passwords are hashed with \emph{scrypt} and a random salt (\code{password.\allowbreak{}ts}); the SRS and some documents say bcrypt, which is not what the code uses. The session cookie is \code{httpOnly}. Card data never reaches our server (Stripe Checkout). Traffic is plain HTTP on localhost: HTTPS is not set up. \\
+NFR4 & Implemented, tested & Approved seats never exceed seats offered (Section~\ref{sec:algo}). Test with 20 simultaneous approvals on a 5-seat flight passes. \\
+NFR5 & Partly & Booking and payment are covered by 20 back-end tests; currency is stored on the flight and country on the airport. \\
+NFR6 & Not verified & No accessibility tool run is recorded in the repository (axe was planned, no test file). \\
+NFR7 & Partly & The device position is used only to find the nearest airport and is not stored. Account deletion is not built. \\
+NFR8 & Met by design & The API is separate from the front-end. The sample target (300 users, 300 flights) was not load-tested. \\
+\bottomrule
+\end{longtable}}
+
+%------------------------------------------------------------------
+\section{System Design}
+\subsection{Architecture}
+FlightShare is a two-tier web application. The browser runs a React single-page app (installable as a PWA). It only talks to the back-end through a JSON REST interface under \code{/\allowbreak{}api}. The back-end is one Node.js process (Express) that reads and writes one SQLite file through Prisma and calls Stripe over HTTPS. Figure~\ref{fig:arch} shows the components.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.78\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,minimum height=1.0cm,fill=blue!6},
+  ext/.style={draw,rounded corners=2pt,align=center,minimum height=1.0cm,fill=orange!12},
+  db/.style={draw,cylinder,shape border rotate=90,aspect=0.25,align=center,minimum height=1.2cm,fill=gray!12},
+  arr/.style={-{Stealth[length=2mm]}}]
+  \node[box,minimum width=2.6cm] (web) at (0,0) {Web app\\React, Vite, PWA};
+  \node[box,minimum width=3.2cm] (rt) at (6.0,0) {Routers\\auth, airports, aircraft,\\flights (public search),\\bookings, payments, admin};
+  \node[box,minimum width=3.0cm] (mod) at (11.3,0) {Shared modules\\access control, pricing,\\seat counting, errors};
+  \node[db] (db) at (11.3,-2.8) {SQLite file\\via Prisma};
+  \node[ext,minimum width=2.8cm] (csv) at (11.3,-5.0) {\code{airports-fr.csv}\\428 airports (seed)};
+  \draw[arr] (csv) -- node[right]{seed} (db);
+  \node[ext,minimum width=2.6cm] (stripe) at (0,-3.4) {Stripe\\(test mode)};
+  \draw[arr] (web) -- node[above]{REST \code{/api}} node[below]{JSON, cookie} (rt);
+  \draw[arr] (rt) -- (mod);
+  \draw[arr] (mod) -- (db);
+  \draw[arr] (web.south) -- node[left]{redirect to Stripe page} (stripe.north);
+  \draw[arr] ([xshift=-0.8cm]rt.south) -- ([yshift=0.3cm]stripe.east);
+  \draw[arr,dashed] ([yshift=-0.3cm]stripe.east) -- ([xshift=-0.2cm]rt.south west);
+  \node[font=\scriptsize,align=left,anchor=west] at (4.2,-2.6) {solid: Checkout, refund\\dashed: webhook};
+  \node[font=\scriptsize,anchor=north] at (7.2,-3.9) {Back-end: one Node.js process, port 3000};
+  \draw[dashed,rounded corners,gray] (3.9,1.2) rectangle (13.1,-3.7);
+\end{tikzpicture}}
+\caption{Architecture of the final system (replaces the November component diagram, see Appendix~A). The airports come from a CSV loaded by the seed; no airport service is called.}\label{fig:arch}
+\end{figure}
+
+\textbf{Responsibilities.}
+\begin{itemize}
+  \item \emph{Web app} (\code{frontend/}): screens, forms, flight map (Leaflet with OpenStreetMap), seat plan, redirect to Stripe. It uses only routes the back-end serves.
+  \item \emph{Routers} (\code{backend/\allowbreak{}src/\allowbreak{}routes/}): one file per resource; they validate input and apply business rules.
+  \item \emph{Shared modules}: \code{auth.\allowbreak{}ts} (sessions and roles), \code{pricing.\allowbreak{}ts} (distance and price), \code{bookings.\allowbreak{}ts} (seat counting), \code{http.\allowbreak{}ts} (input checks and the error shape), \code{db.\allowbreak{}ts} (the database connection).
+  \item \emph{Stripe}: hosted payment page, refunds, and a signed webhook as backup confirmation.
+\end{itemize}
+In development, Vite (port 5173) forwards \code{/\allowbreak{}api} to the back-end, so the session cookie works without CORS settings.
+
+\subsection{Data flow and booking lifecycle}
+A request moves through five states (Figure~\ref{fig:state}). Seats are counted only for \code{approved} and \code{paid} requests: a \code{pending} request takes no seat, so the pilot's approval is the real check. The refund status is kept in a separate field (\code{not\_required}, \code{refunded}, \code{failed}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,
+  st/.style={draw,rounded corners=6pt,minimum width=2.0cm,minimum height=0.8cm,fill=blue!6},
+  fin/.style={draw,rounded corners=6pt,minimum width=2.0cm,minimum height=0.8cm,fill=gray!15},
+  arr/.style={-{Stealth[length=2mm]}}]
+  \node[st] (pend) at (0,0) {pending};
+  \node[st] (appr) at (5,0) {approved};
+  \node[st] (paid) at (10,0) {paid};
+  \node[fin] (rej) at (2.5,2) {rejected};
+  \node[fin] (canc) at (5,-2.4) {cancelled};
+  \draw[arr] (pend) -- node[above]{pilot approves} (appr);
+  \draw[arr] (appr) -- node[above]{payment confirmed} (paid);
+  \draw[arr] (pend.north) |- node[left,pos=0.5]{pilot rejects} (rej.west);
+  \draw[arr] (pend.south) |- (canc.west);
+  \draw[arr] (appr) -- (canc);
+  \draw[arr] (paid.south) |- node[below,pos=0.7]{client cancels, full refund} (canc.east);
+  \node[font=\scriptsize,align=left,anchor=north west] at (6.6,2.2) {Seats are taken in \emph{approved} and \emph{paid}.\\Payment: at most 3 attempts.\\Client cancels from pending, approved or paid.};
+\end{tikzpicture}}
+\caption{Booking state machine, as in \code{routes/\allowbreak{}bookings.\allowbreak{}ts} and \code{routes/\allowbreak{}payments.\allowbreak{}ts}. Cancellation by the client is allowed from \code{pending}, \code{approved} and \code{paid}, before departure.}\label{fig:state}
+\end{figure}
+
+The sequence of the main flow is in Figure~\ref{fig:seq}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.68\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,x=2.9cm,y=-0.6cm,
+  life/.style={dashed,gray},msg/.style={-{Stealth[length=2mm]}},ret/.style={-{Stealth[length=2mm]},dashed},
+  m/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+  \foreach \i/\n in {0/Client,1/Pilot,2/API,3/Database,4/Stripe}{
+    \node[draw,fill=blue!6,minimum width=1.7cm] at (\i,0) {\n};
+    \draw[life] (\i,0.5) -- (\i,14.2);}
+  \draw[msg] (0,1.3) -- node[m]{search flights (public, no login)} (2,1.3);
+  \draw[msg] (0,2.2) -- node[m]{open a flight (login), request seats (1)} (2,2.2);
+  \draw[msg] (2,3.1) -- node[m]{lock, count seats} (3,3.1);
+  \draw[ret] (2,4.0) -- node[m]{201 pending} (0,4.0);
+  \draw[msg] (1,5.1) -- node[m]{approve (2)} (2,5.1);
+  \draw[msg] (2,6.0) -- node[m]{lock, check seats} (3,6.0);
+  \draw[ret] (2,6.9) -- node[m]{200 approved} (1,6.9);
+  \draw[msg] (0,8.0) -- node[m]{pay (3)} (2,8.0);
+  \draw[msg] (2,8.9) -- node[m]{create Checkout session} (4,8.9);
+  \draw[ret] (4,9.8) -- node[m]{session URL} (2,9.8);
+  \draw[ret] (2,10.7) -- node[m]{URL, client pays on Stripe} (0,10.7);
+  \draw[msg] (0,11.6) -- node[m]{back from Stripe: sync (4)} (2,11.6);
+  \draw[msg] (2,12.4) -- node[m]{is the session paid?} (4,12.4);
+  \draw[msg] (2,13.2) -- node[m]{approved to paid} (3,13.2);
+\end{tikzpicture}}
+\caption{Sequence: request, approval, payment. (1) \code{POST /\allowbreak{}flights/:\allowbreak{}id/\allowbreak{}bookings}, (2) \code{POST /\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}approve}, (3) \code{POST /\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}payment}, (4) \code{POST /\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}payment/\allowbreak{}sync}. The signed webhook (\code{POST /\allowbreak{}webhooks/\allowbreak{}stripe}) can do the last step as a backup.}\label{fig:seq}
+\end{figure}
+
+\subsection{Design choices}
+\begin{itemize}
+  \item \textbf{Payment after approval.} A refused request is never charged, and no hold timer or authorization/capture pair is needed. The cost is that a client may approve-wait before paying.
+  \item \textbf{Seats counted, not stored.} \code{seatsLeft} is computed from the requests (\code{seats} minus approved and paid seats). There is no counter that could drift.
+  \item \textbf{Price fixed at request.} The price per passenger is copied into the request (FR15), so later changes to a flight do not alter it.
+  \item \textbf{Stripe asked directly on return.} The webhook needs a tunnel (\code{stripe listen}) that the team has not run against a real test payment; asking Stripe from the API on return works without it.
+  \item \textbf{SQLite and one connection.} No install is needed. SQLite has one writer, which the double-booking rule uses on purpose (Section~\ref{sec:algo}).
+  \item \textbf{Prices as integer cents}, and a single error shape \code{\{error:\{code,message\}\}} on every route.
+\end{itemize}
+
+\subsection{UML diagrams}
+The nine UML diagrams of the 7 November submission are in \code{docs/\allowbreak{}uml/} (PlantUML sources and PNG exports). They were drawn before the change of direction. Checked against the code and the documents on 6 December 2026: the class (01), object (02), activity (07), state machine (08) and sequence (09) diagrams still show the 15-minute hold flow (\code{held}, \code{confirmed}, \code{expired}, authorization and capture); the component diagram (03) still marks the bookings router, the webhook and the booking and payment services as ``planned''. No \code{.puml} file names the \code{airportdb.\allowbreak{}io} service, which the SRS (version 0.9) once planned and the CSV replaced: the airport lookup in the component diagram is generic and stays valid. PlantUML (Java) is not installed on the machine used for this report, so the sources were \emph{not} edited or re-rendered. Instead, the report redraws the diagrams that matter in TikZ, from the current code: architecture (Figure~\ref{fig:arch}), booking states (Figure~\ref{fig:state}), sequence (Figure~\ref{fig:seq}), data model (Figure~\ref{fig:er}), and, in Appendix~A, the deployment and use case diagrams. Appendix~A also lists which source files are outdated.
+
+%------------------------------------------------------------------
+\section{Implementation}
+\subsection{Stack and dependencies}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l l Y@{}}
+\toprule \textbf{Part} & \textbf{Choice} & \textbf{Role} \\ \midrule
+Back-end & Node.js 20+, Express 5, TypeScript 5.9 & REST API, input checks, business rules \\
+Database & SQLite through Prisma 6 & One file, migrations in \code{backend/\allowbreak{}prisma/\allowbreak{}migrations} \\
+Payments & \code{stripe} 23 (Checkout, test mode) & Hosted payment page, refunds, webhook \\
+Passwords, sessions & Node \code{crypto}: scrypt, random token in a cookie & No external library \\
+Front-end & React 19, Vite 6, TypeScript, React Router 7, vite-plugin-pwa & Screens, installable PWA \\
+Map & Leaflet with OpenStreetMap & Route display, no API key \\
+Tests & Vitest 3, Supertest 7 & Back-end API tests; 7 front-end unit tests \\
+\bottomrule
+\end{tabularx}
+\caption{Languages, frameworks and dependencies (versions from the \code{package.\allowbreak{}json} files).}
+\end{table}
+The back-end is about 860 lines of TypeScript in \code{backend/\allowbreak{}src/}, the 25 routes are listed in \code{docs/\allowbreak{}api-reference.\allowbreak{}md}.
+
+\subsection{Database schema}
+The schema (\code{backend/\allowbreak{}prisma/\allowbreak{}schema.\allowbreak{}prisma}) has five tables (Figure~\ref{fig:er}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.72\textwidth}{!}{\begin{tikzpicture}[font=\scriptsize,
+  t/.style={draw,rounded corners=1pt,align=left,fill=blue!5,inner sep=3pt},
+  arr/.style={-{Stealth[length=1.8mm]}}]
+  \node[t] (user) {\textbf{User}\\id, email (unique), passwordHash,\\role, name, licenceNumber (unique),\\licenceType, licenceExpiresAt, licenceStatus};
+  \node[t,right=1.5cm of user] (air) {\textbf{Aircraft}\\id, pilotId, registration,\\model, cruiseSpeedKmh,\\fuelBurnLitresPerHour};
+  \node[t,below=1.4cm of air] (fl) {\textbf{Flight}\\id, pilotId, aircraftId, departureCode,\\destinationCode, departureAt, seats, distanceKm,\\suggestedPriceCents, priceCents, currency, status};
+  \node[t,right=1.2cm of fl] (ap) {\textbf{Airport}\\code (ICAO, key), name, city,\\latitude, longitude, country};
+  \node[t,below=1.4cm of fl] (bk) {\textbf{Booking}\\id, flightId, clientId, seats, seatNumbers,\\priceCents, currency, status, refundStatus,\\stripeSessionId, stripePaymentIntentId, paymentAttempts};
+  \draw[arr] (air) -- node[above]{pilotId} (user);
+  \draw[arr] (fl) -- node[above,sloped]{aircraftId} (air);
+  \draw[arr] (fl) -- node[above]{departure, destination} (ap);
+  \draw[arr] (bk) -- node[right]{flightId} (fl);
+  \draw[arr] (bk.west) -- ++(-1.4,0) |- node[left,pos=0.25]{clientId} (user.south);
+  \draw[arr] (fl.west) -- ++(-0.6,0) |- (user.south east);
+\end{tikzpicture}}
+\caption{Entity relations. Arrows are foreign keys. Indexes: Flight (destinationCode, departureAt), Booking (flightId, status), Booking (clientId).}\label{fig:er}
+\end{figure}
+
+Points that matter for the requirements:
+\begin{itemize}
+  \item \code{User.\allowbreak{}role} is \code{client}, \code{pilot} or \code{admin}; the licence fields are only set for pilots, and \code{licenceNumber} is unique.
+  \item \code{Booking.\allowbreak{}priceCents} is the price per passenger at request time (FR15). \code{Booking.\allowbreak{}status} is \code{pending | approved | paid | rejected | cancelled}; \code{refundStatus} is separate (FR14). \code{seatNumbers} is a comma-separated list (for example \code{"2,3"}) and is null for requests made before the seat plan existed.
+  \item \code{Flight.\allowbreak{}currency} defaults to \code{EUR}, \code{Airport.\allowbreak{}country} to \code{FR} (NFR5).
+  \item Status columns are strings, not database enumerations (SQLite via Prisma); the allowed values are enforced in the route code, not by a database constraint.
+\end{itemize}
+
+\subsection{Key algorithms}\label{sec:algo}
+\paragraph{Price (FR4, \code{pricing.\allowbreak{}ts}).} The distance is the great-circle (haversine) distance between the two airports. The fuel cost is time $\times$ consumption $\times$ fuel price, divided by \emph{seats + 1}, so the pilot pays their own share:
+\[ p_{\text{suggested}} = \operatorname{round}\!\left(\frac{(d/v)\cdot c\cdot f}{n+1}\right) \]
+with $d$ the distance, $v$ the cruise speed, $c$ the fuel burn per hour, $f$ the fuel price per litre (290 cents by default, set by hand) and $n$ the seats. The pilot may choose any price from $0.7\,p$ to $1.3\,p$; otherwise the API answers \code{422 PRICE\_OUT\_OF\_RANGE}. The ``seats + 1'' split is a team proposal still to confirm.
+
+\paragraph{No double booking (FR5, NFR4).} Seats are never stored in a counter. A seat is taken when an \code{approved} or \code{paid} request holds it. The approval runs in one database transaction:
+\begin{lstlisting}[language=]
+await tx.$executeRaw`UPDATE "Booking" SET "status" = "status" WHERE "id" = ${bookingId}`; // take the write lock
+... load the booking; refuse unless status is "pending"
+... seatsLeftOrThrow(flight, seatsTaken(flight), booking.seats)   // 409 SEATS_UNAVAILABLE
+... chosen seat numbers must be free                              // 409 SEAT_TAKEN
+... update status to "approved"
+\end{lstlisting}
+The first statement is a no-op write whose only purpose is to take SQLite's single write lock \emph{before} the seats are counted, so two approvals cannot count the same free seats. This works only because \code{db.\allowbreak{}ts} limits Prisma to one connection (\code{connection\_limit=1}); with several connections the concurrent approvals failed with timeouts in our first tries instead of waiting in line. The seat request (\code{POST /\allowbreak{}flights/:\allowbreak{}id/\allowbreak{}bookings}) takes the same kind of lock on the flight. Automatic seats are assigned at approval (the first free numbers), so two pending requests never fight over seat 1.
+
+\paragraph{Payment (FR9, FR12, FR13, \code{routes/\allowbreak{}payments.\allowbreak{}ts}).} \code{POST /\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}payment} accepts only an \code{approved} request of the calling client, on a flight that has not left, with fewer than 3 attempts. It creates a Stripe Checkout session (amount = price $\times$ seats, \code{bookingId} in the metadata), stores the session ID and increments the attempt counter. When the client returns, \code{payment/\allowbreak{}sync} retrieves the session from Stripe and moves the request from \code{approved} to \code{paid} only if Stripe says \code{paid} and the metadata matches. The webhook does the same update after checking Stripe's signature on the raw body. Both use a conditional update (\code{where status = approved}), so repeating them changes nothing.
+
+\paragraph{Cancellation and refund.} A \code{paid} request is refunded with the stored payment intent before the status changes. If Stripe fails, the request stays \code{paid}, \code{refundStatus} becomes \code{failed} and the API answers \code{502 REFUND\_FAILED}.
+
+\subsection{How modules communicate}
+\begin{itemize}
+  \item \textbf{Front-end to back-end:} \code{fetch} calls from \code{src/\allowbreak{}api/\allowbreak{}endpoints.\allowbreak{}ts} to \code{/\allowbreak{}api/...}, JSON in and out, session cookie \code{sid}. The shapes are in \code{docs/\allowbreak{}api-reference.\allowbreak{}md}, which front-end and back-end both follow.
+  \item \textbf{Inside the back-end:} routers call shared functions directly (\code{requireRole}, \code{seatsTaken}, \code{suggestPriceCents}); the data goes through the single Prisma client. Errors are thrown as \code{HttpError} and turned into the common JSON error shape by one handler.
+  \item \textbf{Back-end to Stripe:} server-side calls (create session, retrieve session, create refund). Stripe to back-end: the signed webhook, mounted before the JSON parser because the signature needs the raw body.
+  \item \textbf{Sessions} are kept in memory in the server (a restart logs everyone out; marked as a shortcut in \code{auth.\allowbreak{}ts}).
+\end{itemize}
+
+\subsection{Front-end}
+The front-end (React) has one page per screen, grouped by role in \code{src/\allowbreak{}pages/}: public pages (landing with the search form at \code{/}, results at \code{/search/results}, sign-up, login), client pages (flight detail with the seat plan, my bookings with Pay and Cancel), pilot pages (aircraft, publish a flight, seat requests with Approve and Reject), and the admin licence page. Navigation links depend on the role, and a route guard (\code{RequireRole}) hides the other roles' pages; the server checks the role again on every request. Search is one page for visitors and clients: the old \code{/search} address redirects to \code{/}, and a visitor who opens a flight is sent to the login and then returned to that flight. The flight detail itself still requires a login on the server (\code{GET /api/flights/:id}), so it cannot be shown to a visitor. A screen is only built when its route exists.
+
+%------------------------------------------------------------------
+\subsection{Screens}\label{sec:screens}
+This report contains no screenshots of the interface: the design was still changing, and the screens are described instead. The screens built are listed with the routes they use (from \code{frontend/\allowbreak{}README.\allowbreak{}md}); the wireframes are in \code{docs/\allowbreak{}design/\allowbreak{}mockups.\allowbreak{}md}.
+
+\textbf{Demo data (6 December 2026).} The development database holds 4\,274 flights, all from one demo pilot, on 36 major French airports. Most of them come from \code{npm run db:simulate -- wide} (3 free flights of 4 seats on every pair of the 36 airports; the team counts about 4\,132; it can be run again without creating duplicates). This lets a client find a flight to almost any destination. The count of 4\,274 was read from the local file \code{prisma/dev.db} and will differ on another machine.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule \textbf{Role} & \textbf{Screens built} & \textbf{Main routes} \\ \midrule
+Visitor & S01 landing and search (\code{/}), S11 results (\code{/search/results}, public), S02 sign-up, S03 login, S05 not available & \code{airports}, \code{flights}, \code{auth/*} \\
+Client & S01 search (same page; S10 merged into it), S11 results, S12 flight detail and seat request, S13 pay (Stripe page), S16 my bookings (cancel, tabs by status) & \code{flights}, \code{flights/:\allowbreak{}id/\allowbreak{}bookings}, \code{bookings}, \code{bookings/:\allowbreak{}id/\allowbreak{}payment} \\
+Pilot & S20 home with licence banner, S21--S22 aircraft, S23 publish a flight, S26 seat requests & \code{aircraft}, \code{flights/\allowbreak{}quote}, \code{pilot/\allowbreak{}bookings}, \code{bookings/:\allowbreak{}id/\allowbreak{}approve} \\
+Admin & S30 licence checks & \code{admin/\allowbreak{}pilots} \\
+\bottomrule
+\end{tabularx}
+\caption{Screens built on 6 December 2026. Not built (no route yet): S04 settings, S24 cancel flight, S25 payout, S31 refund alerts, and the pilot's own flight list in S20.}
+\end{table}
+
+%------------------------------------------------------------------
+\section{Testing and Results}\label{sec:test}
+\subsection{Method and what was run}
+Back-end tests use Vitest and Supertest against the real Express app and a separate SQLite file (\code{prisma/\allowbreak{}test.\allowbreak{}db}, recreated from the migrations before each run; the development database is never touched). Stripe is \emph{faked} in the payment tests: no network call is made, so these tests prove our logic, not the real Stripe service. The front-end has 7 unit tests (money, dates, price range, distance) and no automated end-to-end or accessibility test.
+
+\textbf{Observed on 6 December 2026, re-run for this revision} (\code{npm test} in \code{backend/}, Windows, Node.js):
+\begin{lstlisting}[language=]
+ Test Files  5 passed (5)
+      Tests  47 passed (47)
+   Duration  11.45s
+\end{lstlisting}
+Per file: bookings 10, payments 10, flights 17, sign-up 7, pricing 3. In the front-end folder, \code{npm test} gave 7 passed. We did not run the app against the real Stripe test service, nor a browser session, while writing this report. The manual run with the Stripe test card and the 320\,px browser check (NFR1) were not run or measured, so no result is reported for them.
+
+\subsection{Normal workflow: request, approve, pay, refund}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Description} \\ \midrule
+Input & Client logs in, \code{POST /\allowbreak{}api/\allowbreak{}flights/:\allowbreak{}id/\allowbreak{}bookings} with \code{\{seats: 2\}} on a flight with 5 seats; pilot calls \code{POST /\allowbreak{}api/\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}approve}; client calls \code{POST /\allowbreak{}api/\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}payment}, a signed \code{checkout.\allowbreak{}session.\allowbreak{}completed} event arrives; client calls \code{POST /\allowbreak{}api/\allowbreak{}bookings/:\allowbreak{}id/\allowbreak{}cancel}. \\
+Expected & Request \code{pending} (status 201, no seat taken); then \code{approved} (200); payment returns a Checkout URL, attempt counter 1; after the event the status is \code{paid} and the seats stay taken (3 paid seats on a 5-seat flight leave 2); cancel returns \code{cancelled}, \code{refundStatus = refunded}, 5 seats left. \\
+Actual & All assertions hold. The steps are covered by separate tests, not by one test that chains them all. Tests: \emph{creates a pending request with a fixed price, without taking seats}; \emph{opens a checkout for an approved request and counts the attempt}; \emph{marks the request paid from a verified webhook}; \emph{marks the request paid when Stripe says the session is paid} (the return check); \emph{refunds the payment in full and frees the seats}. The seats-left value after cancellation is 5. \\
+Evidence & \code{backend/\allowbreak{}test/\allowbreak{}bookings.\allowbreak{}test.\allowbreak{}ts}, \code{backend/\allowbreak{}test/\allowbreak{}payments.\allowbreak{}test.\allowbreak{}ts}; run output above (47 passed). Stripe is faked: the refund call is checked with \code{refunds.\allowbreak{}create} called with the payment intent \code{pi\_1}. \\
+\bottomrule
+\end{tabularx}
+\caption{Test case N1, a full booking.}
+\end{table}
+
+\subsection{Failure and invalid-input cases}
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Description} \\ \midrule
+Input & Flight with 3 seats. Client A requests 2 seats, client B requests 2 seats. The pilot approves A, then tries to approve B. \\
+Expected & The second approval is refused with \code{409 SEATS\_UNAVAILABLE}; B's request stays \code{pending}; 1 seat left; the pilot can still reject B. \\
+Actual & As expected. B stays \code{pending} in the database, \code{seatsLeft} is 1, and after \emph{reject} B is \code{rejected} and cannot be approved again (409). \\
+Evidence & Test \emph{approves a request, then refuses an extra one beyond capacity} (\code{bookings.\allowbreak{}test.\allowbreak{}ts}). \\
+\bottomrule
+\end{tabularx}
+\caption{Test case F1, overbooking refused (rule FR5, enforced in \code{decide()} in \code{routes/\allowbreak{}bookings.\allowbreak{}ts}).}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Description} \\ \midrule
+Input & A flight with 5 seats and 20 pending requests of 1 seat. The pilot sends the 20 approvals at the same time (\code{Promise.\allowbreak{}all}). \\
+Expected & Exactly 5 approvals succeed (200) and 15 are refused (409); seats left is 0 (NFR4). \\
+Actual & 5 returned 200, 15 returned 409, seats left was 0. \\
+Evidence & Test \emph{never approves more than 5 seats out of 20 simultaneous approvals (NFR4)}, about 1 second. A second test, \emph{never approves two requests for the same seat}, covers the same seat number chosen on the plan by two clients (\code{409 SEAT\_TAKEN}). \\
+\bottomrule
+\end{tabularx}
+\caption{Test case F2, double-booking under concurrency. The requests are simultaneous inside one Node.js process; this does not test several server processes, which the design (in-memory sessions, single connection) does not support anyway.}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+\textbf{Item} & \textbf{Description} \\ \midrule
+Input & (a) Pay for a request that is still \code{pending}. (b) Pay a fourth time. (c) A webhook with a wrong signature. (d) Cancel a paid request while Stripe refuses the refund. \\
+Expected & (a) \code{409 WRONG\_STATUS}, Stripe not called. (b) \code{422 PAYMENT\_ATTEMPTS\_EXHAUSTED}. (c) \code{400}, the request stays \code{approved}. (d) \code{502}, request stays \code{paid}, \code{refundStatus = failed}. \\
+Actual & All four behave as expected. \\
+Evidence & Four tests in \code{payments.\allowbreak{}test.\allowbreak{}ts}: \emph{refuses payment for a request that is not approved}, \emph{allows at most 3 payment attempts}, \emph{marks the request paid from a verified webhook, and ignores duplicates} (forged event first), \emph{keeps the request paid when the refund fails}. \\
+\bottomrule
+\end{tabularx}
+\caption{Test cases F3 to F6, payment failures.}
+\end{table}
+
+\subsection{Other covered rules}
+\begin{itemize}
+  \item \textbf{Roles (FR6):} a visitor gets 401 on booking, a pilot gets 403 when requesting seats, a client gets 403 when publishing; another pilot or client gets 404 on someone else's request.
+  \item \textbf{Sign-up and licence (FR1):} duplicate email, short password, bad email and the admin role are refused; a pilot cannot publish until an admin verifies the licence (\code{403 LICENCE\_NOT\_VERIFIED}).
+  \item \textbf{Publishing (FR2, FR4):} price outside the $\pm30\%$ range (422), departure in the past, another pilot's aircraft.
+  \item \textbf{Seat plan:} a taken seat (409), an out-of-range seat (400) and a seat chosen twice (400) are refused.
+\end{itemize}
+
+\subsection{Traceability and gaps}
+Requirements with at least one automated test: FR1, FR2, FR3 (search, nearest airport), FR4, FR5, FR6, FR7, FR8, FR9, FR10, FR12 (without the event ID storage), FR13, FR14 (full refund and refund failure), FR15, NFR4. \textbf{No automated test:} aircraft routes, \code{GET /\allowbreak{}api/\allowbreak{}health}, any browser flow, responsive layout (NFR1), accessibility (NFR6), performance (NFR2).
+
+%------------------------------------------------------------------
+\section{Technical Challenges}\label{sec:chal}
+\begin{description}
+  \item[Double booking with simultaneous approvals.] \emph{Problem:} counting free seats and then updating is a race. \emph{Diagnosis:} the concurrency test (20 approvals) failed with socket timeouts when Prisma used several SQLite connections, because they competed for the single writer. \emph{Change:} one connection (\code{db.\allowbreak{}ts}) plus a no-op write at the start of each transaction to take the lock first. \emph{Limit:} it fits SQLite and one server process; with another database the lock would be a row lock or a unique constraint on the seat.
+  \item[Changing the scope in the middle of the build.] The hold-and-authorize payment designed in the SRS (FR11--FR13) was replaced on 9 November by a request approved by the pilot, then payment after approval. The UML diagrams and some SRS wording were left behind (see Section~\ref{sec:state}). \emph{Change:} the seat hold column and code were removed; seats are now counted from \code{approved} and \code{paid} requests.
+  \item[Payment confirmation without a tunnel.] The Stripe webhook needs \code{stripe listen} on a local machine. \emph{Change:} on return from Checkout the API asks Stripe for the session itself, and the webhook is a backup. \emph{Limit:} a client who pays and never returns stays \code{approved} until a webhook arrives.
+  \item[Seat numbers.] Two pending requests may choose the same seat, and requests made before the plan existed have no numbers. \emph{Change:} the check is repeated at approval, automatic requests receive numbers at approval, and old requests count seats without taking numbers.
+  \item[Airport data.] The airport API planned first was dropped (the SIA source has no usable API, then airportdb.io was replaced). \emph{Change:} a CSV snapshot of OurAirports (428 French airports with an ICAO code), loaded by the seed. \emph{Limit:} the snapshot is refreshed by hand; heliports and airfields without an ICAO code are left out.
+\end{description}
+
+\paragraph{Known limitations.}
+\begin{itemize}
+  \item Test mode only; no hosting; HTTP on localhost; sessions lost at server restart.
+  \item Missing: pilot cancellation and refunds (FR16), payout and end of flight (FR17), partial refunds and refund rules, admin refund alerts, settings and account deletion, nearby-airport search, Stripe event ID storage.
+  \item The flight detail needs a login, so a visitor sees results but not the detail before logging in.
+  \item The licence check is manual; the consumption of an aircraft is entered by the pilot and not checked.
+  \item Fuel price is a fixed value; the price formula (split by seats $+1$) is still to be confirmed by the team.
+  \item Responsiveness, accessibility and performance targets were not measured.
+\end{itemize}
+
+%------------------------------------------------------------------
+\section{Conclusion}\label{sec:concl}
+\textbf{What works now:} accounts and roles, manual licence check, airports and aircraft, price suggestion and publication, search, seat requests with a seat plan, approval or rejection by the pilot, cancellation, payment after approval through Stripe Checkout in test mode with confirmation by return check or webhook, and a full refund on cancellation of a paid request. The double-booking rule is enforced in one transaction and proved by a concurrency test; 47 back-end tests pass.
+
+\textbf{What remains incomplete:} the rest of the payment lifecycle (pilot cancellation with refunds, payout, refund alerts), settings, the nearby-airport option, and the measurements for the non-functional requirements. The SRS must also be rewritten for FR9, FR11, FR12 and FR13 once the team confirms payment after approval.
+
+\textbf{Most useful next improvement:} an automated end-to-end test of the main browser flow (search, request, approve, pay with the Stripe test card), together with an accessibility check, since the back-end is well tested and the front-end is not.
+
+\paragraph{What may change.}\label{sec:state}
+Sections that depend on the state of the app on the day of reading: Section~\ref{sec:req} (Tables~\ref{tab:fr} and \ref{tab:nfr}), the screen list (Section~\ref{sec:screens}), the test counts of Section~\ref{sec:test} and the limitations of Sections~\ref{sec:chal} and~\ref{sec:concl}. The payment flow is a proposal not yet confirmed by the whole team. Architecture, the schema, the price formula and the double-booking rule are stable unless stated otherwise.
+
+%------------------------------------------------------------------
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begin{enumerate}[label={[\arabic*]}]
+  \item FlightShare repository: \code{srs.\allowbreak{}md} (version 0.12), \code{project-plan.\allowbreak{}md}, \code{docs/\allowbreak{}status.\allowbreak{}md}, \code{docs/\allowbreak{}api.\allowbreak{}md}, \code{docs/\allowbreak{}api-reference.\allowbreak{}md}, \code{docs/\allowbreak{}design/\allowbreak{}screens.\allowbreak{}md}, \code{docs/\allowbreak{}design/\allowbreak{}mockups.\allowbreak{}md}, \code{docs/\allowbreak{}uml/}, \code{backend/\allowbreak{}README.\allowbreak{}md}, \code{frontend/\allowbreak{}README.\allowbreak{}md}.
+  \item Express 5, \url{https://expressjs.com}; Prisma ORM 6, \url{https://www.prisma.io/docs}; SQLite, \url{https://www.sqlite.org/docs.html} (locking and transactions).
+  \item Stripe documentation: Checkout, Refunds, Webhooks and signature checking, test cards, \url{https://docs.stripe.com}.
+  \item React 19, \url{https://react.dev}; Vite, \url{https://vite.dev}; React Router; vite-plugin-pwa; Leaflet, \url{https://leafletjs.com}; map tiles \copyright{} OpenStreetMap contributors.
+  \item Vitest, \url{https://vitest.dev}; Supertest, \url{https://github.com/ladjs/supertest}.
+  \item OurAirports open data, \url{https://ourairports.com/data/} (basis of \code{backend/\allowbreak{}prisma/\allowbreak{}airports-fr.\allowbreak{}csv}).
+  \item PlantUML, \url{https://plantuml.com} (UML sources); Plus Jakarta Sans font through \code{@fontsource-variable}.
+  \item Course material: SwE4R, Prof.\ Essaid Meryam; Final Project Submission Guidelines, Fall 2026.
+\end{enumerate}
+
+%------------------------------------------------------------------
+\appendix
+\section{UML diagrams: status and redrawn versions}
+The sources are in \code{docs/\allowbreak{}uml/} (submitted 7 November 2026). Table~\ref{tab:uml} gives, for each diagram, whether the source still matches the code and the documents of 6 December 2026. The sources were not changed (no PlantUML available here); the current versions are the TikZ figures of this report.
+
+{\small
+\begin{longtable}{@{}p{0.6cm}p{2.2cm}p{2.3cm}>{\raggedright\arraybackslash}p{7.5cm}@{}}
+\caption{Status of the nine UML sources against the final system.}\label{tab:uml}\\
+\toprule \textbf{\#} & \textbf{Diagram} & \textbf{Source} & \textbf{What differs, and the current version} \\ \midrule
+\endhead
+1 & Class & Outdated & Shows \code{held/confirmed/expired}, \code{holdExpiresAt}, \code{isHoldValid}, \code{releaseExpiredHolds}, \code{Payment}, \code{StripeEvent}, \code{Payout}, \code{BookingService} and \code{PaymentService}, which are not in the schema or the code; lacks \code{seatNumbers}, \code{stripeSessionId}, \code{stripePaymentIntentId}, \code{paymentAttempts}. Current: Figure~\ref{fig:er}. \\
+2 & Object & Outdated & Example booking is \code{held} with a hold time and an authorized payment. \\
+3 & Component & Outdated & Bookings router, webhook, booking and payment services are marked ``planned'' but are built (as route files). Current: Figure~\ref{fig:arch}. \\
+4 & Deployment & Mostly valid & Same nodes. Webhook through Stripe CLI is optional (Figure~\ref{fig:deploy}). \\
+5 & Profile & Valid & Stereotypes only; \code{planned} is now rarely used. \\
+6 & Use case & Outdated in part & ``Book and pay seats (FR11 to FR13)'' is now request, pilot approval, payment; FR11, FR16 and FR17 are not built; ``Search'' is public (Figure~\ref{fig:usecase}). \\
+7 & Activity & Outdated & Hold, authorization, capture and expiry. The main flow is now Figure~\ref{fig:seq}. \\
+8 & State machine & Outdated & \code{Held/Confirmed/Expired}. Current: Figure~\ref{fig:state}. \\
+9 & Sequence & Outdated & Hold, authorization, capture. Current: Figure~\ref{fig:seq}. \\
+\bottomrule
+\end{longtable}}
+No source file mentions \code{airportdb.\allowbreak{}io}; the airport lookup reads the database loaded from the CSV. Passwords use scrypt in the code.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.66\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,
+  n/.style={draw,align=center,fill=blue!6,minimum height=0.9cm,minimum width=3.0cm},
+  c/.style={draw,align=center,fill=orange!12,minimum height=0.9cm,minimum width=3.0cm},
+  arr/.style={-{Stealth[length=2mm]}}]
+  \node[n] (br) at (0,0) {Web browser\\ (React PWA, position API)};
+  \node[n] (vite) at (5.5,0) {Vite dev server :5173\\ static files, \code{/api} proxy};
+  \node[n] (node) at (11,0) {Node.js :3000\\ Express API, Prisma};
+  \node[n] (db) at (6.5,-2.4) {\code{prisma/dev.db}\\ SQLite file};
+  \node[c] (st) at (11,-4.6) {Stripe (test mode)};
+  \draw[arr] (br) -- node[above]{HTTP} (vite);
+  \draw[arr] (vite) -- node[above]{HTTP, cookie} (node);
+  \draw[arr] (node.south west) -- node[above,sloped]{file} (db.north east);
+  \draw[arr] ([xshift=-0.5cm]node.south) -- node[left]{session, refund} ([xshift=-0.5cm]st.north);
+  \draw[arr,dashed] ([xshift=0.5cm]st.north) -- node[right]{webhook (optional)} ([xshift=0.5cm]node.south);
+  \draw[arr] (br.south) |- node[above,pos=0.8]{redirect to Checkout} (st.west);
+  \node[draw,dashed,gray,fit=(vite)(node)(db),inner sep=6pt,label={[gray,font=\scriptsize]above:development machine (localhost)}] {};
+\end{tikzpicture}}
+\caption{Deployment: everything runs on one machine; no hosting.}\label{fig:deploy}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.7\textwidth}{!}{\begin{tikzpicture}[font=\footnotesize,
+  a/.style={draw,align=center,fill=gray!10,minimum width=1.6cm},
+  u/.style={draw,ellipse,align=center,fill=blue!6,inner sep=2pt},
+  arr/.style={-{Stealth[length=2mm]}}]
+  \node[a] (vis) at (0,2.4) {Visitor};
+  \node[a] (cl) at (0,0) {Client};
+  \node[a] (pi) at (0,-3.0) {Pilot};
+  \node[a] (ad) at (0,-5.4) {Admin};
+  \node[a,fill=orange!12] (st) at (13,-0.7) {Stripe};
+  \node[u] (se) at (4.8,2.8) {Search flights (public)};
+  \node[u] (op) at (4.8,1.5) {Open a flight (login)};
+  \node[u] (rq) at (4.8,0) {Request seats (seat plan)};
+  \node[u] (pay) at (9.4,0.4) {Pay after approval};
+  \node[u] (ca) at (9.4,-1.2) {Cancel, refund};
+  \node[u] (ac) at (4.8,-2.2) {Manage aircraft};
+  \node[u] (pu) at (4.8,-3.4) {Publish flight, price};
+  \node[u] (ap) at (9.4,-3.0) {Approve or reject};
+  \node[u] (li) at (4.8,-5.4) {Verify pilot licence};
+  \draw[arr] (vis) -- (se); \draw[arr] (vis) -- (op);
+  \draw[arr] (cl) -- (se); \draw[arr] (cl) -- (rq); \draw[arr] (cl) -- (pay);
+  \draw[arr] (cl) -- (ca);
+  \draw[arr] (pi) -- (ac); \draw[arr] (pi) -- (pu); \draw[arr] (pi) -- (ap);
+  \draw[arr] (ad) -- (li);
+  \draw (pay) -- (st); \draw (ca) -- (st);
+\end{tikzpicture}}
+\caption{Use cases of the built system. Not built: pilot cancellation of a flight (FR16), payout and end of flight (FR17), refund alerts.}\label{fig:usecase}
+\end{figure}
+
+\section{Running the project}
+Requires Node.js 20 or newer. Back-end: \code{cd backend; npm install; cp .\allowbreak{}env.\allowbreak{}example .\allowbreak{}env; npm run db:\allowbreak{}migrate; npm run dev} (port 3000). Front-end: \code{cd frontend; npm install; npm run dev} (port 5173). Tests: \code{npm test} in each folder. Demo accounts and the demo script are in \code{backend/\allowbreak{}README.\allowbreak{}md} (all accounts use a demo password written there; no real data). Stripe keys are never committed: \code{STRIPE\_SECRET\_KEY} (test key only) goes in \code{backend/.\allowbreak{}env}.
+
+\end{document}

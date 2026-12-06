@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{graphicx,xcolor,enumitem,booktabs,array,needspace,hyperref}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../build/png/}}
+\definecolor{brand}{HTML}{1F3A5F}\definecolor{cue}{HTML}{B3261E}\definecolor{startc}{HTML}{1B6B3A}
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\pagestyle{plain}
+\setlist{nosep,leftmargin=*}
+\newcommand{\cuebox}[1]{\begin{tcolorbox}[colback=cue!8,colframe=cue,boxrule=1.2pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\textbf{\color{cue}#1}\end{tcolorbox}}
+\newcommand{\startbox}[1]{\begin{tcolorbox}[colback=startc!8,colframe=startc,boxrule=0.8pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\notebox}[1]{\begin{tcolorbox}[colback=black!4,colframe=black!40,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+
+\begin{document}
+{\Large\bfseries\color{brand} oral-script-Mathis: your part}\\[2pt]
+{\small Team 6, FlightShare, SwE4R Fall 2026. Slides: \texttt{report/slides.pptx}. Read the text as written, at a calm pace (about 130 words per minute). Red box = press next now. Green box = your cue to start.}\par
+\textbf{Mathis: 203 s in total} (slide 4, slide 7, slide 8, slide 8). Your blocks, in speaking order.
+
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s4.png}\\[2pt]
+{\small \textbf{Slide 4}: Architecture\\ \textbf{Speaker: Mathis}\\ 115 words, speech 53 s\\ \textbf{Estimated 53 s} (ends at 2:38)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Anaïs finishes:} ``Mathis will now explain how the system is built.''}
+{\large This is the architecture. The browser runs a React app, installable as a PWA. It talks only to our Express API, through a JSON interface under slash api. On every request, the API checks the input and the role of the user, and applies the business rules in shared modules: access, price, and seat counting. The data goes through Prisma into one SQLite file. For payment, the browser is sent to a page hosted by Stripe, so card data never reaches our server. When the client comes back, our API asks Stripe if the payment went through. A signed webhook is only a backup.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 5}
+{\large \textbf{[Handover]} Antoine will now go through the technologies and the user flow.}
+
+
+\notebox{\textbf{Next: Antoine} starts with ``Here are the technologies.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s7.png}\\[2pt]
+{\small \textbf{Slide 7}: Key rule: no seat sold twice\\ \textbf{Speaker: Mathis}\\ 93 words, speech 43 s\\ \textbf{Estimated 43 s} (ends at 4:27)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Antoine finishes:} ``Mathis will now explain the rule that protects the seats.''}
+{\large Our key rule: no seat is sold twice. Seats are counted, not stored: the seats left are computed from the approved and paid requests, so no counter can drift. The pilot's approval runs in one database transaction, whose first step is a write that only takes the write lock of SQLite before the seats are counted. This works because the app uses one database connection. Our test sends twenty approvals at the same time on a flight with five seats. Exactly five succeed, and fifteen are refused.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 8}
+{\large Now let me show it live.}
+
+
+\end{minipage}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 1: search and login\\ \textbf{Speaker: Mathis}\\ 62 words, speech 29 s, clicks 12 s\\ \textbf{Estimated 41 s} (ends at 5:08)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large We start as a visitor, with no account. Search is public, so I look for a flight from Paris to Nice and see the results. The login is asked only now, when I open the flight. I log in as our demo client, Claire, and the app brings me back. The flight has four seats left.}
+
+{\large \textbf{[Handover]} Antoine, the seat plan is yours.}
+
+
+\notebox{\textbf{Next: Antoine} starts with ``This is the seat plan I built, like in a cinema: free seats, my seats, and seats taken by others.''}
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Open http://localhost:5173 as a visitor: the search page (/).
+\item In From type LFPG and pick Paris Charles de Gaulle in the list, in To type LFMN and pick Nice, set Passengers to 2, click Search.
+\item On the results, point at the flight of 11 December (4 seats, free). Click it.
+\item The app asks for a login. In the Demo accounts (development only) section click Client: it only fills the form (client@flightshare.test, password123). Then click Log in. You come back to the flight.
+\end{enumerate}\notebox{\textbf{State to show.} BEFORE: the flight card says 4 seats left. In the database view (Prisma Studio, table Booking) there is one row for this flight: Carl's request, prepared before the talk, status pending, 3 seats. A pending request takes no seat.}\notebox{\textbf{If it breaks, say:} The local server does not answer, so let me show you the same thing another way. (Switch to the terminal with the last npm test output: 47 passed. Do not debug live for more than ten seconds.)}
+\Needspace{16\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s8.png}\\[2pt]
+{\small \textbf{Slide 8}: Live demo, step 3: approval and payment\\ \textbf{Speaker: Mathis}\\ 78 words, speech 36 s, clicks 30 s\\ \textbf{Estimated 66 s} (ends at 6:57)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Antoine finishes:} ``Mathis, over to you for the pilot side.''}
+{\large Now I am the pilot, in another window. Two requests are pending: Claire wants two seats and Carl wants three. I approve Claire's request, and the flight has two seats left. Back as the client, a Pay button has appeared, because payment is only possible after approval. Stripe's page opens, in test mode, and I enter the Stripe test card. Back in the app, our API asked Stripe, and the request is paid.}
+
+{\large \textbf{[Handover]} Anaïs, now the failure case.}
+
+
+\notebox{\textbf{Next: Anaïs} starts with ``Here is the failure case.''}
+\end{minipage}
+\par\smallskip\textbf{Clicks (do them while you speak):}\begin{enumerate}
+\item Switch to the pilot window (private window, already logged in as pilot@flightshare.test). Requests, tab Pending: two requests, Claire with 2 seats and Carl with 3 seats.
+\item On Claire's request click Approve, then Approve in the dialog. The request leaves the Pending tab.
+\item Show the flight: 2 seats left.
+\item Back in the client window, My bookings: the request is approved and a Pay button appears (with the amount). Click it.
+\item On the Stripe test page enter 4242 4242 4242 4242, any future date, any CVC, and pay.
+\item You return to My bookings: the request is paid. Database view, refresh: status paid.
+\end{enumerate}\notebox{\textbf{State to show.} BEFORE and AFTER: pending to approved (2 seats left), then approved to paid. A paid request still counts as taken seats.}\notebox{\textbf{If it breaks, say:} Payment runs in Stripe test mode and needs the network, and it is not answering now. Payment works the same way every time, and it is covered by our automated tests with Stripe faked, so I will go straight to the failure case. (If you are more than 20 seconds late at the Pay button, say this and skip. Never claim a payment worked if it did not.)}
+
+\end{document}

@@ -1,0 +1,61 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=1.6cm]{geometry}
+\usepackage{graphicx,xcolor,enumitem,booktabs,array,needspace,hyperref}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../build/png/}}
+\definecolor{brand}{HTML}{1F3A5F}\definecolor{cue}{HTML}{B3261E}\definecolor{startc}{HTML}{1B6B3A}
+\hypersetup{colorlinks=true,linkcolor=brand,urlcolor=brand}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\pagestyle{plain}
+\setlist{nosep,leftmargin=*}
+\newcommand{\cuebox}[1]{\begin{tcolorbox}[colback=cue!8,colframe=cue,boxrule=1.2pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\textbf{\color{cue}#1}\end{tcolorbox}}
+\newcommand{\startbox}[1]{\begin{tcolorbox}[colback=startc!8,colframe=startc,boxrule=0.8pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+\newcommand{\notebox}[1]{\begin{tcolorbox}[colback=black!4,colframe=black!40,boxrule=0.6pt,arc=2pt,left=4pt,right=4pt,top=2pt,bottom=2pt]\small #1\end{tcolorbox}}
+
+\begin{document}
+{\Large\bfseries\color{brand} oral-script-Fleur: your part}\\[2pt]
+{\small Team 6, FlightShare, SwE4R Fall 2026. Slides: \texttt{report/slides.pptx}. Read the text as written, at a calm pace (about 130 words per minute). Red box = press next now. Green box = your cue to start.}\par
+\textbf{Fleur: 102 s in total} (slide 1, slide 2, slide 10). Your blocks, in speaking order.
+
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s1.png}\\[2pt]
+{\small \textbf{Slide 1}: FlightShare (title)\\ \textbf{Speaker: Fleur}\\ 38 words, speech 18 s\\ \textbf{Estimated 18 s} (ends at 0:18)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START} the talk (the laptop shows slide 1).}
+{\large Hello Professor Essaid, hello everyone. We are Team 6: Fleur, Anaïs, Antoine and Mathis. Our project is FlightShare: share a private flight, and split the cost. Everything you see today runs in test mode only.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 2}
+{\large First, the problem.}
+
+
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s2.png}\\[2pt]
+{\small \textbf{Slide 2}: Problem and users\\ \textbf{Speaker: Fleur}\\ 84 words, speech 39 s\\ \textbf{Estimated 39 s} (ends at 0:57)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+{\large A private flight is expensive for one traveller, and the other seats often stay empty. FlightShare lets a licensed pilot publish a flight, and clients request seats on it, so the fuel cost is shared. There are three roles. Clients search and request seats, pilots publish flights and approve requests, and admins check the pilot licences by hand. One requirement matters most: never sell the same seat twice.}
+
+\cuebox{CHANGE SLIDE NOW $\rightarrow$ slide 3}
+{\large \textbf{[Handover]} Anaïs will now show what we built, what we changed, and what we left for later.}
+
+
+\notebox{\textbf{Next: Anaïs} starts with ``Our requirements document has seventeen functional and eight non-functional requirements.''}
+\end{minipage}
+\Needspace{12\baselineskip}
+\vspace{6pt}\hrule\vspace{4pt}
+\noindent\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{s10.png}\\[2pt]
+{\small \textbf{Slide 10}: Limits and next steps\\ \textbf{Speaker: Fleur}\\ 97 words, speech 45 s\\ \textbf{Estimated 45 s} (ends at 9:05)}
+\end{minipage}\hfill\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}
+\startbox{\textbf{START when Anaïs finishes:} ``Fleur will close with the limits and next steps.''}
+{\large Let me finish with the limits. This is a course project in test mode only: Stripe test keys, no hosting, and no real money. Sessions are kept in memory, so a restart logs everyone out. Not built yet: pilot cancellation with refunds, payout to the pilot, refund alerts, and settings. The licence check is manual, and the fuel consumption of an aircraft is entered by the pilot and not checked. We have no browser or accessibility test. Our next step is an automated end-to-end test of the main flow. Thank you. We are ready for your questions.}
+
+
+\notebox{End of the talk. Q\&A (5 min) follows.}
+\end{minipage}
+
+\end{document}
