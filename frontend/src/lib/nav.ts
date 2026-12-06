@@ -18,7 +18,7 @@ export function sectionsFor(user: SessionUser | null | undefined): Section[] {
   switch (user?.role) {
     case "client":
       return [
-        { to: "/search", label: "Search", icon: "search" },
+        { to: "/", label: "Search", icon: "search" },
         { to: "/bookings", label: "My bookings", icon: "ticket" },
       ];
     case "pilot":
@@ -44,8 +44,8 @@ export interface SubPage {
 /** Pages below a section: they get a back button. Every other page is a section root. */
 export function subPageFor(pathname: string, role?: Role): SubPage | null {
   const path = pathname.replace(/\/+$/, "");
-  if (path === "/search/results") return { title: "Search results", parent: "/search" };
-  if (/^\/flights\/[^/]+$/.test(path)) return { title: "Flight details", parent: role === "pilot" ? "/pilot/requests" : "/search" };
+  if (path === "/search/results") return { title: "Search results", parent: "/" };
+  if (/^\/flights\/[^/]+$/.test(path)) return { title: "Flight details", parent: role === "pilot" ? "/pilot/requests" : "/" };
   if (path === "/pilot/aircraft/new") return { title: "New aircraft", parent: "/pilot/aircraft" };
   return null;
 }

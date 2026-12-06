@@ -10,7 +10,7 @@ import { useAuth } from "./AuthContext";
  * Wrong role: show the "not available" screen (S05). The server refuses the requests anyway.
  */
 export function RequireRole({ roles }: { roles: Role[] }) {
-  const { user, signedOut } = useAuth();
+  const { user } = useAuth();
   const loc = useLocation();
 
   if (user === undefined) {
@@ -20,10 +20,7 @@ export function RequireRole({ roles }: { roles: Role[] }) {
       </div>
     );
   }
-  // After an explicit log out, go to the landing page. Otherwise (session ended, or never logged in), go to login and come back.
-  if (!user) {
-    return signedOut ? <Navigate to="/" replace /> : <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
-  }
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
   if (!roles.includes(user.role)) return <NotFound denied />;
   return <Outlet />;
 }

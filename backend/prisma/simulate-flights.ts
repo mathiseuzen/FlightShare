@@ -5,7 +5,11 @@ import { distanceKm, fuelPriceCentsPerLitre, suggestPriceCents } from "../src/pr
 // Run: npm run db:simulate -- 400     (default 90, max 500 per run). Uses the existing verified pilots and aircraft.
 // Flights depart between 1 and 90 days from now. Prices come from the normal formula (FR4).
 
-const COUNT = Math.max(1, Math.min(500, Number(process.argv[2] ?? 90)));
+// Run: npm run db:simulate -- wide   adds, for the first verified pilot's aircraft, 3 fully free flights on every
+// ordered pair of major airports (days 3..87, 09:00 UTC). Idempotent: an existing flight is not added again.
+const WIDE = process.argv[2] === "wide";
+const COUNT = WIDE ? 0 : Math.max(1, Math.min(500, Number(process.argv[2] ?? 90)));
+const WIDE_CODES = ["LFPG", "LFPO", "LFPB", "LFPN", "LFMN", "LFLL", "LFML", "LFBO", "LFBD", "LFRS", "LFST", "LFMT", "LFRN", "LFQQ", "LFBH", "LFLB", "LFTH", "LFMP", "LFRB", "LFRZ", "LFSB", "LFOB", "LFOK", "LFKJ", "LFKB", "LFMH", "LFBZ", "LFCR", "LFLC", "LFRK", "LFJL", "LFMK", "LFTW", "LFMD", "LFBI", "LFLS"];
 
 // Small seeded random generator, so the same count always gives the same flights.
 // The seed depends on the flights already in the database, so each run adds new flights, not copies.
@@ -28,6 +32,30 @@ async function main() {
     const fuel = fuelPriceCentsPerLitre();
     const now = Date.now();
     const rows = [];
+    if (WIDE) {
+      const plane = aircraft[0];
+      const wide = await prisma.airport.findMany({ where: { code: { in: WIDE_CODES } } });
+      const day0 = new Date(now);
+      day0.setUTCHours(9, 0, 0, 0);
+      const seats = 4;
+      const have = new Set(
+        (await prisma.flight.findMany({ where: { aircraftId: plane.id }, select: { departureCode: true, destinationCode: true, departureAt: true } }))
+          .map((f) => `${f.departureCode}${f.destinationCode}${f.departureAt.getTime()}`),
+      );
+      let n = 0;
+      for (const from of wide) for (const to of wide) {
+        if (from.code === to.code) continue;
+        const distance = Math.round(distanceKm(from, to));
+        const suggested = suggestPriceCents({ distanceKm: distance, cruiseSpeedKmh: plane.cruiseSpeedKmh, fuelBurnLitresPerHour: plane.fuelBurnLitresPerHour, fuelPriceCentsPerLitre: fuel, seats });
+        for (let k = 0; k < 3; k++) {
+          // Offset per pair so departures spread over the period; same pair gets 3 dates ~28 days apart.
+          const day = 3 + ((n++ % 28) + k * 28);
+          const departureAt = new Date(day0.getTime() + day * 86_400_000);
+          if (have.has(`${from.code}${to.code}${departureAt.getTime()}`)) continue;
+          rows.push({ pilotId: plane.pilotId, aircraftId: plane.id, departureCode: from.code, destinationCode: to.code, departureAt, seats, distanceKm: distance, suggestedPriceCents: suggested, priceCents: suggested });
+        }
+      }
+    }
     for (let i = 0; i < COUNT; i++) {
       const from = pick(airports);
       let to = pick(airports);

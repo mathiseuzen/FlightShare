@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { seed } from "../prisma/seed";
 import { app } from "../src/app";
 import { prisma } from "../src/db";
+import { hashPassword } from "../src/password";
 
 async function login(email: string) {
   const agent = request.agent(app);
@@ -96,7 +97,13 @@ describe("pilot decision and client cancellation", () => {
   it("only lets the owner act", async () => {
     const flight = await newFlight(2);
     const booking = await request_(1, flight.id);
-    await (await login("pilot2@flightshare.test")).post(`/api/bookings/${booking.id}/approve`).expect(404);
+    // The demo data has one pilot only: make a second one for this check.
+    await prisma.user.upsert({
+      where: { email: "other-pilot@flightshare.test" },
+      update: {},
+      create: { email: "other-pilot@flightshare.test", name: "Other Pilot", role: "pilot", passwordHash: hashPassword("password123") },
+    });
+    await (await login("other-pilot@flightshare.test")).post(`/api/bookings/${booking.id}/approve`).expect(404);
     await (await login("client2@flightshare.test")).post(`/api/bookings/${booking.id}/cancel`).expect(404);
     await (await login("client@flightshare.test")).post(`/api/bookings/${booking.id}/approve`).expect(403);
   });

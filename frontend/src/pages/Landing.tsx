@@ -1,7 +1,8 @@
-import { Navigate, Link, useNavigate } from "react-router-dom";
+import { Navigate, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { homeFor, useAuth } from "../auth/AuthContext";
 import { DestinationCard, type DestinationArtKey } from "../components/DestinationCard";
-import { SearchBar, searchToParams } from "../components/SearchBar";
+import { Flash } from "../components/Flash";
+import { SearchBar, emptySearch, paramsToSearch, searchToParams } from "../components/SearchBar";
 import { SearchDock } from "../components/SearchDock";
 import { Icon, type IconName } from "../components/ui";
 import { distanceKm } from "../lib/geo";
@@ -56,16 +57,18 @@ function RouteArt() {
   );
 }
 
-/** S01: landing for logged-out visitors. A logged-in user is sent to their home page. */
+/** S01 and S10: the one search page, for visitors and clients alike. Pilots and admins are sent to their home page. */
 export function Landing() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   useDocumentTitle("Fly with a pilot, share the cost");
 
-  if (user) return <Navigate to={homeFor(user.role)} replace />;
+  if (user && user.role !== "client") return <Navigate to={homeFor(user.role)} replace />;
 
   return (
     <div className="page landing">
+      <Flash />
       <section className="hero" aria-labelledby="hero-h">
         <div className="hero-top">
           <div className="hero-copy">
@@ -78,12 +81,16 @@ export function Landing() {
 
       <SearchDock
         hint={
-          <p className="hint">
-            Search is open to everyone. You log in when you want to request seats. New here? <Link to="/signup">Create an account</Link>.
-          </p>
+          user ? (
+            <p className="hint">Your location is used only for this search. We do not store it.</p>
+          ) : (
+            <p className="hint">
+              Search is open to everyone. You log in when you want to request seats. New here? <Link to="/signup">Create an account</Link>.
+            </p>
+          )
         }
       >
-        <SearchBar loggedIn={false} onSubmit={(v) => navigate(`/search/results?${searchToParams(v).toString()}`)} />
+        <SearchBar loggedIn={Boolean(user)} showNearby={Boolean(user)} initial={params.has("to") ? paramsToSearch(params) : emptySearch} onSubmit={(v) => navigate(`/search/results?${searchToParams(v).toString()}`)} />
       </SearchDock>
 
       <section aria-label="Why FlightShare">
@@ -137,6 +144,8 @@ export function Landing() {
         </ol>
       </section>
 
+      {!user && (
+        <>
       <section className="pilot-cta" aria-labelledby="pilot-h">
         <div>
           <h2 id="pilot-h">Fly? Share your costs.</h2>
@@ -155,6 +164,8 @@ export function Landing() {
           Log in
         </Link>
       </section>
+        </>
+      )}
     </div>
   );
 }

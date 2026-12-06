@@ -8,8 +8,6 @@ interface AuthValue {
   user: SessionUser | null | undefined;
   /** True after a route answered 401 while the user was logged in (the login page says so). */
   sessionExpired: boolean;
-  /** True after an explicit log out: protected pages then send the visitor to the landing page, not to the login page. */
-  signedOut: boolean;
   login: (email: string, password: string) => Promise<SessionUser>;
   signup: (body: SignupBody) => Promise<SessionUser>;
   logout: () => Promise<void>;
@@ -21,7 +19,6 @@ const AuthContext = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [signedOut, setSignedOut] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -50,18 +47,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       sessionExpired,
-      signedOut,
       login: async (email, password) => {
         const u = await api.login(email, password);
         setSessionExpired(false);
-        setSignedOut(false);
         setUser(u);
         return u;
       },
       signup: async (body) => {
         const u = await api.signup(body);
         setSessionExpired(false);
-        setSignedOut(false);
         setUser(u);
         return u;
       },
@@ -69,14 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           await api.logout();
         } finally {
-          setSignedOut(true);
           setUser(null);
           setSessionExpired(false);
         }
       },
       refresh,
     }),
-    [user, sessionExpired, signedOut, refresh],
+    [user, sessionExpired, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -92,7 +85,7 @@ export function useAuth(): AuthValue {
 export function homeFor(role: Role): string {
   switch (role) {
     case "client":
-      return "/search";
+      return "/";
     case "pilot":
       return "/pilot/aircraft";
     case "admin":

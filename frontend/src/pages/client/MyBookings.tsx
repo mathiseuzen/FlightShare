@@ -90,7 +90,7 @@ export function MyBookings() {
         title="My bookings"
         subtitle="Your seat requests and what the pilot decided."
         action={
-          <Link to="/search" className="btn btn-secondary btn-sm hide-phone">
+          <Link to="/" className="btn btn-secondary btn-sm hide-phone">
             <Icon name="search" /> Search a flight
           </Link>
         }
@@ -112,7 +112,7 @@ export function MyBookings() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data?.length ? (
-        <EmptyState icon="ticket" title={tab === "active" ? "No booking yet" : `No ${tab} request`} action={tab === "active" ? <Link to="/search" className="btn btn-primary">Search a flight</Link> : undefined}>
+        <EmptyState icon="ticket" title={tab === "active" ? "No booking yet" : `No ${tab} request`} action={tab === "active" ? <Link to="/" className="btn btn-primary">Search a flight</Link> : undefined}>
           {tab === "active" ? "You have not requested any seat yet." : "Nothing in this list."}
         </EmptyState>
       ) : (

@@ -28,15 +28,6 @@ const USERS = [
     licenceExpiresAt: new Date("2030-01-01T00:00:00Z"),
     licenceStatus: "verified",
   },
-  {
-    email: "pilot2@flightshare.test",
-    name: "Pia Pilot",
-    role: "pilot",
-    licenceNumber: "FRA.FCL.PPL.0002",
-    licenceType: "PPL",
-    licenceExpiresAt: new Date("2030-01-01T00:00:00Z"),
-    licenceStatus: "verified",
-  },
   { email: "client@flightshare.test", name: "Claire Client", role: "client" },
   { email: "client2@flightshare.test", name: "Carl Client", role: "client" },
   { email: "admin@flightshare.test", name: "Ada Admin", role: "admin" },
@@ -56,15 +47,12 @@ export async function seed(prisma: PrismaClient) {
 
   if (await prisma.flight.count()) return;
   const user = (email: string) => prisma.user.findUniqueOrThrow({ where: { email } });
-  const [pilot, pilot2, client, client2] = await Promise.all(
-    ["pilot", "pilot2", "client", "client2"].map((n) => user(`${n}@flightshare.test`)),
+  const [pilot, client, client2] = await Promise.all(
+    ["pilot", "client", "client2"].map((n) => user(`${n}@flightshare.test`)),
   );
 
   const dr400 = await prisma.aircraft.create({
     data: { pilotId: pilot.id, registration: "F-GDEM", model: "Robin DR400", cruiseSpeedKmh: 220, fuelBurnLitresPerHour: 35 },
-  });
-  const c172 = await prisma.aircraft.create({
-    data: { pilotId: pilot2.id, registration: "F-HBCD", model: "Cessna 172", cruiseSpeedKmh: 200, fuelBurnLitresPerHour: 32 },
   });
 
   const flight = async (aircraft: typeof dr400, fromCode: string, toCode: string, days: number, seats: number) => {
@@ -94,7 +82,7 @@ export async function seed(prisma: PrismaClient) {
   // The first flight stays the only one to Nice: tests rely on it.
   const nice = await flight(dr400, "LFPN", "LFMN", 7, 3);
   await flight(dr400, "LFPN", "LFLL", 10, 2);
-  await flight(c172, "LFRS", "LFBD", 5, 3);
+  await flight(dr400, "LFRS", "LFBD", 5, 3);
 
   // Demo: 2 + 2 seats requested on a 3-seat flight. Approving one leaves too few seats for the other.
   for (const c of [client, client2]) {

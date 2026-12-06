@@ -92,7 +92,7 @@ export function Results() {
   if (!to) {
     return (
       <div className="page">
-        <EmptyState icon="search" title="No destination" action={<Link to="/search" className="btn btn-primary">Change the search</Link>}>
+        <EmptyState icon="search" title="No destination" action={<Link to="/" className="btn btn-primary">Change the search</Link>}>
           Choose a destination to see flights.
         </EmptyState>
       </div>
@@ -121,7 +121,7 @@ export function Results() {
           </span>
         }
         action={
-          <Link to={`/search?${params.toString()}`} className="btn btn-secondary btn-sm">
+          <Link to={`/?${params.toString()}`} className="btn btn-secondary btn-sm">
             <Icon name="search" /> Change search
           </Link>
         }
@@ -169,7 +169,7 @@ export function Results() {
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : shown.length === 0 ? (
-        <EmptyState icon="search" title="No flight found" action={<Link to={`/search?${params.toString()}`} className="btn btn-primary">Change the search</Link>}>
+        <EmptyState icon="search" title="No flight found" action={<Link to={`/?${params.toString()}`} className="btn btn-primary">Change the search</Link>}>
           Try other dates, or include nearby airports.
         </EmptyState>
       ) : (
@@ -181,7 +181,7 @@ export function Results() {
       )}
       {!user && !loading && shown.length > 0 && (
         <p className="hint">
-          <Link to="/login" state={{ from: `/search/results?${params.toString()}` }}>Log in</Link> or <Link to="/signup">create an account</Link> to request seats.
+          <Link to="/login" state={{ from: `/search/results?${params.toString()}` }}>Log in</Link> or <Link to="/signup" state={{ from: `/search/results?${params.toString()}` }}>create an account</Link> to open a flight and request seats.
         </p>
       )}
     </div>

@@ -99,8 +99,9 @@ function AccountMenu({ user }: { user: SessionUser }) {
             type="button"
             className="menu-item"
             onClick={async () => {
-              await logout();
+              // Leave the protected page first, so it does not bounce the visitor to the login page.
               navigate("/", { replace: true });
+              await logout();
             }}
           >
             <Icon name="logout" /> Log out
@@ -178,7 +179,7 @@ export function Shell() {
               {sections
                 .filter((s) => !s.action)
                 .map((s) => (
-                  <NavLink key={s.to} to={s.to} className={({ isActive }) => `navlink${isActive ? " active" : ""}`}>
+                  <NavLink key={s.to} to={s.to} end={s.to === "/"} className={({ isActive }) => `navlink${isActive ? " active" : ""}`}>
                     <Icon name={s.icon} />
                     <span>{s.label}</span>
                     <CountBadge n={countFor(s)} className="nav-count" />
@@ -230,7 +231,7 @@ export function Shell() {
       {tabs && (
         <nav aria-label="Main, mobile" className="tabbar">
           {sections.map((s) => (
-            <NavLink key={s.to} to={s.to} className={({ isActive }) => `tab${isActive ? " active" : ""}`}>
+            <NavLink key={s.to} to={s.to} end={s.to === "/"} className={({ isActive }) => `tab${isActive ? " active" : ""}`}>
               <span className="tab-icon">
                 <Icon name={s.locked ? "lock" : s.icon} size={22} />
                 <CountBadge n={countFor(s)} className="tab-count" />

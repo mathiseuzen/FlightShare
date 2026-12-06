@@ -1,9 +1,8 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { RequireRole } from "./auth/RequireRole";
 import { Shell } from "./components/Shell";
 import { AdminLicences } from "./pages/admin/AdminLicences";
 import { FlightDetail } from "./pages/client/FlightDetail";
-import { Home } from "./pages/client/Home";
 import { MyBookings } from "./pages/client/MyBookings";
 import { Results } from "./pages/client/Results";
 import { Landing } from "./pages/Landing";
@@ -14,6 +13,11 @@ import { AircraftForm } from "./pages/pilot/AircraftForm";
 import { BookingRequests } from "./pages/pilot/BookingRequests";
 import { MyAircraft } from "./pages/pilot/MyAircraft";
 import { PublishFlight } from "./pages/pilot/PublishFlight";
+
+/** The search form lives on "/" for everyone. Old /search links keep their query. */
+function SearchRedirect() {
+  return <Navigate to={{ pathname: "/", search: useLocation().search }} replace />;
+}
 
 /**
  * Routes by role. Only screens whose back-end routes exist are here (docs/api-reference.md).
@@ -27,11 +31,9 @@ export function App() {
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
 
-        {/* Searching is public (airports and flights lists need no login). Booking is not. */}
-        <Route element={<RequireRole roles={["client"]} />}>
-          <Route path="search" element={<Home />} />
-          <Route path="search/results" element={<Results />} />
-        </Route>
+        {/* Searching is public (the flights search and airports list need no login). Opening a flight is not. */}
+        <Route path="search" element={<SearchRedirect />} />
+        <Route path="search/results" element={<Results />} />
 
         <Route element={<RequireRole roles={["client"]} />}>
           <Route path="bookings" element={<MyBookings />} />
